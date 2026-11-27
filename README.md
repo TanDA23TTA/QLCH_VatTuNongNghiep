@@ -10,6 +10,17 @@
 - Quản lý danh mục (Thêm / Sửa / Xóa / Tìm kiếm không dấu / Phân trang): **Nhóm sản phẩm, Thương hiệu, Thành phần, Công dụng**.
   Mã tự sinh không trùng (NH001, TH001, TP001, CD001…), báo lỗi dễ hiểu khi xóa danh mục đang được sản phẩm sử dụng.
 
+## Tiến độ 3 (30/11 – 06/12) – đang làm
+
+Đã xong phần quản trị:
+
+- **Sản phẩm phân bón**: Thêm / Sửa / Xóa / Tìm kiếm không dấu, lọc theo nhóm và thương hiệu, **upload ảnh** (lưu trong `wwwroot/images/sanpham/`, có xem trước). Không cho xóa sản phẩm đã có trong đơn hàng / phiếu nhập.
+- **Thành phần & công dụng** của từng sản phẩm (bảng `CO_THANH_PHAN` kèm hàm lượng, `CO_CONG_DUNG`).
+- **Nhóm cây trồng**: Thêm / Sửa / Xóa / Tìm kiếm (tìm cả theo mô tả, vd. `sau rieng` → Cây ăn trái).
+- **Hướng dẫn bón theo cây trồng** của từng sản phẩm (bảng `AP_DUNG_CHO`: thời gian bón, khối lượng, đơn vị).
+
+Còn lại: giao diện người dùng (danh sách, tìm kiếm, chi tiết sản phẩm), giỏ hàng (Session).
+
 ## Yêu cầu
 
 | Phần mềm | Phiên bản |
@@ -57,7 +68,8 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
 1. Vào `/Admin` khi chưa đăng nhập → bị chuyển về trang Đăng nhập.
 2. Đăng nhập `admin` → trang Tổng quan → menu trái: Nhóm sản phẩm, Thương hiệu, Thành phần, Công dụng.
 3. Mỗi danh mục: tìm kiếm (gõ không dấu, vd. `phan dam`), thêm (mã tự sinh), sửa, xóa; thêm tên trùng → báo lỗi.
-4. Đăng ký một khách hàng → đăng nhập bằng khách hàng → vào `/Admin` → trang **403 – Không có quyền truy cập**.
+. Menu **Sản phẩm phân bón**: thêm sản phẩm có ảnh; bấm nút bình hóa chất để gắn thành phần (vd. Đạm 20, Lân 20, Kali 15) và công dụng; bấm nút hình cây để nhập hướng dẫn bón (vd. Cây lúa – 100 kg/ha).
+6. Xóa thành phần / công dụng / nhóm cây / thương hiệu đang được sản phẩm dùng → bị chặn, có thông báo lý do.
 
 ## Cấu trúc thư mục
 

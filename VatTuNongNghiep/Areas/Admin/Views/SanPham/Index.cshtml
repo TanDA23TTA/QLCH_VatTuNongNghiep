@@ -59,7 +59,7 @@
                     <th style="width:110px">Đơn vị</th>
                     <th class="text-end" style="width:120px">Giá bán</th>
                     <th class="text-center" style="width:80px">Tồn</th>
-                    <th class="text-end" style="width:190px">Thao tác</th>
+                    <th class="text-end" style="width:230px">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
@@ -88,10 +88,15 @@
                         <td><code>@sp.Masp</code></td>
                         <td>
                             <div class="fw-semibold">@sp.TenSp</div>
-                            @* Số thành phần / công dụng đã gắn; chưa gắn thì hiện màu cam để dễ thấy *@
+                            @* Số thành phần / công dụng / nhóm cây đã gắn; chưa gắn thì hiện màu cam để dễ thấy *@
                             <a asp-action="ThanhPhanCongDung" asp-route-id="@sp.Masp"
                                class="small text-decoration-none @(sp.SoThanhPhan == 0 || sp.SoCongDung == 0 ? "text-warning-emphasis" : "text-muted")">
                                 <i class="fa-solid fa-flask me-1"></i>@sp.SoThanhPhan thành phần · @sp.SoCongDung công dụng
+                            </a>
+                            <span class="small text-muted">·</span>
+                            <a asp-action="HuongDanBon" asp-route-id="@sp.Masp"
+                               class="small text-decoration-none @(sp.SoNhomCay == 0 ? "text-warning-emphasis" : "text-muted")">
+                                <i class="fa-solid fa-seedling me-1"></i>@sp.SoNhomCay cây trồng
                             </a>
                         </td>
                         <td>
@@ -113,6 +118,9 @@
                         <td class="text-end text-nowrap">
                             <a asp-action="ThanhPhanCongDung" asp-route-id="@sp.Masp" class="btn btn-sm btn-outline-success" title="Thành phần & công dụng">
                                 <i class="fa-solid fa-flask"></i>
+                            </a>
+                            <a asp-action="HuongDanBon" asp-route-id="@sp.Masp" class="btn btn-sm btn-outline-success" title="Hướng dẫn bón theo cây trồng">
+                                <i class="fa-solid fa-seedling"></i>
                             </a>
                             <a asp-action="Edit" asp-route-id="@sp.Masp" class="btn btn-sm btn-outline-primary" title="Sửa">
                                 <i class="fa-solid fa-pen-to-square"></i> Sửa

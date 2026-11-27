@@ -62,7 +62,8 @@ public class SanPhamController : AdminBaseController
                 GiaBan = s.Giaban,
                 HinhAnh = s.Hinhanh,
                 SoThanhPhan = s.CoThanhPhans.Count(),
-                SoCongDung = s.Macongdungs.Count()
+                SoCongDung = s.Macongdungs.Count(),
+                SoNhomCay = s.ApDungChos.Count()
             })
             .ToListAsync();
 
@@ -207,7 +208,8 @@ public class SanPhamController : AdminBaseController
                 HinhAnh = s.Hinhanh,
                 SoDonHang = s.ChiTietDonHangs.Count(),
                 SoPhieuNhap = s.ChiTietPhieuNhaps.Count(),
-                DsCongDung = s.Macongdungs.OrderBy(c => c.Macongdung).Select(c => c.Tencongdung).ToList()
+                DsCongDung = s.Macongdungs.OrderBy(c => c.Macongdung).Select(c => c.Tencongdung).ToList(),
+                DsNhomCay = s.ApDungChos.OrderBy(a => a.Manhomcay).Select(a => a.ManhomcayNavigation.Tennhomcay).ToList()
             })
             .FirstOrDefaultAsync();
 
@@ -415,7 +417,155 @@ public class SanPhamController : AdminBaseController
         return RedirectToAction(nameof(Index));
     }
 
+    // ===================== HƯỚNG DẪN BÓN THEO CÂY TRỒNG =====================
+    // GET /Admin/SanPham/HuongDanBon/SP001
+    [HttpGet]
+    public async Task<IActionResult> HuongDanBon(string? id)
+    {
+        var vm = await _db.Sanphams
+            .Where(s => s.Masp == id)
+            .Select(s => new SanPhamHuongDanBonVM
+            {
+                Masp = s.Masp,
+                TenSp = s.Tensp,
+                HinhAnh = s.Hinhanh,
+                TenNhom = s.ManhomNavigation.Tennhom
+            })
+            .FirstOrDefaultAsync();
+        if (vm == null)
+            return KhongTimThay(id);
+
+        var dsCu = await _db.ApDungChos
+            .Where(a => a.Masp == id)
+            .OrderBy(a => a.Manhomcay)
+            .ToListAsync();
+        vm.HuongDans = dsCu.Select(a => new DongHuongDanBonVM
+        {
+            Manhomcay = a.Manhomcay,
+            ThoiGianBon = a.Thoigianbon,
+            KhoiLuongBon = a.Khoiluongbon.ToString("0.##", CultureInfo.InvariantCulture),  // 100.00 → 100
+            DonViKhoiLuong = a.Donvikhoiluong
+        }).ToList();
+
+        await NapDanhSachNhomCayAsync();
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> HuongDanBon(string? id, SanPhamHuongDanBonVM vm)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return KhongTimThay(id);
+
+        var sp = await _db.Sanphams
+            .Include(s => s.ManhomNavigation)
+            .Include(s => s.ApDungChos)
+            .FirstOrDefaultAsync(s => s.Masp == id);
+        if (sp == null)
+            return KhongTimThay(id);
+
+        // ----- 1. Kiểm tra từng dòng -----
+        var maNcHopLe = (await _db.Nhomcaytrongs.Select(n => n.Manhomcay).ToListAsync()).ToHashSet();
+        var hdMoi = new Dictionary<string, (string ThoiGian, decimal KhoiLuong, string? DonVi)>();   // mã nhóm cây → dữ liệu
+        int soDong = 0;
+        foreach (var dong in vm.HuongDans)
+        {
+            soDong++;
+            var ma = dong.Manhomcay?.Trim();
+            var thoiGian = dong.ThoiGianBon?.Trim();
+            var chuoiKl = dong.KhoiLuongBon?.Trim();
+            var donVi = string.IsNullOrWhiteSpace(dong.DonViKhoiLuong) ? null : dong.DonViKhoiLuong.Trim();
+
+            // Dòng trống hoàn toàn thì bỏ qua
+            if (string.IsNullOrEmpty(ma) && string.IsNullOrEmpty(thoiGian) && string.IsNullOrEmpty(chuoiKl) && donVi == null)
+                continue;
+
+            var loi = new List<string>();
+            if (string.IsNullOrEmpty(ma))
+                loi.Add("chưa chọn nhóm cây");
+            else if (!maNcHopLe.Contains(ma))
+                loi.Add("nhóm cây không hợp lệ");
+            else if (hdMoi.ContainsKey(ma))
+                loi.Add("nhóm cây này đã có ở dòng trên (mỗi nhóm cây chỉ 1 dòng)");
+
+            if (string.IsNullOrEmpty(thoiGian))
+                loi.Add("chưa nhập thời gian bón");
+            else if (thoiGian.Length > 100)
+                loi.Add("thời gian bón tối đa 100 ký tự");
+
+            decimal khoiLuong = 0;
+            if (string.IsNullOrEmpty(chuoiKl))
+                loi.Add("chưa nhập khối lượng bón");
+            else if (!DocSoThapPhan(chuoiKl, out khoiLuong))
+                loi.Add($"khối lượng “{chuoiKl}” không phải là số");
+            // Cột KHOILUONGBON là decimal(8,2): tối đa 999.999,99 và 2 chữ số lẻ
+            else if (khoiLuong <= 0 || khoiLuong > 999_999.99m)
+                loi.Add("khối lượng phải lớn hơn 0 và không quá 999.999,99");
+            else if (decimal.Round(khoiLuong, 2) != khoiLuong)
+                loi.Add("khối lượng chỉ được tối đa 2 chữ số sau dấu phẩy");
+
+            if (donVi?.Length > 20)
+                loi.Add("đơn vị tối đa 20 ký tự");
+
+            if (loi.Any())
+            {
+                ModelState.AddModelError(string.Empty, $"Dòng {soDong}: {string.Join("; ", loi)}.");
+                continue;
+            }
+            hdMoi[ma!] = (thoiGian!, khoiLuong, donVi);
+        }
+
+        if (!ModelState.IsValid)
+        {
+            vm.Masp = sp.Masp;
+            vm.TenSp = sp.Tensp;
+            vm.HinhAnh = sp.Hinhanh;
+            vm.TenNhom = sp.ManhomNavigation.Tennhom;
+            await NapDanhSachNhomCayAsync();
+            return View(vm);
+        }
+
+        // ----- 2. Cập nhật AP_DUNG_CHO: so sánh cũ/mới → xóa, sửa, thêm (giống Bước 13) -----
+        foreach (var cu in sp.ApDungChos.ToList())
+        {
+            if (hdMoi.TryGetValue(cu.Manhomcay, out var moi))
+            {
+                cu.Thoigianbon = moi.ThoiGian;                 // vẫn còn → cập nhật
+                cu.Khoiluongbon = moi.KhoiLuong;
+                cu.Donvikhoiluong = moi.DonVi;
+            }
+            else
+            {
+                _db.ApDungChos.Remove(cu);                     // bị bỏ → xóa
+            }
+        }
+        var maDaCo = sp.ApDungChos.Select(a => a.Manhomcay).ToHashSet();
+        foreach (var (ma, moi) in hdMoi.Where(h => !maDaCo.Contains(h.Key)))
+        {
+            _db.ApDungChos.Add(new ApDungCho
+            {
+                Masp = sp.Masp,
+                Manhomcay = ma,
+                Thoigianbon = moi.ThoiGian,
+                Khoiluongbon = moi.KhoiLuong,
+                Donvikhoiluong = moi.DonVi
+            });
+        }
+
+        await _db.SaveChangesAsync();
+
+        TempData["ThongBao"] = $"Đã lưu hướng dẫn bón cho {hdMoi.Count} nhóm cây của sản phẩm {sp.Masp} – {sp.Tensp}.";
+        return RedirectToAction(nameof(Index));
+    }
+
     // ===================== HÀM HỖ TRỢ =====================
+
+    // Danh sách nhóm cây trồng cho ô chọn ở trang Hướng dẫn bón
+    private async Task NapDanhSachNhomCayAsync()
+    {
+        ViewBag.DsNhomCay = await _db.Nhomcaytrongs.AsNoTracking().OrderBy(n => n.Manhomcay).ToListAsync();
+    }
 
     // Danh mục thành phần (kèm đơn vị, loại) và công dụng cho trang Thành phần & công dụng
     private async Task NapDanhMucThanhPhanCongDungAsync()

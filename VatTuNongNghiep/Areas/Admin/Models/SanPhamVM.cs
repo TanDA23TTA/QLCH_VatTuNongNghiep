@@ -62,4 +62,6 @@ public class SanPhamVM
     public int SoCongDung { get; set; }             // số dòng trong CO_CONG_DUNG
     public List<string> DsThanhPhan { get; set; } = new();   // vd "Đạm (N) 20%"
     public List<string> DsCongDung { get; set; } = new();
+    public int SoNhomCay { get; set; }              // số dòng trong AP_DUNG_CHO
+    public List<string> DsNhomCay { get; set; } = new();     // tên các nhóm cây có hướng dẫn bón
 }

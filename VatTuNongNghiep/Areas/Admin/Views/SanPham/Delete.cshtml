@@ -48,6 +48,8 @@
                         <dd class="col-sm-8">@(Model.DsThanhPhan.Any() ? string.Join(" · ", Model.DsThanhPhan) : "—")</dd>
                         <dt class="col-sm-4">Công dụng</dt>
                         <dd class="col-sm-8">@(Model.DsCongDung.Any() ? string.Join(", ", Model.DsCongDung) : "—")</dd>
+                        <dt class="col-sm-4">Hướng dẫn bón cho</dt>
+                        <dd class="col-sm-8">@(Model.DsNhomCay.Any() ? string.Join(", ", Model.DsNhomCay) : "—")</dd>
                     </dl>
                 </div>
 

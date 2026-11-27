@@ -31,3 +31,9 @@ public static class DonViTinh
 {
     public static readonly string[] GoiY = { "Bao 50kg", "Bao 25kg", "Bao 10kg", "Gói 1kg", "Gói 500g", "Chai 1 lít", "Chai 500ml", "Kg" };
 }
+
+// Gợi ý đơn vị khối lượng bón trong hướng dẫn bón theo cây trồng (vẫn được gõ đơn vị khác)
+public static class DonViKhoiLuongBon
+{
+    public static readonly string[] GoiY = { "kg/ha", "kg/1.000 m²", "kg/gốc", "g/gốc", "g/bình 16 lít", "ml/bình 16 lít", "g/chậu" };
+}
