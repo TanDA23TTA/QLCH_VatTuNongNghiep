@@ -1,0 +1,43 @@
+@model NhomCayTrongVM
+@{
+    ViewData["Title"] = "Xóa nhóm cây trồng";
+    bool dangDuocDung = Model.SoSanPham > 0;
+}
+
+<div class="row">
+    <div class="col-12 col-lg-8 col-xl-6">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-white fw-semibold text-danger"><i class="fa-solid fa-trash-can me-1"></i>Xóa nhóm cây trồng</div>
+            <div class="card-body">
+                @if (dangDuocDung)
+                {
+                    <div class="alert alert-warning">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                        Đang có <strong>@Model.SoSanPham sản phẩm</strong> có hướng dẫn bón cho nhóm cây này nên <strong>không thể xóa</strong>.
+                        Hãy xóa các hướng dẫn bón đó trước.
+                    </div>
+                }
+                else
+                {
+                    <p>Bạn có chắc muốn xóa nhóm cây trồng này? Thao tác <strong>không thể hoàn tác</strong>.</p>
+                }
+
+                <dl class="row mb-4">
+                    <dt class="col-sm-4">Mã nhóm cây</dt>
+                    <dd class="col-sm-8"><code>@Model.Manhomcay</code></dd>
+                    <dt class="col-sm-4">Tên nhóm cây</dt>
+                    <dd class="col-sm-8">@Model.TenNhomCay</dd>
+                    <dt class="col-sm-4">Mô tả</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.MoTa) ? "—" : Model.MoTa)</dd>
+                    <dt class="col-sm-4">Số sản phẩm áp dụng</dt>
+                    <dd class="col-sm-8">@Model.SoSanPham</dd>
+                </dl>
+
+                <form asp-action="Delete" asp-route-id="@Model.Manhomcay" method="post">
+                    <button type="submit" class="btn btn-danger" disabled="@dangDuocDung"><i class="fa-solid fa-trash-can me-1"></i>Xác nhận xóa</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i>Quay lại</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
