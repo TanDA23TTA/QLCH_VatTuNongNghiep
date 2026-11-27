@@ -25,3 +25,9 @@ public static class TrangThaiTaiKhoan
     public const string HoatDong = "Hoạt động";
     public const string BiKhoa = "Bị khóa";
 }
+
+// Gợi ý đơn vị tính của sản phẩm phân bón (người dùng vẫn được gõ đơn vị khác)
+public static class DonViTinh
+{
+    public static readonly string[] GoiY = { "Bao 50kg", "Bao 25kg", "Bao 10kg", "Gói 1kg", "Gói 500g", "Chai 1 lít", "Chai 500ml", "Kg" };
+}

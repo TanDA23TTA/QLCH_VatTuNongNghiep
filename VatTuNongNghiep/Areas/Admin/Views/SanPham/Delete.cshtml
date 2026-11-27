@@ -1,0 +1,57 @@
+@model SanPhamVM
+@using VatTuNongNghiep.Helpers
+@{
+    ViewData["Title"] = "Xóa sản phẩm";
+    bool khongTheXoa = Model.SoDonHang > 0 || Model.SoPhieuNhap > 0;
+}
+
+<div class="row">
+    <div class="col-12 col-lg-9 col-xl-7">
+        <div class="card shadow-sm border-danger">
+            <div class="card-header bg-white fw-semibold text-danger"><i class="fa-solid fa-trash-can me-1"></i>Xóa sản phẩm</div>
+            <div class="card-body">
+                @if (khongTheXoa)
+                {
+                    <div class="alert alert-warning">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                        Sản phẩm này đã có trong <strong>@Model.SoDonHang đơn hàng</strong> và <strong>@Model.SoPhieuNhap phiếu nhập</strong>
+                        nên <strong>không thể xóa</strong> (cần giữ lịch sử mua bán). Có thể đặt số lượng tồn về 0 để ngừng bán.
+                    </div>
+                }
+                else
+                {
+                    <p>
+                        Bạn có chắc muốn xóa sản phẩm này? Thành phần, công dụng và hướng dẫn bón theo cây trồng của sản phẩm
+                        cũng bị xóa theo. Thao tác <strong>không thể hoàn tác</strong>.
+                    </p>
+                }
+
+                <div class="d-flex gap-3 mb-4">
+                    @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                    {
+                        <img class="anh-sp-vua" src="~/@XuLyHinhAnh.ThuMucSanPham/@Model.HinhAnh" alt="@Model.TenSp" />
+                    }
+                    <dl class="row mb-0 flex-grow-1">
+                        <dt class="col-sm-4">Mã sản phẩm</dt>
+                        <dd class="col-sm-8"><code>@Model.Masp</code></dd>
+                        <dt class="col-sm-4">Tên sản phẩm</dt>
+                        <dd class="col-sm-8">@Model.TenSp</dd>
+                        <dt class="col-sm-4">Nhóm</dt>
+                        <dd class="col-sm-8">@Model.TenNhom</dd>
+                        <dt class="col-sm-4">Thương hiệu</dt>
+                        <dd class="col-sm-8">@Model.TenThuongHieu</dd>
+                        <dt class="col-sm-4">Giá bán</dt>
+                        <dd class="col-sm-8">@Model.GiaBan?.ToString("N0") đ / @Model.DonViTinh</dd>
+                        <dt class="col-sm-4">Số lượng tồn</dt>
+                        <dd class="col-sm-8">@Model.SoLuongTon</dd>
+                    </dl>
+                </div>
+
+                <form asp-action="Delete" asp-route-id="@Model.Masp" method="post">
+                    <button type="submit" class="btn btn-danger" disabled="@khongTheXoa"><i class="fa-solid fa-trash-can me-1"></i>Xác nhận xóa</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i>Quay lại</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

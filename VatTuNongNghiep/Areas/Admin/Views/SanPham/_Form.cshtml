@@ -1,0 +1,117 @@
+@model SanPhamVM
+@using VatTuNongNghiep.Helpers
+@* Các ô nhập dùng chung cho trang Thêm và Sửa sản phẩm *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+<div class="row g-4">
+    <!-- ===== Cột trái: thông tin sản phẩm ===== -->
+    <div class="col-12 col-lg-8">
+        <div class="mb-3">
+            <label asp-for="Masp" class="form-label"></label>
+            <input asp-for="Masp" class="form-control-plaintext fw-bold" readonly />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="TenSp" class="form-label"></label> <span class="text-danger">*</span>
+            <input asp-for="TenSp" class="form-control" maxlength="100" placeholder="Ví dụ: Phân bón NPK 20-20-15" autofocus />
+            <span asp-validation-for="TenSp" class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+                <label asp-for="Manhom" class="form-label"></label> <span class="text-danger">*</span>
+                <select asp-for="Manhom" asp-items="(SelectList)ViewBag.DsNhom" class="form-select">
+                    <option value="">-- Chọn nhóm --</option>
+                </select>
+                <span asp-validation-for="Manhom" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Mathuonghieu" class="form-label"></label> <span class="text-danger">*</span>
+                <select asp-for="Mathuonghieu" asp-items="(SelectList)ViewBag.DsThuongHieu" class="form-select">
+                    <option value="">-- Chọn thương hiệu --</option>
+                </select>
+                <span asp-validation-for="Mathuonghieu" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-4">
+                <label asp-for="DonViTinh" class="form-label"></label> <span class="text-danger">*</span>
+                <!-- datalist: gợi ý sẵn nhưng vẫn cho gõ đơn vị khác -->
+                <input asp-for="DonViTinh" class="form-control" maxlength="20" list="dsDonViTinh" />
+                <datalist id="dsDonViTinh">
+                    @foreach (var dv in DonViTinh.GoiY)
+                    {
+                        <option value="@dv"></option>
+                    }
+                </datalist>
+                <span asp-validation-for="DonViTinh" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-4">
+                <label asp-for="GiaBan" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="GiaBan" type="number" min="0" step="1000" class="form-control" />
+                <span asp-validation-for="GiaBan" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-4">
+                <label asp-for="SoLuongTon" class="form-label"></label> <span class="text-danger">*</span>
+                <input asp-for="SoLuongTon" type="number" min="0" step="1" class="form-control" />
+                <span asp-validation-for="SoLuongTon" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MoTa" class="form-label"></label>
+            <textarea asp-for="MoTa" class="form-control" rows="2" maxlength="200"></textarea>
+            <span asp-validation-for="MoTa" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="HuongDanSuDung" class="form-label"></label>
+            <textarea asp-for="HuongDanSuDung" class="form-control" rows="4" maxlength="500"
+                      placeholder="Ví dụ: Pha 30–50g cho bình 16 lít, phun ướt đều lá…"></textarea>
+            <span asp-validation-for="HuongDanSuDung" class="text-danger small"></span>
+        </div>
+    </div>
+
+    <!-- ===== Cột phải: hình ảnh ===== -->
+    <div class="col-12 col-lg-4">
+        <label asp-for="FileAnh" class="form-label"></label>
+        <div class="khung-anh-sp mb-2">
+            @if (string.IsNullOrEmpty(Model.HinhAnh))
+            {
+                <img id="xemTruocAnh" class="d-none" alt="Ảnh xem trước" />
+                <div id="chuaCoAnh" class="text-muted text-center">
+                    <i class="fa-regular fa-image fa-3x mb-2"></i><div class="small">Chưa có ảnh</div>
+                </div>
+            }
+            else
+            {
+                <img id="xemTruocAnh" src="~/@XuLyHinhAnh.ThuMucSanPham/@Model.HinhAnh" alt="@Model.TenSp" />
+            }
+        </div>
+        <input asp-for="FileAnh" type="file" class="form-control" accept="@string.Join(",", XuLyHinhAnh.DuoiChoPhep)" />
+        <div class="form-text">JPG, PNG, WEBP, GIF – tối đa 2 MB.@(Model.HinhAnh != null ? " Chọn ảnh mới sẽ thay ảnh cũ." : "")</div>
+        <span asp-validation-for="FileAnh" class="text-danger small"></span>
+
+        @if (!string.IsNullOrEmpty(Model.HinhAnh))
+        {
+            <div class="form-check mt-2">
+                <input asp-for="XoaAnh" class="form-check-input" />
+                <label asp-for="XoaAnh" class="form-check-label"></label>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    // Xem trước ảnh ngay khi chọn file (chưa cần bấm Lưu)
+    document.getElementById('FileAnh').addEventListener('change', function () {
+        const file = this.files[0];
+        if (!file) return;
+        const img = document.getElementById('xemTruocAnh');
+        img.src = URL.createObjectURL(file);
+        img.classList.remove('d-none');
+        document.getElementById('chuaCoAnh')?.classList.add('d-none');
+    });
+</script>

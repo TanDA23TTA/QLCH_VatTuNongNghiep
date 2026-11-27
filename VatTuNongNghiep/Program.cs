@@ -75,6 +75,7 @@ app.UseRouting();
 app.UseAuthentication();   // đọc cookie → biết ai đang đăng nhập (phải đứng trước UseAuthorization)
 app.UseAuthorization();    // kiểm tra quyền theo [Authorize]
 
+app.UseStaticFiles();     // phục vụ file thêm vào lúc đang chạy (ảnh sản phẩm upload)
 app.MapStaticAssets();
 
 // Route cho Area (phải khai báo TRƯỚC route mặc định), ví dụ: /Admin/NhomSanPham/Index
