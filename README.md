@@ -1,6 +1,6 @@
 # Website quản lý cửa hàng vật tư nông nghiệp (phân bón)
 
-Đồ án chuyên ngành – Đại học Trà Vinh. Xây dựng bằng **ASP.NET Core MVC (.NET 9)**, **SQL Server**, **Entity Framework Core** (Database First).
+Đồ án chuyên ngành – Đại học Trà Vinh. Xây dựng bằng **ASP.NET Core MVC (.NET 9)**, **SQL Server**, **Entity Framework Core** (Database First), giao diện **Bootstrap 5** + icon **Font Awesome 6** (tải sẵn trong project, không cần Internet).
 
 ## Tiến độ 2 (09/11 – 15/11) – đã hoàn thành
 
@@ -70,6 +70,6 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
     ├── Helpers/                  Hằng số, sinh mã tự động, tạo tài khoản Admin
     ├── Models/                   Class sinh từ database (scaffold) + ViewModels
     ├── Views/                    Giao diện người dùng (_Layout)
-    ├── wwwroot/                  CSS, JS, Bootstrap
+    ├── wwwroot/                  CSS, JS, Bootstrap, Font Awesome (lib/fontawesome)
     └── Program.cs, appsettings.json
 ```

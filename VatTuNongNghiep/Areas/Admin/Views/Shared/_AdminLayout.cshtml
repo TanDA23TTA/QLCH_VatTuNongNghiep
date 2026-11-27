@@ -10,13 +10,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Quản trị</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
 </head>
 <body>
     <div class="admin-khung">
         <!-- ===== Thanh menu bên trái ===== -->
         <aside class="admin-sidebar">
-            <a class="admin-logo" asp-area="Admin" asp-controller="Home" asp-action="Index">🌱 QUẢN TRỊ</a>
+            <a class="admin-logo" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-seedling me-2"></i>QUẢN TRỊ</a>
 
             <nav class="nav flex-column">
                 <a class="nav-link @Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a>
@@ -41,9 +42,9 @@
             <header class="admin-topbar">
                 <span class="fw-semibold">@ViewData["Title"]</span>
                 <div class="d-flex align-items-center gap-3">
-                    <a class="small" asp-area="" asp-controller="Home" asp-action="Index" target="_blank">Xem trang người dùng ↗</a>
+                    <a class="small" asp-area="" asp-controller="Home" asp-action="Index" target="_blank">Xem trang người dùng <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i></a>
                     <!-- Tài khoản đang đăng nhập + nút Đăng xuất -->
-                    <span class="small">👤 <strong>@User.Identity?.Name</strong></span>
+                    <span class="small"><i class="fa-solid fa-circle-user me-1"></i><strong>@User.Identity?.Name</strong></span>
                     <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
                         <button type="submit" class="btn btn-outline-danger btn-sm">Đăng xuất</button>
                     </form>
