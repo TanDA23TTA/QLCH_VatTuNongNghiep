@@ -44,6 +44,10 @@
                         <dd class="col-sm-8">@Model.GiaBan?.ToString("N0") đ / @Model.DonViTinh</dd>
                         <dt class="col-sm-4">Số lượng tồn</dt>
                         <dd class="col-sm-8">@Model.SoLuongTon</dd>
+                        <dt class="col-sm-4">Thành phần</dt>
+                        <dd class="col-sm-8">@(Model.DsThanhPhan.Any() ? string.Join(" · ", Model.DsThanhPhan) : "—")</dd>
+                        <dt class="col-sm-4">Công dụng</dt>
+                        <dd class="col-sm-8">@(Model.DsCongDung.Any() ? string.Join(", ", Model.DsCongDung) : "—")</dd>
                     </dl>
                 </div>
 

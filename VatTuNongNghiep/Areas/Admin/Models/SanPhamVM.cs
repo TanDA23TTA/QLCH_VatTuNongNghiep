@@ -58,4 +58,8 @@ public class SanPhamVM
     public string? TenThuongHieu { get; set; }
     public int SoDonHang { get; set; }              // số đơn hàng có sản phẩm này
     public int SoPhieuNhap { get; set; }            // số phiếu nhập có sản phẩm này
+    public int SoThanhPhan { get; set; }            // số dòng trong CO_THANH_PHAN
+    public int SoCongDung { get; set; }             // số dòng trong CO_CONG_DUNG
+    public List<string> DsThanhPhan { get; set; } = new();   // vd "Đạm (N) 20%"
+    public List<string> DsCongDung { get; set; } = new();
 }

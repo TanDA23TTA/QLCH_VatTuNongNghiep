@@ -1,0 +1,173 @@
+@model SanPhamThanhPhanVM
+@using VatTuNongNghiep.Helpers
+@{
+    ViewData["Title"] = "Thành phần & công dụng";
+    var dsThanhPhan = (List<Thanhphan>)ViewBag.DsThanhPhan;
+    var dsCongDung = (List<Congdung>)ViewBag.DsCongDung;
+    // Nhóm thành phần theo loại để hiện trong ô chọn (Đa lượng, Trung lượng...)
+    var tpTheoLoai = dsThanhPhan.GroupBy(t => t.Loaithanhphan)
+                                .OrderBy(g => Array.IndexOf(LoaiThanhPhan.DanhSach, g.Key));
+    // Chưa có dòng nào thì hiện sẵn 1 dòng trống cho dễ nhập
+    var cacDong = Model.ThanhPhans.Any() ? Model.ThanhPhans : new List<DongThanhPhanVM> { new() };
+}
+
+@* Lấy đơn vị hàm lượng (%, ppm...) của thành phần theo mã *@
+@functions {
+    string DonViCua(List<Thanhphan> ds, string? ma) => ds.FirstOrDefault(t => t.Mathanhphan == ma)?.Donvihamluong ?? "";
+}
+
+<!-- Thông tin sản phẩm đang sửa -->
+<div class="d-flex align-items-center gap-3 mb-3">
+    @if (string.IsNullOrEmpty(Model.HinhAnh))
+    {
+        <span class="anh-sp-nho anh-trong"><i class="fa-regular fa-image"></i></span>
+    }
+    else
+    {
+        <img class="anh-sp-nho" src="~/@XuLyHinhAnh.ThuMucSanPham/@Model.HinhAnh" alt="@Model.TenSp" />
+    }
+    <div>
+        <h1 class="h5 mb-0">@Model.TenSp</h1>
+        <div class="small text-muted"><code>@Model.Masp</code> · @Model.TenNhom</div>
+    </div>
+</div>
+
+<form asp-action="ThanhPhanCongDung" asp-route-id="@Model.Masp" method="post" id="formTpCd">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+    <div class="row g-4">
+        <!-- ===== Thành phần + hàm lượng (bảng CO_THANH_PHAN) ===== -->
+        <div class="col-12 col-xl-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold"><i class="fa-solid fa-flask me-1"></i>Thành phần dinh dưỡng</div>
+                <div class="card-body">
+                    <table class="table align-middle mb-2">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Thành phần</th>
+                                <th style="width:190px">Hàm lượng</th>
+                                <th style="width:50px"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="bangThanhPhan">
+                            @foreach (var dong in cacDong)
+                            {
+                                <tr class="dong-tp">
+                                    <td>
+                                        <select class="form-select chon-tp" data-ten="Mathanhphan" aria-label="Thành phần">
+                                            <option value="">-- Chọn thành phần --</option>
+                                            @foreach (var nhom in tpTheoLoai)
+                                            {
+                                                <optgroup label="@nhom.Key">
+                                                    @foreach (var tp in nhom)
+                                                    {
+                                                        <option value="@tp.Mathanhphan" data-donvi="@tp.Donvihamluong"
+                                                                selected="@(tp.Mathanhphan == dong.Mathanhphan)">@tp.Tenthanhphan</option>
+                                                    }
+                                                </optgroup>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <div class="input-group">
+                                            <input type="text" inputmode="decimal" class="form-control" data-ten="HamLuong"
+                                                   value="@dong.HamLuong" placeholder="vd: 20" aria-label="Hàm lượng" />
+                                            <span class="input-group-text don-vi">@DonViCua(dsThanhPhan, dong.Mathanhphan)</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger nut-xoa-dong" title="Xóa dòng">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <button type="button" id="nutThemDong" class="btn btn-sm btn-outline-success">
+                        <i class="fa-solid fa-plus me-1"></i>Thêm dòng
+                    </button>
+                    <div class="form-text mt-2">
+                        Ví dụ NPK 20-20-15: Đạm (N) 20, Lân (P2O5) 20, Kali (K2O) 15. Hàm lượng có thể để trống;
+                        số lẻ gõ dấu phẩy hoặc chấm đều được (0,5 hoặc 0.5). Dòng để trống sẽ được bỏ qua.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Công dụng (bảng CO_CONG_DUNG) ===== -->
+        <div class="col-12 col-xl-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold"><i class="fa-solid fa-list-check me-1"></i>Công dụng</div>
+                <div class="card-body">
+                    @foreach (var cd in dsCongDung)
+                    {
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="CongDungDaChon" value="@cd.Macongdung"
+                                   id="cd_@cd.Macongdung" checked="@Model.CongDungDaChon.Contains(cd.Macongdung)" />
+                            <label class="form-check-label" for="cd_@cd.Macongdung">
+                                @cd.Tencongdung
+                                @if (!string.IsNullOrEmpty(cd.Mota))
+                                {
+                                    <span class="d-block small text-muted">@cd.Mota</span>
+                                }
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk me-1"></i>Lưu</button>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i>Quay lại</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        const bang = document.getElementById('bangThanhPhan');
+
+        // Chọn thành phần → hiện đơn vị tương ứng (%, ppm...) cạnh ô hàm lượng
+        bang.addEventListener('change', function (e) {
+            if (!e.target.classList.contains('chon-tp')) return;
+            const tuyChon = e.target.selectedOptions[0];
+            e.target.closest('tr').querySelector('.don-vi').textContent = tuyChon.dataset.donvi || '';
+        });
+
+        // Xóa dòng (nếu chỉ còn 1 dòng thì làm trống dòng đó)
+        bang.addEventListener('click', function (e) {
+            const nut = e.target.closest('.nut-xoa-dong');
+            if (!nut) return;
+            const dong = nut.closest('tr');
+            if (bang.rows.length > 1) {
+                dong.remove();
+            } else {
+                dong.querySelector('select').value = '';
+                dong.querySelector('input').value = '';
+                dong.querySelector('.don-vi').textContent = '';
+            }
+        });
+
+        // Thêm dòng: sao chép dòng đầu tiên rồi làm trống
+        document.getElementById('nutThemDong').addEventListener('click', function () {
+            const dongMoi = bang.rows[0].cloneNode(true);
+            dongMoi.querySelector('select').value = '';
+            dongMoi.querySelector('input').value = '';
+            dongMoi.querySelector('.don-vi').textContent = '';
+            bang.appendChild(dongMoi);
+            dongMoi.querySelector('select').focus();
+        });
+
+        // Trước khi gửi form: đặt tên ThanhPhans[0].Mathanhphan, ThanhPhans[0].HamLuong, ThanhPhans[1]...
+        // theo đúng thứ tự dòng để ASP.NET đọc thành danh sách (model binding)
+        document.getElementById('formTpCd').addEventListener('submit', function () {
+            Array.from(bang.rows).forEach(function (dong, i) {
+                dong.querySelectorAll('[data-ten]').forEach(function (o) {
+                    o.name = 'ThanhPhans[' + i + '].' + o.dataset.ten;
+                });
+            });
+        });
+    </script>
+}

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -59,7 +60,9 @@ public class SanPhamController : AdminBaseController
                 DonViTinh = s.Donvitinh,
                 SoLuongTon = s.Soluongton,
                 GiaBan = s.Giaban,
-                HinhAnh = s.Hinhanh
+                HinhAnh = s.Hinhanh,
+                SoThanhPhan = s.CoThanhPhans.Count(),
+                SoCongDung = s.Macongdungs.Count()
             })
             .ToListAsync();
 
@@ -203,9 +206,21 @@ public class SanPhamController : AdminBaseController
                 GiaBan = s.Giaban,
                 HinhAnh = s.Hinhanh,
                 SoDonHang = s.ChiTietDonHangs.Count(),
-                SoPhieuNhap = s.ChiTietPhieuNhaps.Count()
+                SoPhieuNhap = s.ChiTietPhieuNhaps.Count(),
+                DsCongDung = s.Macongdungs.OrderBy(c => c.Macongdung).Select(c => c.Tencongdung).ToList()
             })
             .FirstOrDefaultAsync();
+
+        // Thành phần + hàm lượng (ghép chuỗi ở C# để định dạng số cho đẹp)
+        if (vm != null)
+        {
+            var dsTp = await _db.CoThanhPhans
+                .Where(c => c.Masp == id)
+                .OrderBy(c => c.Mathanhphan)
+                .Select(c => new { c.MathanhphanNavigation.Tenthanhphan, c.Hamluong, c.MathanhphanNavigation.Donvihamluong })
+                .ToListAsync();
+            vm.DsThanhPhan = dsTp.Select(t => HienThiThanhPhan(t.Tenthanhphan, t.Hamluong, t.Donvihamluong)).ToList();
+        }
 
         if (vm == null)
             return KhongTimThay(id);
@@ -261,7 +276,167 @@ public class SanPhamController : AdminBaseController
         return RedirectToAction(nameof(Index));
     }
 
+    // ===================== THÀNH PHẦN & CÔNG DỤNG =====================
+    // GET /Admin/SanPham/ThanhPhanCongDung/SP001
+    [HttpGet]
+    public async Task<IActionResult> ThanhPhanCongDung(string? id)
+    {
+        var vm = await _db.Sanphams
+            .Where(s => s.Masp == id)
+            .Select(s => new SanPhamThanhPhanVM
+            {
+                Masp = s.Masp,
+                TenSp = s.Tensp,
+                HinhAnh = s.Hinhanh,
+                TenNhom = s.ManhomNavigation.Tennhom,
+                CongDungDaChon = s.Macongdungs.Select(c => c.Macongdung).ToList()
+            })
+            .FirstOrDefaultAsync();
+        if (vm == null)
+            return KhongTimThay(id);
+
+        var dsTp = await _db.CoThanhPhans
+            .Where(c => c.Masp == id)
+            .OrderBy(c => c.Mathanhphan)
+            .ToListAsync();
+        // Số hiển thị trong ô nhập luôn dùng dấu chấm (vd 0.5), bỏ số 0 thừa (20.00 → 20)
+        vm.ThanhPhans = dsTp.Select(c => new DongThanhPhanVM
+        {
+            Mathanhphan = c.Mathanhphan,
+            HamLuong = c.Hamluong?.ToString("0.##", CultureInfo.InvariantCulture)
+        }).ToList();
+
+        await NapDanhMucThanhPhanCongDungAsync();
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ThanhPhanCongDung(string? id, SanPhamThanhPhanVM vm)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return KhongTimThay(id);
+
+        var sp = await _db.Sanphams
+            .Include(s => s.ManhomNavigation)
+            .Include(s => s.CoThanhPhans)
+            .Include(s => s.Macongdungs)
+            .FirstOrDefaultAsync(s => s.Masp == id);
+        if (sp == null)
+            return KhongTimThay(id);
+
+        // ----- 1. Kiểm tra các dòng thành phần -----
+        var maTpHopLe = (await _db.Thanhphans.Select(t => t.Mathanhphan).ToListAsync()).ToHashSet();
+        var tpMoi = new Dictionary<string, decimal?>();      // mã thành phần → hàm lượng
+        int soDong = 0;
+        foreach (var dong in vm.ThanhPhans)
+        {
+            soDong++;
+            var ma = dong.Mathanhphan?.Trim();
+            var chuoiHl = dong.HamLuong?.Trim();
+
+            if (string.IsNullOrEmpty(ma))
+            {
+                // Dòng trống hoàn toàn thì bỏ qua; có hàm lượng mà chưa chọn thành phần thì báo lỗi
+                if (!string.IsNullOrEmpty(chuoiHl))
+                    ModelState.AddModelError(string.Empty, $"Dòng {soDong}: chưa chọn thành phần.");
+                continue;
+            }
+            if (!maTpHopLe.Contains(ma))
+            {
+                ModelState.AddModelError(string.Empty, $"Dòng {soDong}: thành phần không hợp lệ.");
+                continue;
+            }
+            if (tpMoi.ContainsKey(ma))
+            {
+                ModelState.AddModelError(string.Empty, $"Dòng {soDong}: thành phần này đã được chọn ở dòng trên.");
+                continue;
+            }
+
+            decimal? hamLuong = null;                          // cột HAMLUONG cho phép để trống
+            if (!string.IsNullOrEmpty(chuoiHl))
+            {
+                if (!DocSoThapPhan(chuoiHl, out var so))
+                {
+                    ModelState.AddModelError(string.Empty, $"Dòng {soDong}: hàm lượng “{chuoiHl}” không phải là số.");
+                    continue;
+                }
+                // Cột HAMLUONG là decimal(5,2): tối đa 999,99 và 2 chữ số lẻ
+                if (so < 0 || so > 999.99m)
+                {
+                    ModelState.AddModelError(string.Empty, $"Dòng {soDong}: hàm lượng phải từ 0 đến 999,99.");
+                    continue;
+                }
+                if (decimal.Round(so, 2) != so)
+                {
+                    ModelState.AddModelError(string.Empty, $"Dòng {soDong}: hàm lượng chỉ được tối đa 2 chữ số sau dấu phẩy.");
+                    continue;
+                }
+                hamLuong = so;
+            }
+            tpMoi[ma] = hamLuong;
+        }
+
+        // Chỉ giữ các mã công dụng có thật trong database
+        var cdChon = (vm.CongDungDaChon ?? new()).Distinct().ToList();
+        var dsCongDungChon = await _db.Congdungs.Where(c => cdChon.Contains(c.Macongdung)).ToListAsync();
+
+        if (!ModelState.IsValid)
+        {
+            vm.Masp = sp.Masp;
+            vm.TenSp = sp.Tensp;
+            vm.HinhAnh = sp.Hinhanh;
+            vm.TenNhom = sp.ManhomNavigation.Tennhom;
+            await NapDanhMucThanhPhanCongDungAsync();
+            return View(vm);
+        }
+
+        // ----- 2. Cập nhật CO_THANH_PHAN: so sánh cũ/mới → xóa, sửa, thêm -----
+        foreach (var cu in sp.CoThanhPhans.ToList())
+        {
+            if (tpMoi.TryGetValue(cu.Mathanhphan, out var hl))
+                cu.Hamluong = hl;                              // vẫn còn → cập nhật hàm lượng
+            else
+                _db.CoThanhPhans.Remove(cu);                   // bị bỏ → xóa
+        }
+        var maDaCo = sp.CoThanhPhans.Select(c => c.Mathanhphan).ToHashSet();
+        foreach (var (ma, hl) in tpMoi.Where(t => !maDaCo.Contains(t.Key)))
+            _db.CoThanhPhans.Add(new CoThanhPhan { Masp = sp.Masp, Mathanhphan = ma, Hamluong = hl });
+
+        // ----- 3. Cập nhật CO_CONG_DUNG (quan hệ nhiều-nhiều Sanpham.Macongdungs) -----
+        foreach (var cd in sp.Macongdungs.Where(c => !cdChon.Contains(c.Macongdung)).ToList())
+            sp.Macongdungs.Remove(cd);                         // bỏ tích → xóa dòng CO_CONG_DUNG
+        foreach (var cd in dsCongDungChon.Where(c => !sp.Macongdungs.Contains(c)))
+            sp.Macongdungs.Add(cd);                            // tích mới → thêm dòng CO_CONG_DUNG
+
+        await _db.SaveChangesAsync();
+
+        TempData["ThongBao"] = $"Đã lưu {tpMoi.Count} thành phần và {dsCongDungChon.Count} công dụng cho sản phẩm {sp.Masp} – {sp.Tensp}.";
+        return RedirectToAction(nameof(Index));
+    }
+
     // ===================== HÀM HỖ TRỢ =====================
+
+    // Danh mục thành phần (kèm đơn vị, loại) và công dụng cho trang Thành phần & công dụng
+    private async Task NapDanhMucThanhPhanCongDungAsync()
+    {
+        ViewBag.DsThanhPhan = await _db.Thanhphans.AsNoTracking().OrderBy(t => t.Mathanhphan).ToListAsync();
+        ViewBag.DsCongDung = await _db.Congdungs.AsNoTracking().OrderBy(c => c.Macongdung).ToListAsync();
+    }
+
+    // Đọc số thập phân, chấp nhận cả dấu phẩy và dấu chấm (vd "0,5" hoặc "0.5")
+    private static bool DocSoThapPhan(string chuoi, out decimal so)
+    {
+        return decimal.TryParse(chuoi.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out so);
+    }
+
+    // Ghép "Đạm (N) 20%" để hiển thị; chưa có hàm lượng thì chỉ hiện tên
+    private static string HienThiThanhPhan(string ten, decimal? hamLuong, string? donVi)
+    {
+        if (hamLuong == null)
+            return ten;
+        return $"{ten} {hamLuong.Value.ToString("0.##", CultureInfo.GetCultureInfo("vi-VN"))}{(donVi == "%" ? "%" : " " + donVi)}";
+    }
 
     // Kiểm tra thêm những gì Data Annotation không làm được
     private async Task KiemTraDuLieuAsync(SanPhamVM vm, string? boQuaMa)
