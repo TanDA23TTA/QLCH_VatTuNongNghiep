@@ -79,10 +79,27 @@
             </div>
         }
 
-        <!-- Nút thêm vào giỏ: làm ở Bước 18 (giỏ hàng bằng Session) -->
-        <button type="button" class="btn btn-success btn-lg" disabled title="Chức năng giỏ hàng đang hoàn thiện">
-            <i class="fa-solid fa-cart-plus me-2"></i>Thêm vào giỏ
-        </button>
+        <!-- Thêm vào giỏ (lưu Session). Hết hàng thì khóa nút. Server vẫn kiểm tra lại tồn kho. -->
+        @if (conHang)
+        {
+            <form asp-controller="GioHang" asp-action="Them" method="post" class="d-flex flex-wrap gap-2 align-items-center">
+                <input type="hidden" name="masp" value="@Model.Masp" />
+                <div class="input-group" style="width: 10rem">
+                    <span class="input-group-text">SL</span>
+                    <input type="number" name="soLuong" value="1" min="1" max="@Model.SoLuongTon"
+                           class="form-control text-center" aria-label="Số lượng" required />
+                </div>
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="fa-solid fa-cart-plus me-2"></i>Thêm vào giỏ
+                </button>
+            </form>
+        }
+        else
+        {
+            <button type="button" class="btn btn-secondary btn-lg" disabled>
+                <i class="fa-solid fa-cart-plus me-2"></i>Tạm hết hàng
+            </button>
+        }
     </div>
 </div>
 

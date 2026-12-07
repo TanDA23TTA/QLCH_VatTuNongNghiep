@@ -36,6 +36,18 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.SlidingExpiration = true;                   // còn thao tác thì tự gia hạn
     });
 
+// Session (lưu giỏ hàng): dữ liệu giữ trong bộ nhớ server, trình duyệt chỉ giữ cookie mã phiên
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.Cookie.Name = "VatTuNongNghiep.Session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.IdleTimeout = TimeSpan.FromMinutes(60);   // 60 phút không thao tác thì hết phiên
+});
+builder.Services.AddHttpContextAccessor();            // để GioHangService đọc được Session/Cookie
+builder.Services.AddScoped<GioHangService>();
+
 var app = builder.Build();
 
 // Khi khởi động: kiểm tra kết nối database và tạo tài khoản Admin mặc định (nếu chưa có)
@@ -71,6 +83,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+app.UseSession();          // bật Session (phải đứng trước các Controller dùng Session)
 
 app.UseAuthentication();   // đọc cookie → biết ai đang đăng nhập (phải đứng trước UseAuthorization)
 app.UseAuthorization();    // kiểm tra quyền theo [Authorize]

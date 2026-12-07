@@ -2,7 +2,10 @@
     // Lấy tên controller hiện tại để tô sáng menu đang chọn
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     string Active(string ten) => controller == ten ? "active" : "";
+    // Số món trong giỏ (đọc từ Session) để hiện trên menu
+    int soMonTrongGio = GioHang.SoMon();
 }
+@inject VatTuNongNghiep.Helpers.GioHangService GioHang
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -37,7 +40,13 @@
                             <a class="nav-link @Active("SanPham")" asp-area="" asp-controller="SanPham" asp-action="Index">Sản phẩm</a>
                         </li>
                         <li class="nav-item">
-                            <span class="nav-link disabled" title="Làm ở Tiến độ 3">Giỏ hàng</span>
+                            <a class="nav-link @Active("GioHang")" asp-area="" asp-controller="GioHang" asp-action="Index">
+                                <i class="fa-solid fa-cart-shopping me-1"></i>Giỏ hàng
+                                @if (soMonTrongGio > 0)
+                                {
+                                    <span class="badge rounded-pill bg-warning text-dark">@soMonTrongGio</span>
+                                }
+                            </a>
                         </li>
                     </ul>
                     <!-- Menu tài khoản: thay đổi theo trạng thái đăng nhập -->
@@ -53,6 +62,13 @@
         {
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 @thongBao
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            </div>
+        }
+        @if (TempData["Loi"] is string loi)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fa-solid fa-circle-xmark me-1"></i>@loi
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
             </div>
         }
