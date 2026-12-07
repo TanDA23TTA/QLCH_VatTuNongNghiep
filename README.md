@@ -10,16 +10,20 @@
 - Quản lý danh mục (Thêm / Sửa / Xóa / Tìm kiếm không dấu / Phân trang): **Nhóm sản phẩm, Thương hiệu, Thành phần, Công dụng**.
   Mã tự sinh không trùng (NH001, TH001, TP001, CD001…), báo lỗi dễ hiểu khi xóa danh mục đang được sản phẩm sử dụng.
 
-## Tiến độ 3 (30/11 – 06/12) – đang làm
+## Tiến độ 3 (30/11 – 06/12) – đã hoàn thành
 
-Đã xong phần quản trị:
+Phần quản trị:
 
 - **Sản phẩm phân bón**: Thêm / Sửa / Xóa / Tìm kiếm không dấu, lọc theo nhóm và thương hiệu, **upload ảnh** (lưu trong `wwwroot/images/sanpham/`, có xem trước). Không cho xóa sản phẩm đã có trong đơn hàng / phiếu nhập.
 - **Thành phần & công dụng** của từng sản phẩm (bảng `CO_THANH_PHAN` kèm hàm lượng, `CO_CONG_DUNG`).
 - **Nhóm cây trồng**: Thêm / Sửa / Xóa / Tìm kiếm (tìm cả theo mô tả, vd. `sau rieng` → Cây ăn trái).
 - **Hướng dẫn bón theo cây trồng** của từng sản phẩm (bảng `AP_DUNG_CHO`: thời gian bón, khối lượng, đơn vị).
 
-Còn lại: giao diện người dùng (danh sách, tìm kiếm, chi tiết sản phẩm), giỏ hàng (Session).
+Phần người dùng (không cần đăng nhập):
+
+- **Danh sách sản phẩm** (`/SanPham`): lưới thẻ có ảnh, giá; tìm kiếm không dấu theo tên / thương hiệu; lọc theo **nhóm, thương hiệu, công dụng, cây trồng**; phân trang. Trang chủ bấm vào nhóm → danh sách đã lọc.
+- **Chi tiết sản phẩm**: ảnh, giá, tồn kho, mô tả, hướng dẫn sử dụng, bảng thành phần (vd. Đạm 20%), nhãn công dụng, bảng hướng dẫn bón theo cây trồng, sản phẩm cùng nhóm.
+- **Giỏ hàng** lưu bằng **Session**, có bản sao trong **Cookie** 7 ngày (tắt trình duyệt mở lại vẫn còn giỏ): thêm, sửa số lượng, xóa; không cho vượt số lượng tồn kho; số món hiện trên menu.
 
 ## Yêu cầu
 
@@ -34,7 +38,7 @@ Còn lại: giao diện người dùng (danh sách, tìm kiếm, chi tiết sả
 **1. Tạo cơ sở dữ liệu (trong SSMS, chạy lần lượt):**
 
 1. `Database/QL_VatTuNongNghiep.sql` – tạo database `QL_VatTuNongNghiep` và 19 bảng.
-2. `Database/DuLieuMau.sql` – dữ liệu mẫu cho các danh mục (chạy lại nhiều lần vẫn an toàn).
+2. `Database/DuLieuMau.sql` – dữ liệu mẫu: các danh mục + **8 sản phẩm** kèm thành phần, công dụng, hướng dẫn bón (ảnh sản phẩm có sẵn trong `wwwroot/images/sanpham/`). Chạy lại nhiều lần vẫn an toàn, không ghi đè dữ liệu đã sửa.
 
 **2. Kiểm tra chuỗi kết nối** trong `VatTuNongNghiep/appsettings.json`:
 
@@ -68,8 +72,10 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
 1. Vào `/Admin` khi chưa đăng nhập → bị chuyển về trang Đăng nhập.
 2. Đăng nhập `admin` → trang Tổng quan → menu trái: Nhóm sản phẩm, Thương hiệu, Thành phần, Công dụng.
 3. Mỗi danh mục: tìm kiếm (gõ không dấu, vd. `phan dam`), thêm (mã tự sinh), sửa, xóa; thêm tên trùng → báo lỗi.
-. Menu **Sản phẩm phân bón**: thêm sản phẩm có ảnh; bấm nút bình hóa chất để gắn thành phần (vd. Đạm 20, Lân 20, Kali 15) và công dụng; bấm nút hình cây để nhập hướng dẫn bón (vd. Cây lúa – 100 kg/ha).
-6. Xóa thành phần / công dụng / nhóm cây / thương hiệu đang được sản phẩm dùng → bị chặn, có thông báo lý do.
+4. Menu **Sản phẩm phân bón**: thêm sản phẩm có ảnh; bấm nút bình hóa chất để gắn thành phần (vd. Đạm 20, Lân 20, Kali 15) và công dụng; bấm nút hình cây để nhập hướng dẫn bón (vd. Cây lúa – 100 kg/ha).
+5. Xóa thành phần / công dụng / nhóm cây / thương hiệu đang được sản phẩm dùng → bị chặn, có thông báo lý do.
+6. Phía người dùng, menu **Sản phẩm**: gõ `dam` (không dấu) → ra phân đạm; lọc theo cây trồng *Cây lúa* hoặc công dụng *Cải tạo đất*; bấm một sản phẩm để xem chi tiết (thành phần, hướng dẫn bón).
+7. Ở trang chi tiết bấm **Thêm vào giỏ** → số món hiện trên menu **Giỏ hàng**; trong giỏ đổi số lượng lớn hơn tồn kho → tự giảm về mức tối đa; tắt trình duyệt mở lại → giỏ vẫn còn (Cookie).
 
 ## Cấu trúc thư mục
 
@@ -78,8 +84,8 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
 ├── Database/                     Script tạo CSDL + dữ liệu mẫu
 └── VatTuNongNghiep/              Project ASP.NET Core MVC
     ├── Areas/Admin/              Phần quản trị (Controllers, Models, Views, _AdminLayout)
-    ├── Controllers/              Phần người dùng (Home, Account)
-    ├── Helpers/                  Hằng số, sinh mã tự động, tạo tài khoản Admin
+    ├── Controllers/              Phần người dùng (Home, Account, SanPham, GioHang)
+    ├── Helpers/                  Hằng số, sinh mã tự động, tạo tài khoản Admin, xử lý ảnh, giỏ hàng
     ├── Models/                   Class sinh từ database (scaffold) + ViewModels
     ├── Views/                    Giao diện người dùng (_Layout)
     ├── wwwroot/                  CSS, JS, Bootstrap, Font Awesome (lib/fontawesome)
