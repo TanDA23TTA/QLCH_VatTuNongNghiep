@@ -10,7 +10,12 @@
 </section>
 
 <!-- Danh sách nhóm sản phẩm (đọc từ bảng NHOMSANPHAM) -->
-<h2 class="h4 mb-3">Nhóm sản phẩm</h2>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h4 mb-0">Nhóm sản phẩm</h2>
+    <a asp-controller="SanPham" asp-action="Index" class="btn btn-sm btn-outline-success">
+        Xem tất cả sản phẩm<i class="fa-solid fa-arrow-right ms-1"></i>
+    </a>
+</div>
 @if (!Model.Any())
 {
     <div class="alert alert-info">Chưa có nhóm sản phẩm nào.</div>
@@ -23,7 +28,11 @@ else
             <div class="col-12 col-sm-6 col-lg-3">
                 <div class="card h-100 shadow-sm the-nhom">
                     <div class="card-body">
-                        <h3 class="h6 card-title fw-bold">@nhom.Tennhom</h3>
+                        <h3 class="h6 card-title fw-bold">
+                            <!-- Bấm thẻ → sang danh sách sản phẩm đã lọc theo nhóm này -->
+                            <a asp-controller="SanPham" asp-action="Index" asp-route-nhom="@nhom.Manhom"
+                               class="stretched-link text-reset text-decoration-none">@nhom.Tennhom</a>
+                        </h3>
                         <p class="card-text small text-muted mb-0">@nhom.Mota</p>
                     </div>
                 </div>
