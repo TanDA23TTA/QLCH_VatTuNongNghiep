@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using VatTuNongNghiep.Areas.Admin.Models;
+using VatTuNongNghiep.Helpers;
 using VatTuNongNghiep.Models;
 using VatTuNongNghiep.Models.ViewModels;
 
@@ -89,5 +90,94 @@ public class SanPhamController : Controller
         };
 
         return View(vm);
+    }
+
+    // ===================== CHI TIẾT SẢN PHẨM =====================
+    // GET /SanPham/ChiTiet/SP001
+    public async Task<IActionResult> ChiTiet(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return View("KhongTimThay", id);
+
+        // Chỉ lấy đúng các cột cần hiển thị (Select → EF tự JOIN các bảng liên quan)
+        var vm = await _db.Sanphams.AsNoTracking()
+            .Where(s => s.Masp == id)
+            .Select(s => new ChiTietSanPhamVM
+            {
+                Masp = s.Masp,
+                TenSp = s.Tensp,
+                Manhom = s.Manhom,
+                TenNhom = s.ManhomNavigation.Tennhom,
+                Mathuonghieu = s.Mathuonghieu,
+                TenThuongHieu = s.MathuonghieuNavigation.Tenthuonghieu,
+                QuocGia = s.MathuonghieuNavigation.Quocgia,
+                DonViTinh = s.Donvitinh,
+                SoLuongTon = s.Soluongton,
+                GiaBan = s.Giaban,
+                HinhAnh = s.Hinhanh,
+                MoTa = s.Mota,
+                HuongDanSuDung = s.Huongdansudung,
+                ThanhPhans = s.CoThanhPhans.Select(c => new DongThanhPhanHienThi
+                {
+                    MaThanhPhan = c.Mathanhphan,
+                    TenThanhPhan = c.MathanhphanNavigation.Tenthanhphan,
+                    LoaiThanhPhan = c.MathanhphanNavigation.Loaithanhphan,
+                    HamLuong = c.Hamluong,
+                    DonVi = c.MathanhphanNavigation.Donvihamluong
+                }).ToList(),
+                CongDungs = s.Macongdungs.OrderBy(c => c.Tencongdung).Select(c => new CongDungHienThi
+                {
+                    MaCongDung = c.Macongdung,
+                    TenCongDung = c.Tencongdung,
+                    MoTa = c.Mota
+                }).ToList(),
+                HuongDanBons = s.ApDungChos.OrderBy(a => a.ManhomcayNavigation.Tennhomcay).Select(a => new DongHuongDanBonHienThi
+                {
+                    MaNhomCay = a.Manhomcay,
+                    TenNhomCay = a.ManhomcayNavigation.Tennhomcay,
+                    ThoiGianBon = a.Thoigianbon,
+                    KhoiLuongBon = a.Khoiluongbon,
+                    DonViKhoiLuong = a.Donvikhoiluong
+                }).ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        if (vm == null)
+            return View("KhongTimThay", id);
+
+        // Sắp thành phần theo thứ tự loại: Đa lượng → Trung lượng → Vi lượng → Hữu cơ → Vi sinh,
+        // trong cùng loại xếp theo mã (TP001 Đạm, TP002 Lân, TP003 Kali → đúng thứ tự N-P-K)
+        vm.ThanhPhans = vm.ThanhPhans
+            .OrderBy(t => ThuTuLoai(t.LoaiThanhPhan))
+            .ThenBy(t => t.MaThanhPhan)
+            .ToList();
+
+        // Gợi ý tối đa 4 sản phẩm khác cùng nhóm (còn hàng xếp trước)
+        vm.SanPhamCungNhom = await _db.Sanphams.AsNoTracking()
+            .Where(s => s.Manhom == vm.Manhom && s.Masp != vm.Masp)
+            .OrderByDescending(s => s.Soluongton > 0)
+            .ThenBy(s => s.Tensp)
+            .Take(4)
+            .Select(s => new TheSanPhamVM
+            {
+                Masp = s.Masp,
+                TenSp = s.Tensp,
+                TenNhom = s.ManhomNavigation.Tennhom,
+                TenThuongHieu = s.MathuonghieuNavigation.Tenthuonghieu,
+                DonViTinh = s.Donvitinh,
+                SoLuongTon = s.Soluongton,
+                GiaBan = s.Giaban,
+                HinhAnh = s.Hinhanh
+            })
+            .ToListAsync();
+
+        return View(vm);
+    }
+
+    // Vị trí của loại thành phần trong HangSo (loại lạ xếp cuối)
+    private static int ThuTuLoai(string loai)
+    {
+        int viTri = Array.IndexOf(LoaiThanhPhan.DanhSach, loai);
+        return viTri < 0 ? int.MaxValue : viTri;
     }
 }

@@ -73,34 +73,7 @@
                 @foreach (var sp in Model.SanPhams)
                 {
                     <div class="col-6 col-md-4 col-xl-3">
-                        <div class="card h-100 shadow-sm the-sanpham">
-                            <!-- Ảnh: DB chỉ lưu tên file, file nằm ở wwwroot/images/sanpham -->
-                            <div class="khung-anh-sp">
-                                @if (!string.IsNullOrEmpty(sp.HinhAnh))
-                                {
-                                    <img src="~/images/sanpham/@sp.HinhAnh" alt="@sp.TenSp" loading="lazy" />
-                                }
-                                else
-                                {
-                                    <i class="fa-solid fa-image fa-3x text-black-50"></i>
-                                }
-                                @if (sp.SoLuongTon <= 0)
-                                {
-                                    <span class="badge bg-secondary nhan-het-hang">Hết hàng</span>
-                                }
-                            </div>
-                            <div class="card-body d-flex flex-column p-2 p-md-3">
-                                <div class="small text-muted text-truncate">@sp.TenThuongHieu · @sp.TenNhom</div>
-                                <h2 class="h6 card-title ten-sp my-1">
-                                    <!-- stretched-link: bấm vào đâu trên thẻ cũng sang trang chi tiết -->
-                                    <a asp-action="ChiTiet" asp-route-id="@sp.Masp" class="stretched-link text-reset text-decoration-none">@sp.TenSp</a>
-                                </h2>
-                                <div class="mt-auto">
-                                    <span class="fw-bold text-danger">@sp.GiaBan.ToString("N0") đ</span>
-                                    <span class="small text-muted">/ @sp.DonViTinh</span>
-                                </div>
-                            </div>
-                        </div>
+                        <partial name="_TheSanPham" model="sp" />
                     </div>
                 }
             </div>

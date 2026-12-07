@@ -1,0 +1,190 @@
+@using VatTuNongNghiep.Models.ViewModels
+@model ChiTietSanPhamVM
+@{
+    ViewData["Title"] = Model.TenSp;
+    bool conHang = Model.SoLuongTon > 0;
+}
+
+<!-- Đường dẫn (breadcrumb) -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Sản phẩm</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index" asp-route-nhom="@Model.Manhom">@Model.TenNhom</a></li>
+        <li class="breadcrumb-item active text-truncate" aria-current="page">@Model.TenSp</li>
+    </ol>
+</nav>
+
+<!-- ===== Phần đầu: ảnh + thông tin chính ===== -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-md-5">
+        <div class="card shadow-sm">
+            <div class="khung-anh-sp khung-anh-chitiet">
+                @if (!string.IsNullOrEmpty(Model.HinhAnh))
+                {
+                    <img src="~/images/sanpham/@Model.HinhAnh" alt="@Model.TenSp" />
+                }
+                else
+                {
+                    <i class="fa-solid fa-image fa-5x text-black-50"></i>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-7">
+        <h1 class="h3 fw-bold">@Model.TenSp</h1>
+        <div class="mb-2 text-muted">
+            Mã: <span class="fw-semibold">@Model.Masp</span>
+            <span class="mx-2">|</span>
+            Thương hiệu:
+            <a asp-action="Index" asp-route-thuongHieu="@Model.Mathuonghieu" class="fw-semibold text-success text-decoration-none">@Model.TenThuongHieu</a>
+            @if (!string.IsNullOrEmpty(Model.QuocGia))
+            {
+                <span>(@Model.QuocGia)</span>
+            }
+        </div>
+
+        <div class="gia-chitiet my-3">
+            @Model.GiaBan.ToString("N0") đ <span class="fs-6 text-muted fw-normal">/ @Model.DonViTinh</span>
+        </div>
+
+        <p class="mb-3">
+            @if (conHang)
+            {
+                <span class="badge text-bg-success"><i class="fa-solid fa-circle-check me-1"></i>Còn hàng</span>
+                <span class="small text-muted ms-1">(còn @Model.SoLuongTon @Model.DonViTinh)</span>
+            }
+            else
+            {
+                <span class="badge text-bg-secondary"><i class="fa-solid fa-circle-xmark me-1"></i>Hết hàng</span>
+            }
+        </p>
+
+        @if (!string.IsNullOrEmpty(Model.MoTa))
+        {
+            <p>@Model.MoTa</p>
+        }
+
+        <!-- Nhãn công dụng: bấm để xem các sản phẩm cùng công dụng -->
+        @if (Model.CongDungs.Any())
+        {
+            <div class="mb-3">
+                <div class="fw-semibold mb-1"><i class="fa-solid fa-hand-holding-droplet me-1 text-success"></i>Công dụng</div>
+                @foreach (var cd in Model.CongDungs)
+                {
+                    <a asp-action="Index" asp-route-congDung="@cd.MaCongDung" title="@cd.MoTa"
+                       class="badge rounded-pill nhan-congdung text-decoration-none me-1 mb-1">@cd.TenCongDung</a>
+                }
+            </div>
+        }
+
+        <!-- Nút thêm vào giỏ: làm ở Bước 18 (giỏ hàng bằng Session) -->
+        <button type="button" class="btn btn-success btn-lg" disabled title="Chức năng giỏ hàng đang hoàn thiện">
+            <i class="fa-solid fa-cart-plus me-2"></i>Thêm vào giỏ
+        </button>
+    </div>
+</div>
+
+<!-- ===== Thành phần + Hướng dẫn sử dụng ===== -->
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header fw-semibold"><i class="fa-solid fa-flask me-2 text-success"></i>Thành phần</div>
+            <div class="card-body p-0">
+                @if (!Model.ThanhPhans.Any())
+                {
+                    <p class="text-muted p-3 mb-0">Chưa có thông tin thành phần.</p>
+                }
+                else
+                {
+                    <table class="table table-sm table-striped mb-0">
+                        <thead>
+                            <tr><th class="ps-3">Thành phần</th><th>Loại</th><th class="text-end pe-3">Hàm lượng</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var tp in Model.ThanhPhans)
+                            {
+                                <tr>
+                                    <td class="ps-3">@tp.TenThanhPhan</td>
+                                    <td class="text-muted small">@tp.LoaiThanhPhan</td>
+                                    <td class="text-end pe-3 fw-semibold">@tp.HamLuongHienThi</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header fw-semibold"><i class="fa-solid fa-book-open me-2 text-success"></i>Hướng dẫn sử dụng</div>
+            <div class="card-body">
+                @if (string.IsNullOrWhiteSpace(Model.HuongDanSuDung))
+                {
+                    <p class="text-muted mb-0">Chưa có hướng dẫn sử dụng.</p>
+                }
+                else
+                {
+                    <!-- white-space: pre-line giữ nguyên các dòng xuống hàng người quản trị đã nhập -->
+                    <p class="mb-0" style="white-space: pre-line">@Model.HuongDanSuDung</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== Hướng dẫn bón theo cây trồng (bảng AP_DUNG_CHO) ===== -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header fw-semibold"><i class="fa-solid fa-seedling me-2 text-success"></i>Hướng dẫn bón theo cây trồng</div>
+    <div class="card-body p-0">
+        @if (!Model.HuongDanBons.Any())
+        {
+            <p class="text-muted p-3 mb-0">Chưa có hướng dẫn bón cho cây trồng cụ thể.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-striped align-middle mb-0">
+                    <thead>
+                        <tr><th class="ps-3">Nhóm cây trồng</th><th>Thời điểm bón</th><th class="text-end pe-3">Khối lượng bón</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hd in Model.HuongDanBons)
+                        {
+                            <tr>
+                                <td class="ps-3">
+                                    <a asp-action="Index" asp-route-cayTrong="@hd.MaNhomCay" class="text-success text-decoration-none fw-semibold"
+                                       title="Xem các sản phẩm dùng cho @hd.TenNhomCay">@hd.TenNhomCay</a>
+                                </td>
+                                <td>@hd.ThoiGianBon</td>
+                                <td class="text-end pe-3 text-nowrap fw-semibold">@hd.KhoiLuongHienThi</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ===== Sản phẩm cùng nhóm ===== -->
+@if (Model.SanPhamCungNhom.Any())
+{
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Sản phẩm cùng nhóm "@Model.TenNhom"</h2>
+        <a asp-action="Index" asp-route-nhom="@Model.Manhom" class="btn btn-sm btn-outline-success">
+            Xem tất cả<i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row g-3">
+        @foreach (var sp in Model.SanPhamCungNhom)
+        {
+            <div class="col-6 col-md-4 col-lg-3">
+                <partial name="_TheSanPham" model="sp" />
+            </div>
+        }
+    </div>
+}

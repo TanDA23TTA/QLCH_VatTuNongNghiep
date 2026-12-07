@@ -119,3 +119,31 @@ html {
 .the-nhom:hover {
   background-color: var(--xanh-nhat);
 }
+
+/* ===== Trang chi tiết sản phẩm ===== */
+.khung-anh-chitiet {
+  border-bottom: none;
+  border-radius: var(--bs-card-inner-border-radius);
+}
+
+.khung-anh-chitiet img {
+  padding: 1rem;
+}
+
+.gia-chitiet {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #c62828;
+}
+
+.nhan-congdung {
+  background-color: var(--xanh-nhat);
+  color: var(--xanh-dam);
+  border: 1px solid #b7dfbb;
+  font-weight: 500;
+}
+
+.nhan-congdung:hover {
+  background-color: var(--xanh-dam);
+  color: #fff;
+}
