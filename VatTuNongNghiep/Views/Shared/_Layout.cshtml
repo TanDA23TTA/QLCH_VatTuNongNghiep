@@ -4,6 +4,8 @@
     string Active(string ten) => controller == ten ? "active" : "";
     // Số món trong giỏ (đọc từ Session) để hiện trên menu
     int soMonTrongGio = GioHang.SoMon();
+    // Trang nào đặt ViewData["ToanManHinh"] = true (vd trang chủ) thì nội dung tràn ngang, tự chia container
+    bool toanManHinh = ViewData["ToanManHinh"] as bool? == true;
 }
 @inject VatTuNongNghiep.Helpers.GioHangService GioHang
 <!DOCTYPE html>
@@ -20,65 +22,106 @@
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header>
-        <!-- Thanh điều hướng phía người dùng -->
-        <nav class="navbar navbar-expand-md navbar-dark nav-nguoidung shadow-sm">
-            <div class="container">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
-                    <i class="fa-solid fa-seedling me-2"></i>Vật Tư Nông Nghiệp
+        <!-- Hàng 1 (nền trắng): logo, ô tìm kiếm, giỏ hàng -->
+        <div class="dau-trang py-2 py-md-3">
+            <div class="container d-flex flex-wrap align-items-center gap-2 gap-md-4">
+                <a class="logo-cuahang text-decoration-none d-flex align-items-center me-auto me-md-0"
+                   asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="fa-solid fa-seedling fa-2x me-2"></i>
+                    <span>
+                        <span class="d-block ten-cuahang">Vật Tư Nông Nghiệp</span>
+                        <span class="d-block khau-hieu">Chuyên phân bón cây trồng</span>
+                    </span>
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuNguoiDung"
+
+                <!-- Ô tìm kiếm: gửi GET sang /SanPham?tuKhoa=... (trên điện thoại xuống dòng riêng) -->
+                <form asp-area="" asp-controller="SanPham" asp-action="Index" method="get"
+                      class="o-tim-kiem order-last order-md-0 flex-grow-1 mx-md-auto" role="search">
+                    <div class="input-group">
+                        <input type="search" name="tuKhoa" class="form-control" placeholder="Tìm phân bón, thương hiệu..."
+                               aria-label="Từ khóa tìm kiếm" value="@Context.Request.Query["tuKhoa"]" />
+                        <button class="btn btn-xanh" type="submit" aria-label="Tìm kiếm">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <a class="btn btn-outline-xanh nut-gio-hang position-relative @Active("GioHang")"
+                   asp-area="" asp-controller="GioHang" asp-action="Index">
+                    <i class="fa-solid fa-cart-shopping me-1"></i>Giỏ hàng
+                    @if (soMonTrongGio > 0)
+                    {
+                        <span class="badge rounded-pill bg-warning text-dark ms-1">@soMonTrongGio</span>
+                    }
+                </a>
+            </div>
+        </div>
+
+        <!-- Hàng 2 (nền xanh): menu chính + tài khoản -->
+        <nav class="navbar navbar-expand-md navbar-dark menu-xanh py-1">
+            <div class="container">
+                <button class="navbar-toggler my-1" type="button" data-bs-toggle="collapse" data-bs-target="#menuNguoiDung"
                         aria-controls="menuNguoiDung" aria-expanded="false" aria-label="Mở menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="menuNguoiDung">
-                    <!-- Menu chính -->
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link @Active("Home")" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                            <a class="nav-link @Active("Home")" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="fa-solid fa-house me-1"></i>Trang chủ
+                            </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link @Active("SanPham")" asp-area="" asp-controller="SanPham" asp-action="Index">Sản phẩm</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @Active("GioHang")" asp-area="" asp-controller="GioHang" asp-action="Index">
-                                <i class="fa-solid fa-cart-shopping me-1"></i>Giỏ hàng
-                                @if (soMonTrongGio > 0)
-                                {
-                                    <span class="badge rounded-pill bg-warning text-dark">@soMonTrongGio</span>
-                                }
+                            <a class="nav-link @Active("SanPham")" asp-area="" asp-controller="SanPham" asp-action="Index">
+                                <i class="fa-solid fa-boxes-stacked me-1"></i>Sản phẩm
                             </a>
                         </li>
                     </ul>
                     <!-- Menu tài khoản: thay đổi theo trạng thái đăng nhập -->
                     <partial name="_DangNhapPartial" />
-
                 </div>
             </div>
         </nav>
     </header>
 
-    <main role="main" class="container py-4 flex-grow-1">
+    <main role="main" class="flex-grow-1 @(toanManHinh ? "" : "container py-4")">
         @if (TempData["ThongBao"] is string thongBao)
         {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @thongBao
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            <div class="@(toanManHinh ? "container pt-3" : "")">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    @thongBao
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
             </div>
         }
         @if (TempData["Loi"] is string loi)
         {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="fa-solid fa-circle-xmark me-1"></i>@loi
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+            <div class="@(toanManHinh ? "container pt-3" : "")">
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-circle-xmark me-1"></i>@loi
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
             </div>
         }
         @RenderBody()
     </main>
 
-    <footer class="footer-nguoidung mt-auto py-3">
-        <div class="container d-flex flex-column flex-md-row justify-content-between gap-1">
-            <span>&copy; 2026 – Cửa hàng Vật Tư Nông Nghiệp – Chuyên phân bón cây trồng</span>
-            <span>Đồ án chuyên ngành – Đại học Trà Vinh</span>
+    <!-- Chân trang (xanh đậm) -->
+    <footer class="footer-nguoidung mt-auto pt-4 pb-3">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+                <div>
+                    <div class="fw-bold mb-1"><i class="fa-solid fa-seedling me-2"></i>Vật Tư Nông Nghiệp</div>
+                    <div class="small">Phân đạm, lân, kali, NPK, hữu cơ, vi sinh kèm hướng dẫn bón theo từng loại cây.</div>
+                </div>
+                <ul class="list-unstyled d-flex gap-3 mb-0 small">
+                    <li><a class="link-chan" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+                    <li><a class="link-chan" asp-area="" asp-controller="SanPham" asp-action="Index">Sản phẩm</a></li>
+                    <li><a class="link-chan" asp-area="" asp-controller="GioHang" asp-action="Index">Giỏ hàng</a></li>
+                </ul>
+            </div>
+            <hr class="my-3" />
+            <div class="small">&copy; 2026 – Đồ án chuyên ngành – Đại học Trà Vinh</div>
         </div>
     </footer>
 

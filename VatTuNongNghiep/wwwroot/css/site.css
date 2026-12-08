@@ -166,3 +166,239 @@ html {
   height: 100%;
   object-fit: contain;
 }
+
+/* ===== Giao diện mới: đầu trang, menu xanh, trang chủ, chân trang ===== */
+/* Lưu ý: _Layout.cshtml.css đặt "a { color: #0077cc }" (CSS riêng của layout, độ ưu tiên = a[b-xxx]).
+   Các luật dưới đây dùng 2 class trở lên để đè lại màu đó. */
+:root {
+  --xanh-dam-nhat: #14502a;   /* chân trang, banner */
+  --vang-nhan: #f6c544;       /* chữ nhãn + giá trên banner */
+}
+
+/* Hàng đầu nền trắng */
+.dau-trang {
+  background-color: #fff;
+  border-bottom: 1px solid #e6ece6;
+}
+
+.dau-trang .logo-cuahang {
+  color: var(--xanh-dam);
+  line-height: 1.15;
+}
+
+.dau-trang .logo-cuahang .ten-cuahang {
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+}
+
+.dau-trang .logo-cuahang .khau-hieu {
+  font-size: 0.8rem;
+  color: #6c757d;
+}
+
+.dau-trang .o-tim-kiem {
+  max-width: 480px;
+}
+
+@media (max-width: 767.98px) {
+  .dau-trang .o-tim-kiem {
+    max-width: none;
+    width: 100%;    /* điện thoại: ô tìm kiếm xuống dòng riêng, rộng hết */
+  }
+}
+
+/* Nút màu xanh chủ đạo */
+.btn-xanh {
+  background-color: var(--xanh-dam);
+  border-color: var(--xanh-dam);
+  color: #fff;
+}
+
+.btn-xanh:hover, .btn-xanh:focus {
+  background-color: var(--xanh-dam-nhat);
+  border-color: var(--xanh-dam-nhat);
+  color: #fff;
+}
+
+.btn.btn-outline-xanh {
+  color: var(--xanh-dam);
+  border-color: var(--xanh-dam);
+  background-color: #fff;
+}
+
+.btn.btn-outline-xanh:hover, .btn.btn-outline-xanh.active {
+  color: #fff;
+  background-color: var(--xanh-dam);
+}
+
+/* Menu xanh: chữ trắng (đè màu xanh dương của _Layout.cshtml.css) */
+.menu-xanh {
+  background-color: #2b7a44;
+}
+
+.menu-xanh .navbar-nav .nav-link {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.menu-xanh .navbar-nav .nav-link:hover,
+.menu-xanh .navbar-nav .nav-link.active {
+  color: #fff;
+}
+
+.menu-xanh .navbar-nav .nav-link.active {
+  font-weight: 600;
+  border-bottom: 2px solid #fff;
+}
+
+.menu-xanh .navbar-toggler {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Banner tràn ngang */
+.banner-trangchu {
+  background: linear-gradient(135deg, var(--xanh-dam-nhat), var(--xanh-dam));
+  color: #fff;
+  border-radius: 0;
+}
+
+.banner-trangchu .nhan-banner {
+  color: var(--vang-nhan);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.banner-trangchu .tieu-de-banner {
+  font-size: 1.6rem;
+}
+
+@media (min-width: 768px) {
+  .banner-trangchu .tieu-de-banner {
+    font-size: 2.1rem;
+  }
+}
+
+/* Mô tả tối đa 3 dòng để các slide cao gần bằng nhau */
+.banner-trangchu .mo-ta-banner {
+  opacity: 0.9;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.banner-trangchu .nhan-thanhphan {
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50rem;
+  padding: 0.15rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.banner-trangchu .gia-banner {
+  color: var(--vang-nhan);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+/* Khung ảnh trắng bo góc, ảnh co vừa khung */
+.banner-trangchu .khung-anh-banner {
+  background-color: #fff;
+  border-radius: 0.75rem;
+  height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.banner-trangchu .khung-anh-banner img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  padding: 0.75rem;
+}
+
+@media (max-width: 767.98px) {
+  .banner-trangchu .khung-anh-banner {
+    height: 200px;
+  }
+}
+
+/* Nút trái/phải hẹp lại để không che chữ; điện thoại ẩn đi (vẫn vuốt được) */
+.banner-trangchu .carousel-control-prev,
+.banner-trangchu .carousel-control-next {
+  width: 3rem;
+}
+
+@media (max-width: 767.98px) {
+  .banner-trangchu .carousel-control-prev,
+  .banner-trangchu .carousel-control-next {
+    display: none;
+  }
+}
+
+.banner-trangchu .carousel-indicators {
+  margin-bottom: 0.5rem;
+}
+
+.banner-trangchu .carousel-indicators [data-bs-target] {
+  width: 20px;
+}
+
+/* Tiêu đề từng mục: chữ hoa, gạch vàng bên dưới */
+.tieu-de-muc {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--xanh-dam);
+  margin-bottom: 1.5rem;
+}
+
+.tieu-de-muc::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin: 0.5rem auto 0;
+  background-color: var(--vang-nhan);
+  border-radius: 2px;
+}
+
+/* Thẻ nhóm cây trồng */
+.the-caytrong {
+  border-color: #e3e9e3;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.the-caytrong i {
+  color: var(--xanh-dam);
+}
+
+.the-caytrong:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
+  border-color: var(--xanh-dam);
+}
+
+/* Chân trang xanh đậm (đè kiểu cũ ở trên) */
+.footer-nguoidung {
+  background-color: var(--xanh-dam-nhat);
+  color: rgba(255, 255, 255, 0.85);
+  border-top: none;
+}
+
+.footer-nguoidung a.link-chan {
+  color: #fff;
+  text-decoration: none;
+}
+
+.footer-nguoidung a.link-chan:hover {
+  text-decoration: underline;
+}
+
+.footer-nguoidung hr {
+  border-color: rgba(255, 255, 255, 0.4);
+}
