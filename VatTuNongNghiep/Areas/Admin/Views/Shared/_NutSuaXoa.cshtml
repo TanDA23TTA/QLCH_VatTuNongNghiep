@@ -1,0 +1,8 @@
+@model string
+@* Nút Sửa + Xóa ở cuối mỗi dòng của bảng danh sách (model = mã bản ghi) *@
+<a asp-action="Edit" asp-route-id="@Model" class="btn btn-sm btn-outline-secondary nut-icon" title="Sửa" aria-label="Sửa @Model">
+    <i class="fa-solid fa-pen"></i>
+</a>
+<a asp-action="Delete" asp-route-id="@Model" class="btn btn-sm btn-outline-danger nut-icon" title="Xóa" aria-label="Xóa @Model">
+    <i class="fa-solid fa-trash-can"></i>
+</a>

@@ -1,0 +1,8 @@
+@model string
+@* Tiêu đề trang Thêm/Sửa/Xóa: link quay về danh sách (model = tên danh sách) + tiêu đề trang *@
+<div class="tieu-de-trang">
+    <div>
+        <a class="link-quay-lai" asp-action="Index"><i class="fa-solid fa-arrow-left"></i>@Model</a>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</div>

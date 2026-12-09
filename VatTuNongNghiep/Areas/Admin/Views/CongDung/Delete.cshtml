@@ -1,42 +1,40 @@
 @model CongDungVM
 @{
     ViewData["Title"] = "Xóa công dụng";
-    bool dangCoSanPham = Model.SoSanPham > 0;
+    bool khongTheXoa = Model.SoSanPham > 0;
 }
 
-<div class="row">
-    <div class="col-12 col-lg-8 col-xl-6">
-        <div class="card shadow-sm border-danger">
-            <div class="card-header bg-white fw-semibold text-danger">Xóa công dụng</div>
-            <div class="card-body">
-                @if (dangCoSanPham)
-                {
-                    <div class="alert alert-warning">
-                        Công dụng này đang gắn với <strong>@Model.SoSanPham sản phẩm</strong> nên <strong>không thể xóa</strong>.
-                        Hãy bỏ công dụng này khỏi các sản phẩm đó trước.
-                    </div>
-                }
-                else
-                {
-                    <p>Bạn có chắc muốn xóa công dụng này? Thao tác <strong>không thể hoàn tác</strong>.</p>
-                }
+@await Html.PartialAsync("_TieuDeTrangCon", "Công dụng")
 
-                <dl class="row mb-4">
-                    <dt class="col-sm-4">Mã công dụng</dt>
-                    <dd class="col-sm-8"><code>@Model.Macongdung</code></dd>
-                    <dt class="col-sm-4">Tên công dụng</dt>
-                    <dd class="col-sm-8">@Model.TenCongDung</dd>
-                    <dt class="col-sm-4">Mô tả</dt>
-                    <dd class="col-sm-8">@(string.IsNullOrEmpty(Model.MoTa) ? "—" : Model.MoTa)</dd>
-                    <dt class="col-sm-4">Số sản phẩm</dt>
-                    <dd class="col-sm-8">@Model.SoSanPham</dd>
-                </dl>
-
-                <form asp-action="Delete" asp-route-id="@Model.Macongdung" method="post">
-                    <button type="submit" class="btn btn-danger" disabled="@dangCoSanPham">Xác nhận xóa</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
-                </form>
+<div class="card khung-form">
+    <div class="card-body">
+        @if (khongTheXoa)
+        {
+            <div class="alert alert-warning">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>Công dụng này đang gắn với <strong>@Model.SoSanPham sản phẩm</strong> nên <strong>không thể xóa</strong>.
+                Hãy bỏ công dụng này khỏi các sản phẩm đó trước.
             </div>
-        </div>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+                <i class="fa-solid fa-circle-exclamation me-2"></i>Bạn có chắc muốn xóa công dụng này? Thao tác <strong>không thể hoàn tác</strong>.
+            </div>
+        }
+
+        <dl class="bang-thong-tin">
+            <dt>Mã công dụng</dt>
+            <dd><code>@Model.Macongdung</code></dd>
+            <dt>Tên công dụng</dt>
+            <dd>@Model.TenCongDung</dd>
+            <dt>Mô tả</dt>
+            <dd>@(string.IsNullOrEmpty(Model.MoTa) ? "—" : Model.MoTa)</dd>
+            <dt>Số sản phẩm</dt>
+            <dd>@Model.SoSanPham</dd>
+        </dl>
     </div>
+    <form asp-action="Delete" asp-route-id="@Model.Macongdung" method="post" class="card-footer thanh-nut">
+        <button type="submit" class="btn btn-danger" disabled="@khongTheXoa"><i class="fa-solid fa-trash-can me-1"></i>Xóa</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </form>
 </div>

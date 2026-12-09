@@ -4,59 +4,54 @@
     bool khongTheXoa = Model.SoDonHang > 0 || Model.SoPhieuNhap > 0;
 }
 
-<div class="row">
-    <div class="col-12 col-lg-9 col-xl-7">
-        <div class="card shadow-sm border-danger">
-            <div class="card-header bg-white fw-semibold text-danger"><i class="fa-solid fa-trash-can me-1"></i>Xóa sản phẩm</div>
-            <div class="card-body">
-                @if (khongTheXoa)
-                {
-                    <div class="alert alert-warning">
-                        <i class="fa-solid fa-triangle-exclamation me-1"></i>
-                        Sản phẩm này đã có trong <strong>@Model.SoDonHang đơn hàng</strong> và <strong>@Model.SoPhieuNhap phiếu nhập</strong>
-                        nên <strong>không thể xóa</strong> (cần giữ lịch sử mua bán). Có thể đặt số lượng tồn về 0 để ngừng bán.
-                    </div>
-                }
-                else
-                {
-                    <p>
-                        Bạn có chắc muốn xóa sản phẩm này? Thành phần, công dụng và hướng dẫn bón theo cây trồng của sản phẩm
-                        cũng bị xóa theo. Thao tác <strong>không thể hoàn tác</strong>.
-                    </p>
-                }
+@await Html.PartialAsync("_TieuDeTrangCon", "Sản phẩm phân bón")
 
-                <div class="d-flex gap-3 mb-4">
-                    @if (!string.IsNullOrEmpty(Model.HinhAnh))
-                    {
-                        <img class="anh-sp-vua" src="~/@XuLyHinhAnh.ThuMucSanPham/@Model.HinhAnh" alt="@Model.TenSp" />
-                    }
-                    <dl class="row mb-0 flex-grow-1">
-                        <dt class="col-sm-4">Mã sản phẩm</dt>
-                        <dd class="col-sm-8"><code>@Model.Masp</code></dd>
-                        <dt class="col-sm-4">Tên sản phẩm</dt>
-                        <dd class="col-sm-8">@Model.TenSp</dd>
-                        <dt class="col-sm-4">Nhóm</dt>
-                        <dd class="col-sm-8">@Model.TenNhom</dd>
-                        <dt class="col-sm-4">Thương hiệu</dt>
-                        <dd class="col-sm-8">@Model.TenThuongHieu</dd>
-                        <dt class="col-sm-4">Giá bán</dt>
-                        <dd class="col-sm-8">@Model.GiaBan?.ToString("N0") đ / @Model.DonViTinh</dd>
-                        <dt class="col-sm-4">Số lượng tồn</dt>
-                        <dd class="col-sm-8">@Model.SoLuongTon</dd>
-                        <dt class="col-sm-4">Thành phần</dt>
-                        <dd class="col-sm-8">@(Model.DsThanhPhan.Any() ? string.Join(" · ", Model.DsThanhPhan) : "—")</dd>
-                        <dt class="col-sm-4">Công dụng</dt>
-                        <dd class="col-sm-8">@(Model.DsCongDung.Any() ? string.Join(", ", Model.DsCongDung) : "—")</dd>
-                        <dt class="col-sm-4">Hướng dẫn bón cho</dt>
-                        <dd class="col-sm-8">@(Model.DsNhomCay.Any() ? string.Join(", ", Model.DsNhomCay) : "—")</dd>
-                    </dl>
-                </div>
-
-                <form asp-action="Delete" asp-route-id="@Model.Masp" method="post">
-                    <button type="submit" class="btn btn-danger" disabled="@khongTheXoa"><i class="fa-solid fa-trash-can me-1"></i>Xác nhận xóa</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i>Quay lại</a>
-                </form>
+<div class="card khung-form rong">
+    <div class="card-body">
+        @if (khongTheXoa)
+        {
+            <div class="alert alert-warning">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>Sản phẩm này đã có trong <strong>@Model.SoDonHang đơn hàng</strong> và <strong>@Model.SoPhieuNhap phiếu nhập</strong>
+                nên <strong>không thể xóa</strong> (cần giữ lịch sử mua bán). Có thể đặt số lượng tồn về 0 để ngừng bán.
             </div>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+                <i class="fa-solid fa-circle-exclamation me-2"></i>Bạn có chắc muốn xóa sản phẩm này? Thành phần, công dụng và hướng dẫn bón theo cây trồng
+                của sản phẩm cũng bị xóa theo. Thao tác <strong>không thể hoàn tác</strong>.
+            </div>
+        }
+
+        <div class="d-flex flex-column flex-sm-row gap-4">
+            @if (!string.IsNullOrEmpty(Model.HinhAnh))
+            {
+                <img class="anh-sp-vua" src="~/@XuLyHinhAnh.ThuMucSanPham/@Model.HinhAnh" alt="@Model.TenSp" />
+            }
+            <dl class="bang-thong-tin flex-grow-1">
+                <dt>Mã sản phẩm</dt>
+                <dd><code>@Model.Masp</code></dd>
+                <dt>Tên sản phẩm</dt>
+                <dd>@Model.TenSp</dd>
+                <dt>Nhóm</dt>
+                <dd>@Model.TenNhom</dd>
+                <dt>Thương hiệu</dt>
+                <dd>@Model.TenThuongHieu</dd>
+                <dt>Giá bán</dt>
+                <dd>@Model.GiaBan?.Tien() / @Model.DonViTinh</dd>
+                <dt>Số lượng tồn</dt>
+                <dd>@Model.SoLuongTon</dd>
+                <dt>Thành phần</dt>
+                <dd>@(Model.DsThanhPhan.Any() ? string.Join(" · ", Model.DsThanhPhan) : "—")</dd>
+                <dt>Công dụng</dt>
+                <dd>@(Model.DsCongDung.Any() ? string.Join(", ", Model.DsCongDung) : "—")</dd>
+                <dt>Hướng dẫn bón cho</dt>
+                <dd>@(Model.DsNhomCay.Any() ? string.Join(", ", Model.DsNhomCay) : "—")</dd>
+            </dl>
         </div>
     </div>
+    <form asp-action="Delete" asp-route-id="@Model.Masp" method="post" class="card-footer thanh-nut">
+        <button type="submit" class="btn btn-danger" disabled="@khongTheXoa"><i class="fa-solid fa-trash-can me-1"></i>Xóa</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </form>
 </div>

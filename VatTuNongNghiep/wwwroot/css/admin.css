@@ -440,3 +440,190 @@ a.ten:hover {
   height: 100%;
   object-fit: contain;
 }
+
+/* ---------- 7. Trang danh sách (bảng + tìm kiếm) ---------- */
+.link-quay-lai {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+  font-size: var(--co-chu-sm);
+  font-weight: 500;
+  color: var(--xam-600);
+  text-decoration: none;
+}
+
+.link-quay-lai:hover {
+  color: var(--xanh-700);
+}
+
+/* Thanh tìm kiếm/lọc nằm trên cùng thẻ bảng */
+.thanh-loc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--xam-200);
+}
+
+.o-tim {
+  position: relative;
+  flex: 1 1 260px;
+}
+
+.o-tim i {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--xam-400);
+  pointer-events: none;
+}
+
+.o-tim .form-control {
+  padding-left: 2.4rem;
+}
+
+.thanh-loc .form-select {
+  flex: 0 1 210px;
+}
+
+@media (max-width: 575.98px) {
+  .thanh-loc .form-select {
+    flex-basis: 100%;
+  }
+}
+
+/* Độ rộng cột cố định; cột tên tự giãn hết phần còn lại */
+.cot-stt {
+  width: 56px;
+  text-align: center;
+}
+
+/* Điện thoại: bỏ cột STT cho bảng đỡ chật */
+@media (max-width: 575.98px) {
+  .cot-stt {
+    display: none;
+  }
+}
+
+.cot-ma {
+  width: 96px;
+}
+
+.cot-so {
+  width: 80px;
+  text-align: center;
+}
+
+.cot-thao-tac {
+  width: 1%;
+  white-space: nowrap;
+  text-align: end;
+}
+
+.table .dong-trong {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--xam-600);
+}
+
+.chan-bang {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--co-chu-sm);
+  color: var(--xam-600);
+}
+
+/* Nút vuông chỉ có icon (Sửa, Xóa, Thành phần...) – tên nút nằm trong title + aria-label */
+.nut-icon {
+  width: 2.125rem;
+  height: 2.125rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+/* Ô sản phẩm: ảnh nhỏ + tên + thông tin phụ */
+.o-san-pham {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 260px;
+}
+
+.link-gan {
+  color: var(--xam-600);
+  text-decoration: none;
+}
+
+.link-gan:hover {
+  color: var(--xanh-700);
+  text-decoration: underline;
+}
+
+/* Chưa gắn thành phần/công dụng/cây trồng → chữ cam để dễ thấy */
+.link-gan.con-thieu {
+  color: var(--mau-gia);
+  font-weight: 500;
+}
+
+/* ---------- 8. Trang thêm / sửa / xóa ---------- */
+.khung-form {
+  max-width: 760px;
+}
+
+.khung-form.rong {
+  max-width: 960px;
+}
+
+.thanh-nut {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Thanh nút dính đáy màn hình ở trang có bảng nhập dài */
+.thanh-nut-dinh {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  margin-top: 1.5rem;
+  padding: 0.85rem 1.25rem;
+  background-color: #fff;
+  border: 1px solid var(--xam-200);
+  border-radius: var(--bo-lg);
+  box-shadow: var(--bong-2);
+}
+
+/* Bảng thông tin dạng "nhãn – giá trị" ở trang xác nhận xóa */
+.bang-thong-tin {
+  display: grid;
+  grid-template-columns: minmax(8rem, 11rem) 1fr;
+  gap: 0.6rem 1.25rem;
+  margin: 0;
+}
+
+.bang-thong-tin dt {
+  font-weight: 500;
+  color: var(--xam-600);
+}
+
+.bang-thong-tin dd {
+  margin: 0;
+}
+
+@media (max-width: 575.98px) {
+  .bang-thong-tin {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .bang-thong-tin dd + dt {
+    margin-top: 0.6rem;
+  }
+}

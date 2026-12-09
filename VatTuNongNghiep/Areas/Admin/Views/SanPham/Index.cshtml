@@ -8,133 +8,107 @@
     bool dangLoc = !string.IsNullOrEmpty(phanTrang.TuKhoa) || !string.IsNullOrEmpty(nhomDangLoc) || !string.IsNullOrEmpty(thDangLoc);
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h4 mb-0">Danh sách sản phẩm</h1>
-    <a asp-action="Create" class="btn btn-success"><i class="fa-solid fa-plus me-1"></i>Thêm sản phẩm</a>
+<div class="tieu-de-trang">
+    <div>
+        <h1>Sản phẩm phân bón</h1>
+        <p>Thông tin bán hàng, ảnh, thành phần, công dụng và hướng dẫn bón của từng sản phẩm.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i>Thêm sản phẩm</a>
 </div>
 
-<!-- Ô tìm kiếm + lọc theo nhóm, thương hiệu -->
-<form asp-action="Index" method="get" class="row g-2 mb-3" role="search">
-    <div class="col-12 col-lg">
-        <input type="search" name="tuKhoa" value="@phanTrang.TuKhoa" class="form-control"
-               placeholder="Nhập tên hoặc mã sản phẩm (gõ không dấu cũng được)…" aria-label="Từ khóa tìm kiếm" />
-    </div>
-    <div class="col-12 col-sm-6 col-lg-auto">
-        <select name="nhom" class="form-select" aria-label="Lọc theo nhóm"
-                asp-items="(SelectList)ViewBag.DsNhom">
-            <option value="">-- Tất cả nhóm --</option>
+<div class="card">
+    <!-- Ô tìm kiếm + lọc theo nhóm, thương hiệu -->
+    <form asp-action="Index" method="get" class="thanh-loc" role="search">
+        <div class="o-tim">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="tuKhoa" value="@phanTrang.TuKhoa" class="form-control"
+                   placeholder="Tìm theo tên hoặc mã sản phẩm (gõ không dấu cũng được)" aria-label="Từ khóa tìm kiếm" />
+        </div>
+        <select name="nhom" class="form-select" aria-label="Lọc theo nhóm" asp-items="(SelectList)ViewBag.DsNhom">
+            <option value="">Tất cả nhóm</option>
         </select>
-    </div>
-    <div class="col-12 col-sm-6 col-lg-auto">
-        <select name="thuongHieu" class="form-select" aria-label="Lọc theo thương hiệu"
-                asp-items="(SelectList)ViewBag.DsThuongHieu">
-            <option value="">-- Tất cả thương hiệu --</option>
+        <select name="thuongHieu" class="form-select" aria-label="Lọc theo thương hiệu" asp-items="(SelectList)ViewBag.DsThuongHieu">
+            <option value="">Tất cả thương hiệu</option>
         </select>
-    </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass me-1"></i>Tìm</button>
+        <button type="submit" class="btn btn-primary">Tìm</button>
         @if (dangLoc)
         {
-            <a asp-action="Index" class="btn btn-outline-secondary"><i class="fa-solid fa-xmark me-1"></i>Xóa lọc</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
         }
-    </div>
-</form>
+    </form>
 
-@if (dangLoc)
-{
-    <p class="text-muted small">Tìm thấy <strong>@phanTrang.TongSo</strong> sản phẩm phù hợp.</p>
-}
-
-<div class="card shadow-sm">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+        <table class="table table-hover align-middle">
+            <thead>
                 <tr>
-                    <th class="text-center" style="width:60px">STT</th>
-                    <th style="width:70px">Ảnh</th>
-                    <th style="width:90px">Mã</th>
-                    <th>Tên sản phẩm</th>
-                    <th>Nhóm / Thương hiệu</th>
-                    <th style="width:110px">Đơn vị</th>
-                    <th class="text-end" style="width:120px">Giá bán</th>
-                    <th class="text-center" style="width:80px">Tồn</th>
-                    <th class="text-end" style="width:230px">Thao tác</th>
+                    <th class="cot-stt">STT</th>
+                    <th>Sản phẩm</th>
+                    <th class="text-end">Giá bán</th>
+                    <th class="cot-so">Tồn</th>
+                    <th class="cot-thao-tac">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 @if (!Model.Any())
                 {
                     <tr>
-                        <td colspan="9" class="text-center text-muted py-4">
-                            @(dangLoc ? "Không tìm thấy sản phẩm phù hợp." : "Chưa có sản phẩm nào.")
-                        </td>
+                        <td colspan="5" class="dong-trong">@(dangLoc ? "Không tìm thấy sản phẩm phù hợp." : "Chưa có sản phẩm nào.")</td>
                     </tr>
                 }
                 @foreach (var sp in Model)
                 {
                     <tr>
-                        <td class="text-center">@(++stt)</td>
+                        <td class="cot-stt">@(++stt)</td>
                         <td>
-                            @if (string.IsNullOrEmpty(sp.HinhAnh))
-                            {
-                                <span class="anh-sp-nho anh-trong"><i class="fa-regular fa-image"></i></span>
-                            }
-                            else
-                            {
-                                <img class="anh-sp-nho" src="~/@XuLyHinhAnh.ThuMucSanPham/@sp.HinhAnh" alt="@sp.TenSp" loading="lazy" />
-                            }
+                            <div class="o-san-pham">
+                                <partial name="_AnhSanPhamNho" model="sp.HinhAnh" />
+                                <div>
+                                    <div class="fw-semibold">@sp.TenSp</div>
+                                    <div class="small text-body-secondary"><code>@sp.Masp</code> · @sp.TenNhom · @sp.TenThuongHieu</div>
+                                    @* Số thành phần / công dụng / nhóm cây đã gắn; chưa gắn thì hiện màu cam để dễ thấy *@
+                                    <div class="small">
+                                        <a asp-action="ThanhPhanCongDung" asp-route-id="@sp.Masp"
+                                           class="link-gan @(sp.SoThanhPhan == 0 || sp.SoCongDung == 0 ? "con-thieu" : "")">@sp.SoThanhPhan thành phần · @sp.SoCongDung công dụng</a>
+                                        ·
+                                        <a asp-action="HuongDanBon" asp-route-id="@sp.Masp"
+                                           class="link-gan @(sp.SoNhomCay == 0 ? "con-thieu" : "")">@sp.SoNhomCay cây trồng</a>
+                                    </div>
+                                </div>
+                            </div>
                         </td>
-                        <td><code>@sp.Masp</code></td>
-                        <td>
-                            <div class="fw-semibold">@sp.TenSp</div>
-                            @* Số thành phần / công dụng / nhóm cây đã gắn; chưa gắn thì hiện màu cam để dễ thấy *@
-                            <a asp-action="ThanhPhanCongDung" asp-route-id="@sp.Masp"
-                               class="small text-decoration-none @(sp.SoThanhPhan == 0 || sp.SoCongDung == 0 ? "text-warning-emphasis" : "text-muted")">
-                                <i class="fa-solid fa-flask me-1"></i>@sp.SoThanhPhan thành phần · @sp.SoCongDung công dụng
-                            </a>
-                            <span class="small text-muted">·</span>
-                            <a asp-action="HuongDanBon" asp-route-id="@sp.Masp"
-                               class="small text-decoration-none @(sp.SoNhomCay == 0 ? "text-warning-emphasis" : "text-muted")">
-                                <i class="fa-solid fa-seedling me-1"></i>@sp.SoNhomCay cây trồng
-                            </a>
+                        <td class="text-end text-nowrap">
+                            <div class="fw-semibold">@sp.GiaBan?.Tien()</div>
+                            <div class="small text-body-secondary">@sp.DonViTinh</div>
                         </td>
-                        <td>
-                            <div>@sp.TenNhom</div>
-                            <div class="small text-muted">@sp.TenThuongHieu</div>
-                        </td>
-                        <td>@sp.DonViTinh</td>
-                        <td class="text-end text-nowrap">@sp.GiaBan?.ToString("N0") đ</td>
-                        <td class="text-center">
+                        <td class="cot-so">
                             @if (sp.SoLuongTon == 0)
                             {
                                 <span class="badge text-bg-danger">Hết</span>
+                            }
+                            else if (sp.SoLuongTon <= TongQuanVM.NguongSapHet)
+                            {
+                                <span class="badge text-bg-warning">@sp.SoLuongTon</span>
                             }
                             else
                             {
                                 @sp.SoLuongTon
                             }
                         </td>
-                        <td class="text-end text-nowrap">
-                            <a asp-action="ThanhPhanCongDung" asp-route-id="@sp.Masp" class="btn btn-sm btn-outline-success" title="Thành phần & công dụng">
-                                <i class="fa-solid fa-flask"></i>
-                            </a>
-                            <a asp-action="HuongDanBon" asp-route-id="@sp.Masp" class="btn btn-sm btn-outline-success" title="Hướng dẫn bón theo cây trồng">
-                                <i class="fa-solid fa-seedling"></i>
-                            </a>
-                            <a asp-action="Edit" asp-route-id="@sp.Masp" class="btn btn-sm btn-outline-primary" title="Sửa">
-                                <i class="fa-solid fa-pen-to-square"></i> Sửa
-                            </a>
-                            <a asp-action="Delete" asp-route-id="@sp.Masp" class="btn btn-sm btn-outline-danger" title="Xóa">
-                                <i class="fa-solid fa-trash-can"></i> Xóa
-                            </a>
+                        <td class="cot-thao-tac">
+                            <a asp-action="ThanhPhanCongDung" asp-route-id="@sp.Masp" class="btn btn-sm btn-outline-secondary nut-icon"
+                               title="Thành phần & công dụng" aria-label="Thành phần và công dụng của @sp.Masp"><i class="fa-solid fa-flask"></i></a>
+                            <a asp-action="HuongDanBon" asp-route-id="@sp.Masp" class="btn btn-sm btn-outline-secondary nut-icon"
+                               title="Hướng dẫn bón theo cây trồng" aria-label="Hướng dẫn bón của @sp.Masp"><i class="fa-solid fa-seedling"></i></a>
+                            <partial name="_NutSuaXoa" model="sp.Masp" />
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
     </div>
-    <div class="card-footer bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span class="small text-muted">Tổng: @phanTrang.TongSo sản phẩm</span>
+
+    <div class="card-footer chan-bang">
+        <span>@(dangLoc ? $"Tìm thấy {phanTrang.TongSo} sản phẩm phù hợp" : $"Tổng: {phanTrang.TongSo} sản phẩm")</span>
         <partial name="_PhanTrang" model="phanTrang" />
     </div>
 </div>

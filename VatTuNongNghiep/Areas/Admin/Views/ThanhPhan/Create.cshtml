@@ -3,20 +3,17 @@
     ViewData["Title"] = "Thêm thành phần";
 }
 
-<div class="row">
-    <div class="col-12 col-lg-8 col-xl-6">
-        <div class="card shadow-sm">
-            <div class="card-header bg-white fw-semibold">Thêm thành phần</div>
-            <div class="card-body">
-                <form asp-action="Create" method="post">
-                    <partial name="_Form" model="Model" />
-                    <button type="submit" class="btn btn-success">Lưu</button>
-                    <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
-                </form>
-            </div>
-        </div>
+@await Html.PartialAsync("_TieuDeTrangCon", "Thành phần")
+
+<form asp-action="Create" method="post" class="card khung-form">
+    <div class="card-body">
+        <partial name="_Form" model="Model" />
     </div>
-</div>
+    <div class="card-footer thanh-nut">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-1"></i>Lưu</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </div>
+</form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
