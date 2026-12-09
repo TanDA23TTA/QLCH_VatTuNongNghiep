@@ -281,8 +281,8 @@ a:hover {
   --bs-btn-border-radius: var(--bo-md);
 }
 
-/* Nút chính (primary, success) cùng một màu xanh thương hiệu */
-.btn-primary, .btn-success {
+/* Nút chính: màu xanh thương hiệu */
+.btn-primary {
   --bs-btn-color: #fff;
   --bs-btn-bg: var(--xanh-700);
   --bs-btn-border-color: var(--xanh-700);
@@ -298,7 +298,7 @@ a:hover {
   box-shadow: 0 1px 2px rgba(14, 53, 32, 0.18);
 }
 
-.btn-outline-primary, .btn-outline-success {
+.btn-outline-primary {
   --bs-btn-color: var(--xanh-700);
   --bs-btn-bg: #fff;
   --bs-btn-border-color: var(--xanh-300);
@@ -461,14 +461,12 @@ a:hover {
   border-bottom-color: var(--xam-100);
 }
 
+/* Luôn bo góc dưới: khi thẻ là <form>, ASP.NET chèn ô ẩn chống giả mạo vào cuối
+   nên chân thẻ không còn là :last-child (Bootstrap chỉ bo góc cho :last-child) */
 .card-footer {
   background-color: var(--xam-25);
   border-top-color: var(--xam-100);
-}
-
-/* Bóng "shadow-sm" của Bootstrap đổi sang bóng mềm của theme */
-.shadow-sm {
-  box-shadow: var(--bong-1) !important;
+  border-radius: 0 0 var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius);
 }
 
 /* ---------- 7. Bảng ---------- */
@@ -485,14 +483,8 @@ a:hover {
   padding: 0.65rem 0.75rem;
 }
 
-.table-sm > :not(caption) > * > * {
-  padding: 0.45rem 0.75rem;
-}
-
 /* Tiêu đề cột: chữ nhỏ in hoa, màu xám – dễ quét theo hình chữ F */
-.table > thead > tr > th,
-.table-light > tr > th,
-.table thead.table-light th {
+.table > thead > tr > th {
   --bs-table-bg: var(--xam-50);
   --bs-table-color: var(--xam-600);
   font-size: var(--co-chu-xs);
