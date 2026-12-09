@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Vật Tư Nông Nghiệp">
+  <!-- Logo: mầm cây 2 lá mọc từ hạt phân bón (vàng) – dùng cho đầu trang và favicon -->
+  <defs>
+    <linearGradient id="nen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#237a47"/>
+      <stop offset="1" stop-color="#0e3520"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#nen)"/>
+  <!-- Thân cây -->
+  <path d="M32 44 V27" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <!-- Lá trái (xanh nhạt) -->
+  <path d="M30.5 35 C 20 35 13.5 28.5 13.5 19 C 24 19 30.5 25.5 30.5 35 Z" fill="#bfdcc8"/>
+  <!-- Lá phải (trắng, lớn hơn) -->
+  <path d="M33.5 29 C 33.5 18 40.5 11 51 11 C 51 22 44 29 33.5 29 Z" fill="#ffffff"/>
+  <!-- Hạt phân bón -->
+  <circle cx="32" cy="48.5" r="7" fill="#f0b93a"/>
+  <circle cx="29.5" cy="46" r="2" fill="#ffffff" fill-opacity="0.55"/>
+</svg>

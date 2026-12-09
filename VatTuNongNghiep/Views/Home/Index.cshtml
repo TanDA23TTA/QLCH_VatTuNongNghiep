@@ -2,141 +2,195 @@
 @model TrangChuVM
 @{
     ViewData["Title"] = "Trang chủ";
-    ViewData["ToanManHinh"] = true;   // banner tràn ngang, các mục bên dưới tự dùng container
+    ViewData["ToanManHinh"] = true;   // khối đầu trang tràn ngang, các mục bên dưới tự dùng container
 }
 
-<!-- 1. Banner trượt (Bootstrap carousel): sản phẩm còn hàng và có ảnh -->
-@if (Model.Banners.Any())
-{
-    <section id="bannerTrangChu" class="carousel slide banner-trangchu" data-bs-ride="carousel" aria-label="Sản phẩm nổi bật">
-        @if (Model.Banners.Count > 1)
-        {
-            <div class="carousel-indicators">
-                @for (int i = 0; i < Model.Banners.Count; i++)
-                {
-                    <button type="button" data-bs-target="#bannerTrangChu" data-bs-slide-to="@i"
-                            class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")"
-                            aria-label="Sản phẩm @(i + 1)"></button>
-                }
+<!-- 1. Khối giới thiệu: lời chào bên trái, sản phẩm nổi bật trượt bên phải -->
+<section class="khoi-gioi-thieu">
+    <div class="container py-5">
+        <div class="row align-items-center g-4 g-lg-5">
+            <div class="col-lg-6">
+                <div class="nhan-gioi-thieu mb-3">Cửa hàng vật tư nông nghiệp</div>
+                <h1 class="tieu-de-gioi-thieu mb-3">Chọn đúng phân bón cho <span>từng loại cây trồng</span></h1>
+                <p class="mo-ta-gioi-thieu mb-4">
+                    Mỗi sản phẩm đều ghi rõ thành phần dinh dưỡng, công dụng và hướng dẫn thời điểm,
+                    lượng bón theo nhóm cây — bà con dễ chọn, bón đúng, tiết kiệm chi phí.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="SanPham" asp-action="Index" class="btn btn-warning btn-lg">
+                        Xem sản phẩm<i class="fa-solid fa-arrow-right ms-2"></i>
+                    </a>
+                    @if (Model.NhomCays.Any())
+                    {
+                        <a href="#cay-trong" class="btn btn-outline-light btn-lg">Tìm theo cây trồng</a>
+                    }
+                </div>
             </div>
-        }
-        <div class="carousel-inner">
-            @for (int i = 0; i < Model.Banners.Count; i++)
+
+            @if (Model.Banners.Any())
             {
-                var b = Model.Banners[i];
-                <div class="carousel-item @(i == 0 ? "active" : "")" data-bs-interval="6000">
-                    <div class="container px-md-5 py-4 py-md-5">
-                        <div class="row align-items-center g-4">
-                            <div class="col-md-7 order-2 order-md-1">
-                                <div class="nhan-banner mb-2">@b.TenNhom · @b.TenThuongHieu</div>
-                                <h2 class="fw-bold mb-3 tieu-de-banner">@b.TenSp</h2>
-                                @if (!string.IsNullOrEmpty(b.MoTa))
-                                {
-                                    <p class="mb-3 mo-ta-banner">@b.MoTa</p>
-                                }
-                                <!-- Hàm lượng đạm / lân / kali (thành phần đa lượng) -->
-                                @if (b.ThanhPhanChinh.Any())
-                                {
-                                    <div class="d-flex flex-wrap gap-2 mb-3">
-                                        @foreach (var tp in b.ThanhPhanChinh)
-                                        {
-                                            <span class="nhan-thanhphan">@tp</span>
-                                        }
+                <div class="col-lg-6">
+                    <div id="spNoiBat" class="carousel slide carousel-fade the-noi-bat" data-bs-ride="carousel"
+                         aria-label="Sản phẩm nổi bật">
+                        <div class="carousel-inner">
+                            @for (int i = 0; i < Model.Banners.Count; i++)
+                            {
+                                var b = Model.Banners[i];
+                                <div class="carousel-item @(i == 0 ? "active" : "")" data-bs-interval="6000">
+                                    <div class="row g-0 align-items-center">
+                                        <div class="col-sm-5">
+                                            <div class="anh-noi-bat">
+                                                <img src="~/images/sanpham/@b.HinhAnh" alt="@b.TenSp" />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-7 p-4">
+                                            <div class="small text-muted mb-1">@b.TenNhom · @b.TenThuongHieu</div>
+                                            <h2 class="h4 mb-3">@b.TenSp</h2>
+                                            <!-- Hàm lượng đạm / lân / kali (thành phần đa lượng) -->
+                                            @if (b.ThanhPhanChinh.Any())
+                                            {
+                                                <div class="d-flex flex-wrap gap-1 mb-3">
+                                                    @foreach (var tp in b.ThanhPhanChinh)
+                                                    {
+                                                        <span class="badge text-bg-success">@tp</span>
+                                                    }
+                                                </div>
+                                            }
+                                            <div class="mb-3">
+                                                <span class="gia-noi-bat">@b.GiaBan.ToString("N0") đ</span>
+                                                <span class="small text-muted">/ @b.DonViTinh</span>
+                                            </div>
+                                            <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@b.Masp" class="btn btn-primary">
+                                                Xem chi tiết
+                                            </a>
+                                        </div>
                                     </div>
-                                }
-                                <div class="mb-3">
-                                    <span class="gia-banner">@b.GiaBan.ToString("N0") đ</span>
-                                    <span class="small">/ @b.DonViTinh</span>
                                 </div>
-                                <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@b.Masp" class="btn btn-warning fw-semibold">
-                                    Xem chi tiết<i class="fa-solid fa-arrow-right ms-2"></i>
-                                </a>
-                            </div>
-                            <div class="col-md-5 order-1 order-md-2">
-                                <div class="khung-anh-banner">
-                                    <img src="~/images/sanpham/@b.HinhAnh" alt="@b.TenSp" />
-                                </div>
-                            </div>
+                            }
                         </div>
+                        @if (Model.Banners.Count > 1)
+                        {
+                            <div class="carousel-indicators">
+                                @for (int i = 0; i < Model.Banners.Count; i++)
+                                {
+                                    <button type="button" data-bs-target="#spNoiBat" data-bs-slide-to="@i"
+                                            class="@(i == 0 ? "active" : "")" aria-current="@(i == 0 ? "true" : "false")"
+                                            aria-label="Sản phẩm @(i + 1)"></button>
+                                }
+                            </div>
+                        }
                     </div>
                 </div>
             }
         </div>
-        @if (Model.Banners.Count > 1)
-        {
-            <button class="carousel-control-prev" type="button" data-bs-target="#bannerTrangChu" data-bs-slide="prev">
-                <i class="fa-solid fa-chevron-left fa-lg" aria-hidden="true"></i>
-                <span class="visually-hidden">Trước</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#bannerTrangChu" data-bs-slide="next">
-                <i class="fa-solid fa-chevron-right fa-lg" aria-hidden="true"></i>
-                <span class="visually-hidden">Sau</span>
-            </button>
-        }
+    </div>
+</section>
+
+<!-- 2. Lợi ích khi mua tại cửa hàng (đúng các chức năng của website) -->
+<section class="dai-loi-ich">
+    <div class="container">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 py-4">
+            <div class="col loi-ich">
+                <i class="fa-solid fa-seedling"></i>
+                <div><strong>Hướng dẫn bón theo cây</strong><span>Thời điểm và lượng bón cho từng nhóm cây</span></div>
+            </div>
+            <div class="col loi-ich">
+                <i class="fa-solid fa-flask"></i>
+                <div><strong>Thành phần rõ ràng</strong><span>Ghi rõ hàm lượng đạm, lân, kali, vi lượng</span></div>
+            </div>
+            <div class="col loi-ich">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+                <div><strong>Thanh toán khi nhận hàng</strong><span>Hoặc chuyển khoản ngân hàng</span></div>
+            </div>
+            <div class="col loi-ich">
+                <i class="fa-solid fa-truck-fast"></i>
+                <div><strong>Giao qua đơn vị vận chuyển</strong><span>Theo dõi hành trình đơn hàng</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. Nhóm phân bón (bảng NHOMSANPHAM): ô có ký hiệu kiểu hóa học N, P, K... -->
+@if (Model.NhomPhans.Any())
+{
+    <section class="container py-5">
+        <div class="dau-muc">
+            <div>
+                <div class="nhan-muc">Danh mục</div>
+                <h2 class="mb-0">Nhóm phân bón</h2>
+            </div>
+            <a asp-controller="SanPham" asp-action="Index" class="link-xem-tat-ca">Xem tất cả<i class="fa-solid fa-arrow-right ms-2"></i></a>
+        </div>
+        <div class="row row-cols-2 row-cols-md-4 g-3">
+            @foreach (var n in Model.NhomPhans)
+            {
+                <div class="col">
+                    <a asp-controller="SanPham" asp-action="Index" asp-route-nhom="@n.MaNhom" class="o-nhom-phan">
+                        <span class="ky-hieu">@n.KyHieu</span>
+                        <span class="ten">@n.TenNhom</span>
+                        <span class="so">@n.SoSanPham sản phẩm</span>
+                    </a>
+                </div>
+            }
+        </div>
     </section>
 }
 
-<div class="container py-4">
-    <!-- 2. Tìm theo nhóm phân (bảng NHOMSANPHAM) -->
-    @if (Model.NhomPhans.Any())
-    {
-        <section class="mb-5">
-            <h2 class="tieu-de-muc">Tìm theo nhóm phân</h2>
-            <div class="d-flex flex-wrap justify-content-center gap-2">
-                @foreach (var n in Model.NhomPhans)
-                {
-                    <a asp-controller="SanPham" asp-action="Index" asp-route-nhom="@n.MaNhom"
-                       class="btn btn-outline-xanh rounded-pill px-3">@n.TenNhom</a>
-                }
+<!-- 4. Nhóm cây trồng đã có sản phẩm (bảng AP_DUNG_CHO) -->
+@if (Model.NhomCays.Any())
+{
+    <section id="cay-trong" class="dai-cay-trong">
+        <div class="container py-5">
+            <div class="dau-muc">
+                <div>
+                    <div class="nhan-muc">Hướng dẫn bón</div>
+                    <h2 class="mb-0">Bà con đang trồng cây gì?</h2>
+                </div>
             </div>
-        </section>
-    }
-
-    <!-- 3. Nhóm cây trồng đã có sản phẩm (bảng AP_DUNG_CHO) -->
-    @if (Model.NhomCays.Any())
-    {
-        <section class="mb-5">
-            <h2 class="tieu-de-muc">Bà con đang trồng cây gì?</h2>
-            <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-6 g-3 justify-content-center">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
                 @foreach (var c in Model.NhomCays)
                 {
                     <div class="col">
-                        <div class="card h-100 text-center the-caytrong">
-                            <div class="card-body d-flex flex-column align-items-center p-3">
-                                <i class="fa-solid @c.Icon fa-xl mb-3 mt-2"></i>
-                                <a asp-controller="SanPham" asp-action="Index" asp-route-cayTrong="@c.MaNhomCay"
-                                   class="stretched-link text-reset text-decoration-none fw-semibold small">@c.TenNhomCay</a>
-                                <div class="small text-muted mt-auto pt-2">@c.SoSanPham sản phẩm</div>
-                            </div>
-                        </div>
+                        <a asp-controller="SanPham" asp-action="Index" asp-route-cayTrong="@c.MaNhomCay" class="o-cay-trong">
+                            <span class="bieu-tuong-cay"><i class="fa-solid @c.Icon"></i></span>
+                            <span class="flex-grow-1">
+                                <span class="ten">@c.TenNhomCay</span>
+                                <span class="so">@c.SoSanPham sản phẩm có hướng dẫn bón</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-right mui-ten"></i>
+                        </a>
                     </div>
                 }
             </div>
-        </section>
-    }
-
-    <!-- 4. Sản phẩm của cửa hàng (dùng lại thẻ _TheSanPham) -->
-    <section>
-        <h2 class="tieu-de-muc">Sản phẩm của cửa hàng</h2>
-        @if (!Model.SanPhams.Any())
-        {
-            <div class="alert alert-info">Cửa hàng chưa có sản phẩm nào.</div>
-        }
-        else
-        {
-            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
-                @foreach (var sp in Model.SanPhams)
-                {
-                    <div class="col">
-                        <partial name="~/Views/SanPham/_TheSanPham.cshtml" model="sp" />
-                    </div>
-                }
-            </div>
-            <div class="text-center mt-4">
-                <a asp-controller="SanPham" asp-action="Index" class="btn btn-outline-xanh px-4">
-                    Xem tất cả sản phẩm<i class="fa-solid fa-arrow-right ms-2"></i>
-                </a>
-            </div>
-        }
+        </div>
     </section>
-</div>
+}
+
+<!-- 5. Sản phẩm của cửa hàng (dùng lại thẻ _TheSanPham) -->
+<section class="container py-5">
+    <div class="dau-muc">
+        <div>
+            <div class="nhan-muc">Cửa hàng</div>
+            <h2 class="mb-0">Sản phẩm của cửa hàng</h2>
+        </div>
+        @if (Model.SanPhams.Any())
+        {
+            <a asp-controller="SanPham" asp-action="Index" class="link-xem-tat-ca">Xem tất cả<i class="fa-solid fa-arrow-right ms-2"></i></a>
+        }
+    </div>
+    @if (!Model.SanPhams.Any())
+    {
+        <div class="alert alert-info">Cửa hàng chưa có sản phẩm nào.</div>
+    }
+    else
+    {
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+            @foreach (var sp in Model.SanPhams)
+            {
+                <div class="col">
+                    <partial name="~/Views/SanPham/_TheSanPham.cshtml" model="sp" />
+                </div>
+            }
+        </div>
+    }
+</section>

@@ -1,0 +1,38 @@
+@using VatTuNongNghiep.Models.ViewModels
+@model MenuDanhMucVM
+@* Hai mục menu thả xuống: bấm vào nhóm → trang Sản phẩm đã lọc sẵn *@
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fa-solid fa-layer-group me-1"></i>Nhóm phân bón
+    </a>
+    <ul class="dropdown-menu menu-danhmuc">
+        @foreach (var n in Model.NhomPhans)
+        {
+            <li>
+                <a class="dropdown-item" asp-area="" asp-controller="SanPham" asp-action="Index" asp-route-nhom="@n.MaNhom">
+                    <span class="ky-hieu-nho">@n.KyHieu</span>@n.TenNhom
+                </a>
+            </li>
+        }
+        <li><hr class="dropdown-divider" /></li>
+        <li><a class="dropdown-item fw-semibold" asp-area="" asp-controller="SanPham" asp-action="Index">Xem tất cả sản phẩm</a></li>
+    </ul>
+</li>
+@if (Model.NhomCays.Any())
+{
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="fa-solid fa-seedling me-1"></i>Theo cây trồng
+        </a>
+        <ul class="dropdown-menu menu-danhmuc">
+            @foreach (var c in Model.NhomCays)
+            {
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="SanPham" asp-action="Index" asp-route-cayTrong="@c.MaNhomCay">
+                        <i class="fa-solid @c.Icon fa-fw me-2"></i>@c.TenNhomCay
+                    </a>
+                </li>
+            }
+        </ul>
+    </li>
+}

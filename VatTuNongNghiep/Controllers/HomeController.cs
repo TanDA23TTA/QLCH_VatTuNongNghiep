@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using VatTuNongNghiep.Helpers;
 using VatTuNongNghiep.Models;
 using VatTuNongNghiep.Models.ViewModels;
 
@@ -35,7 +36,6 @@ public class HomeController : Controller
                 TenSp = s.Tensp,
                 TenNhom = s.ManhomNavigation.Tennhom,
                 TenThuongHieu = s.MathuonghieuNavigation.Tenthuonghieu,
-                MoTa = s.Mota,
                 GiaBan = s.Giaban,
                 DonViTinh = s.Donvitinh,
                 HinhAnh = s.Hinhanh!
@@ -65,23 +65,9 @@ public class HomeController : Controller
                 .ToList();
         }
 
-        // 2. Nhóm phân
-        vm.NhomPhans = await _db.Nhomsanphams
-            .OrderBy(n => n.Manhom)
-            .Select(n => new NhomPhanVM { MaNhom = n.Manhom, TenNhom = n.Tennhom })
-            .ToListAsync();
-
-        // 3. Nhóm cây trồng đã có sản phẩm (đếm số dòng AP_DUNG_CHO = số sản phẩm)
-        vm.NhomCays = await _db.Nhomcaytrongs
-            .Where(n => n.ApDungChos.Any())
-            .OrderBy(n => n.Manhomcay)
-            .Select(n => new NhomCayTrangChuVM
-            {
-                MaNhomCay = n.Manhomcay,
-                TenNhomCay = n.Tennhomcay,
-                SoSanPham = n.ApDungChos.Count
-            })
-            .ToListAsync();
+        // 2–3. Nhóm phân và nhóm cây trồng (truy vấn dùng chung với menu danh mục)
+        vm.NhomPhans = await _db.LayNhomPhanAsync();
+        vm.NhomCays = await _db.LayNhomCayCoSanPhamAsync();
 
         // 4. Sản phẩm: còn hàng xếp trước, rồi theo mã
         vm.SanPhams = await _db.Sanphams
