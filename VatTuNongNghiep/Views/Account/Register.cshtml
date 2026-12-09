@@ -1,20 +1,23 @@
 @model VatTuNongNghiep.Models.ViewModels.DangKyVM
 @{
-    ViewData["Title"] = "Đăng ký";
+    ViewData["Title"] = "Tạo tài khoản";
 }
 
-<div class="row justify-content-center">
-    <div class="col-12 col-lg-8">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h1 class="h4 mb-1 text-center">Đăng ký tài khoản khách hàng</h1>
-                <p class="text-center text-muted small mb-4">Các ô có dấu <span class="text-danger">*</span> là bắt buộc</p>
+<div class="khung-tai-khoan">
+    <div class="row g-0">
+        <div class="col-lg-4 d-none d-lg-block">
+            <partial name="_PanelGioiThieu" />
+        </div>
+        <div class="col-lg-8">
+            <div class="p-4 p-md-5">
+                <h1 class="mb-1">Tạo tài khoản khách hàng</h1>
+                <p class="text-muted mb-4">Các ô có dấu <span class="text-danger">*</span> là bắt buộc.</p>
 
                 <form asp-action="Register" method="post">
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
                     <!-- Thông tin tài khoản → bảng TAIKHOAN -->
-                    <h2 class="h6 text-success border-bottom pb-1">Thông tin tài khoản</h2>
+                    <h2 class="tieu-de-phan">Thông tin đăng nhập</h2>
                     <div class="row g-3 mb-4">
                         <div class="col-12">
                             <label asp-for="TenDangNhap" class="form-label"></label> <span class="text-danger">*</span>
@@ -39,7 +42,7 @@
                     </div>
 
                     <!-- Thông tin cá nhân → bảng KHACHHANG -->
-                    <h2 class="h6 text-success border-bottom pb-1">Thông tin khách hàng</h2>
+                    <h2 class="tieu-de-phan">Thông tin nhận hàng</h2>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label asp-for="HoTen" class="form-label"></label> <span class="text-danger">*</span>
@@ -58,11 +61,11 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-success w-100">Đăng ký</button>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">Tạo tài khoản</button>
                 </form>
 
-                <p class="text-center mt-3 mb-0 small">
-                    Đã có tài khoản? <a asp-action="Login">Đăng nhập</a>
+                <p class="text-center mt-4 mb-0">
+                    Đã có tài khoản? <a asp-action="Login" class="fw-semibold">Đăng nhập</a>
                 </p>
             </div>
         </div>

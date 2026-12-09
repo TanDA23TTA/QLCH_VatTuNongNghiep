@@ -4,134 +4,117 @@
     ViewData["Title"] = "Giỏ hàng";
 }
 
-<h1 class="h4 mb-3"><i class="fa-solid fa-cart-shopping me-2 text-success"></i>Giỏ hàng của bạn</h1>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Giỏ hàng</li>
+    </ol>
+</nav>
+<h1 class="mb-4">Giỏ hàng của bạn</h1>
 
 <!-- Các điều chỉnh tự động (SP bị xóa, hết hàng, tồn kho giảm) -->
 @foreach (var cb in Model.CanhBaos)
 {
-    <div class="alert alert-warning py-2"><i class="fa-solid fa-triangle-exclamation me-1"></i>@cb</div>
+    <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>@cb</div>
 }
 
 @if (!Model.Dongs.Any())
 {
-    <div class="text-center py-5">
-        <i class="fa-solid fa-cart-shopping fa-4x text-black-50 mb-3"></i>
-        <p class="text-muted">Giỏ hàng đang trống.</p>
-        <a asp-controller="SanPham" asp-action="Index" class="btn btn-success">
-            <i class="fa-solid fa-boxes-stacked me-1"></i>Xem sản phẩm
-        </a>
+    <div class="trang-thai-rong">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <h2 class="h5">Giỏ hàng đang trống</h2>
+        <p class="text-muted mb-3">Chọn sản phẩm phù hợp với cây trồng của bạn rồi bấm "Thêm vào giỏ".</p>
+        <a asp-controller="SanPham" asp-action="Index" class="btn btn-primary">Xem sản phẩm</a>
     </div>
 }
 else
 {
     <div class="row g-4">
         <!-- ===== Danh sách món ===== -->
-        <div class="col-12 col-lg-8">
-            <div class="card shadow-sm">
-                <div class="table-responsive">
-                    <table class="table align-middle mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="ps-3">Sản phẩm</th>
-                                <th class="text-end">Đơn giá</th>
-                                <th class="text-center" style="width: 9rem">Số lượng</th>
-                                <th class="text-end">Thành tiền</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var d in Model.Dongs)
-                            {
-                                <tr>
-                                    <td class="ps-3">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <div class="anh-gio flex-shrink-0">
-                                                @if (!string.IsNullOrEmpty(d.HinhAnh))
-                                                {
-                                                    <img src="~/images/sanpham/@d.HinhAnh" alt="@d.TenSp" />
-                                                }
-                                                else
-                                                {
-                                                    <i class="fa-solid fa-image text-black-50"></i>
-                                                }
-                                            </div>
-                                            <div>
-                                                <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@d.Masp"
-                                                   class="text-reset fw-semibold text-decoration-none">@d.TenSp</a>
-                                                <div class="small text-muted">Còn @d.SoLuongTon @d.DonViTinh</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="text-end text-nowrap">@d.DonGia.ToString("N0") đ</td>
-                                    <td class="text-center">
-                                        <!-- Đổi số lượng là tự gửi form (JS bên dưới); nhập 0 = bỏ món -->
-                                        <form asp-action="CapNhat" method="post" class="form-so-luong">
-                                            <input type="hidden" name="masp" value="@d.Masp" />
-                                            <div class="input-group input-group-sm">
-                                                <input type="number" name="soLuong" value="@d.SoLuong" min="0" max="@d.SoLuongTon"
-                                                       class="form-control text-center" aria-label="Số lượng" />
-                                                <span class="input-group-text">@d.DonViTinh</span>
-                                            </div>
-                                        </form>
-                                    </td>
-                                    <td class="text-end text-nowrap fw-semibold">@d.ThanhTien.ToString("N0") đ</td>
-                                    <td class="text-end pe-3">
-                                        <form asp-action="Xoa" method="post">
-                                            <input type="hidden" name="masp" value="@d.Masp" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Bỏ khỏi giỏ">
-                                                <i class="fa-solid fa-trash-can"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+        <div class="col-lg-8">
+            <section class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>@Model.Dongs.Count sản phẩm</span>
+                    <form asp-action="XoaHet" method="post" onsubmit="return confirm('Xóa toàn bộ giỏ hàng?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                            <i class="fa-solid fa-trash-can me-1"></i>Xóa hết
+                        </button>
+                    </form>
                 </div>
-            </div>
+                <ul class="list-unstyled mb-0">
+                    @foreach (var d in Model.Dongs)
+                    {
+                        <li class="dong-gio">
+                            <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@d.Masp" class="anh-gio">
+                                @if (!string.IsNullOrEmpty(d.HinhAnh))
+                                {
+                                    <img src="~/images/sanpham/@d.HinhAnh" alt="@d.TenSp" />
+                                }
+                                else
+                                {
+                                    <i class="fa-solid fa-image"></i>
+                                }
+                            </a>
+                            <div class="ten-gio">
+                                <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@d.Masp" class="fw-semibold">@d.TenSp</a>
+                                <div class="small text-muted">@d.DonGia.Tien() / @d.DonViTinh · còn @d.SoLuongTon</div>
+                            </div>
 
-            <div class="d-flex justify-content-between mt-3">
-                <a asp-controller="SanPham" asp-action="Index" class="btn btn-outline-success">
-                    <i class="fa-solid fa-arrow-left me-1"></i>Tiếp tục mua
-                </a>
-                <form asp-action="XoaHet" method="post" onsubmit="return confirm('Xóa toàn bộ giỏ hàng?');">
-                    <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-trash-can me-1"></i>Xóa hết</button>
-                </form>
-            </div>
+                            <!-- Đổi số lượng (nút −/+ hoặc gõ số) là tự gửi form; về 0 = bỏ món -->
+                            <form asp-action="CapNhat" method="post" class="o-so-luong sl-gio" data-o-so-luong data-tu-gui>
+                                <input type="hidden" name="masp" value="@d.Masp" />
+                                <button type="button" class="btn" data-buoc="-1" aria-label="Giảm số lượng"><i class="fa-solid fa-minus"></i></button>
+                                <input type="number" name="soLuong" value="@d.SoLuong" min="0" max="@d.SoLuongTon"
+                                       class="form-control" aria-label="Số lượng @d.TenSp" />
+                                <button type="button" class="btn" data-buoc="1" aria-label="Tăng số lượng"><i class="fa-solid fa-plus"></i></button>
+                            </form>
+
+                            <div class="tien-gio">@d.ThanhTien.Tien()</div>
+
+                            <form asp-action="Xoa" method="post" class="xoa-gio">
+                                <input type="hidden" name="masp" value="@d.Masp" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Bỏ @d.TenSp khỏi giỏ">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            <a asp-controller="SanPham" asp-action="Index" class="d-inline-block mt-3 fw-semibold text-decoration-none">
+                <i class="fa-solid fa-arrow-left me-2"></i>Tiếp tục mua sắm
+            </a>
         </div>
 
-        <!-- ===== Tổng cộng ===== -->
-        <div class="col-12 col-lg-4">
-            <div class="card shadow-sm">
+        <!-- ===== Tóm tắt (dính khi cuộn trên màn hình lớn) ===== -->
+        <div class="col-lg-4">
+            <section class="card cot-dinh">
+                <div class="card-header">Tóm tắt đơn hàng</div>
                 <div class="card-body">
-                    <h2 class="h6 fw-bold mb-3">Tóm tắt đơn hàng</h2>
                     <div class="d-flex justify-content-between mb-2">
-                        <span>Số sản phẩm</span><span>@Model.Dongs.Count</span>
+                        <span class="text-muted">Số sản phẩm</span><span>@Model.Dongs.Count</span>
                     </div>
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Tổng số lượng</span><span>@Model.TongSoLuong</span>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Tổng số lượng</span><span>@Model.TongSoLuong</span>
                     </div>
-                    <hr />
-                    <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="d-flex justify-content-between align-items-center pt-3 mb-3 border-top">
                         <span class="fw-semibold">Tạm tính</span>
-                        <span class="gia-chitiet fs-4">@Model.TongTien.ToString("N0") đ</span>
+                        <span class="gia-chitiet fs-3">@Model.TongTien.Tien()</span>
                     </div>
                     <!-- Đặt hàng + thanh toán làm ở Tiến độ 4 -->
-                    <button type="button" class="btn btn-success w-100" disabled title="Chức năng đặt hàng đang hoàn thiện">
-                        <i class="fa-solid fa-credit-card me-1"></i>Đặt hàng
+                    <button type="button" class="btn btn-primary btn-lg w-100" disabled title="Chức năng đặt hàng đang hoàn thiện">
+                        Đặt hàng<i class="fa-solid fa-arrow-right ms-2"></i>
                     </button>
-                    <p class="small text-muted mt-2 mb-0">Giá tính theo giá bán hiện tại của cửa hàng.</p>
+                    <p class="small text-muted mt-3 mb-0">
+                        <i class="fa-solid fa-circle-info me-1"></i>Giá tính theo giá bán hiện tại của cửa hàng.
+                    </p>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 }
 
 @section Scripts {
-    <script>
-        // Đổi số lượng xong (rời ô hoặc bấm mũi tên) là tự gửi form cập nhật
-        document.querySelectorAll('.form-so-luong input[name="soLuong"]').forEach(function (o) {
-            o.addEventListener('change', function () { o.form.submit(); });
-        });
-    </script>
+    <script src="~/js/o-so-luong.js" asp-append-version="true"></script>
 }

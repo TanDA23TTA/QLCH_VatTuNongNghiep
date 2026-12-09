@@ -77,7 +77,10 @@
                     <li class="nav-item">
                         <a class="nav-link @Active("SanPham")" asp-area="" asp-controller="SanPham" asp-action="Index">Sản phẩm</a>
                     </li>
-                    @await Component.InvokeAsync("MenuDanhMuc")
+                    @if (ViewData["TrangLoi"] as bool? != true)
+                    {
+                        @await Component.InvokeAsync("MenuDanhMuc")
+                    }
                 </ul>
             </div>
         </div>

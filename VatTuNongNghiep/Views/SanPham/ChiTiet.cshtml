@@ -225,16 +225,5 @@
 }
 
 @section Scripts {
-    <script>
-        // Nút − / + cạnh ô số lượng: tăng giảm trong khoảng min..max của ô
-        document.querySelectorAll('[data-o-so-luong]').forEach(function (khung) {
-            var o = khung.querySelector('input');
-            khung.querySelectorAll('[data-buoc]').forEach(function (nut) {
-                nut.addEventListener('click', function () {
-                    var giaTri = (parseInt(o.value, 10) || 1) + parseInt(nut.dataset.buoc, 10);
-                    o.value = Math.min(Math.max(giaTri, parseInt(o.min, 10)), parseInt(o.max, 10));
-                });
-            });
-        });
-    </script>
+    <script src="~/js/o-so-luong.js" asp-append-version="true"></script>
 }
