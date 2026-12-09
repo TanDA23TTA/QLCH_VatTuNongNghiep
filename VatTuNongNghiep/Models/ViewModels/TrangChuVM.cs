@@ -11,7 +11,7 @@ public class TrangChuVM
     // Ô "Nhóm phân bón" (bảng NHOMSANPHAM)
     public List<NhomPhanVM> NhomPhans { get; set; } = new();
 
-    // "Bà con đang trồng cây gì?": chỉ các nhóm cây đã có sản phẩm (bảng AP_DUNG_CHO)
+    // "Bà con đang trồng cây gì?": tất cả nhóm cây (kể cả chưa có sản phẩm)
     public List<NhomCayTrangChuVM> NhomCays { get; set; } = new();
 
     // "Sản phẩm của cửa hàng": 8 thẻ, dùng lại partial _TheSanPham

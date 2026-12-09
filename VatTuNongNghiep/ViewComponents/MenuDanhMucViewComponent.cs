@@ -22,7 +22,7 @@ public class MenuDanhMucViewComponent : ViewComponent
         var vm = new MenuDanhMucVM
         {
             NhomPhans = await _db.LayNhomPhanAsync(),
-            NhomCays = await _db.LayNhomCayCoSanPhamAsync()
+            NhomCays = await _db.LayNhomCayAsync()
         };
         return View(vm);   // → Views/Shared/Components/MenuDanhMuc/Default.cshtml
     }

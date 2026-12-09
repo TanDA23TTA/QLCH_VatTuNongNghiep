@@ -67,7 +67,7 @@ public class HomeController : Controller
 
         // 2–3. Nhóm phân và nhóm cây trồng (truy vấn dùng chung với menu danh mục)
         vm.NhomPhans = await _db.LayNhomPhanAsync();
-        vm.NhomCays = await _db.LayNhomCayCoSanPhamAsync();
+        vm.NhomCays = await _db.LayNhomCayAsync();
 
         // 4. Sản phẩm: còn hàng xếp trước, rồi theo mã
         vm.SanPhams = await _db.Sanphams

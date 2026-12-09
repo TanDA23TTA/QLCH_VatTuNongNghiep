@@ -136,7 +136,7 @@
     </section>
 }
 
-<!-- 4. Nhóm cây trồng đã có sản phẩm (bảng AP_DUNG_CHO) -->
+<!-- 4. Nhóm cây trồng (số sản phẩm = số dòng AP_DUNG_CHO) -->
 @if (Model.NhomCays.Any())
 {
     <section id="cay-trong" class="dai-cay-trong">
@@ -155,7 +155,7 @@
                             <span class="bieu-tuong-cay"><i class="fa-solid @c.Icon"></i></span>
                             <span class="flex-grow-1">
                                 <span class="ten">@c.TenNhomCay</span>
-                                <span class="so">@c.SoSanPham sản phẩm có hướng dẫn bón</span>
+                                <span class="so">@(c.SoSanPham > 0 ? $"{c.SoSanPham} sản phẩm có hướng dẫn bón" : "Chưa có sản phẩm")</span>
                             </span>
                             <i class="fa-solid fa-chevron-right mui-ten"></i>
                         </a>

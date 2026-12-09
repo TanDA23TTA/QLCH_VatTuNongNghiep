@@ -19,10 +19,9 @@ public static class TruyVanDanhMuc
             })
             .ToListAsync();
 
-    // Nhóm cây trồng đã có sản phẩm (số dòng AP_DUNG_CHO = số sản phẩm có hướng dẫn bón)
-    public static Task<List<NhomCayTrangChuVM>> LayNhomCayCoSanPhamAsync(this QlVatTuNongNghiepContext db) =>
+    // Tất cả nhóm cây trồng + số sản phẩm có hướng dẫn bón (số dòng AP_DUNG_CHO), kể cả nhóm chưa có sản phẩm
+    public static Task<List<NhomCayTrangChuVM>> LayNhomCayAsync(this QlVatTuNongNghiepContext db) =>
         db.Nhomcaytrongs
-            .Where(n => n.ApDungChos.Any())
             .OrderBy(n => n.Manhomcay)
             .Select(n => new NhomCayTrangChuVM
             {

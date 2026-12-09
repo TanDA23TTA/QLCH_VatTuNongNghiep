@@ -23,7 +23,8 @@ public static class DinhDang
         var ten = tenNhomCay.ToLower();
         if (ten.Contains("lúa")) return "fa-wheat-awn";
         if (ten.Contains("ăn trái")) return "fa-apple-whole";
-        if (ten.Contains("công nghiệp")) return "fa-mug-hot";
+        if (ten.Contains("ngắn ngày")) return "fa-leaf";          // mía, đậu, bắp...
+        if (ten.Contains("công nghiệp")) return "fa-mug-hot";     // cà phê, tiêu, điều...
         if (ten.Contains("rau")) return "fa-carrot";
         if (ten.Contains("dừa")) return "fa-tree";
         if (ten.Contains("hoa")) return "fa-spa";
