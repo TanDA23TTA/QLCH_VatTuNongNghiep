@@ -57,7 +57,7 @@
                                                 </div>
                                             }
                                             <div class="mb-3">
-                                                <span class="gia-noi-bat">@b.GiaBan.ToString("N0") đ</span>
+                                                <span class="gia-noi-bat">@b.GiaBan.Tien()</span>
                                                 <span class="small text-muted">/ @b.DonViTinh</span>
                                             </div>
                                             <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@b.Masp" class="btn btn-primary">

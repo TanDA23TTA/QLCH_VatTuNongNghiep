@@ -456,7 +456,8 @@
   transition: box-shadow var(--chuyen-dong), border-color var(--chuyen-dong);
 }
 
-.o-cay-trong .bieu-tuong-cay {
+/* Biểu tượng nhóm cây trong vòng tròn vàng nhạt (trang chủ + hướng dẫn bón ở trang chi tiết) */
+.bieu-tuong-cay {
   flex-shrink: 0;
   width: 2.75rem;
   height: 2.75rem;
@@ -495,31 +496,34 @@
   transform: translateX(3px);
 }
 
-/* ---------- Danh sách sản phẩm ---------- */
-.khung-loc {
-  position: sticky;     /* cột bộ lọc dính khi cuộn trang (màn hình lớn) */
-  top: 6.5rem;          /* chừa chỗ cho đầu trang dính ở trên */
-}
-
+/* ---------- Thẻ sản phẩm (dùng chung) ---------- */
 .the-sanpham {
-  transition: transform var(--chuyen-dong), box-shadow var(--chuyen-dong);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #fff;
+  border: 1px solid var(--xam-200);
+  border-radius: var(--bo-lg);
+  overflow: hidden;
+  transition: transform var(--chuyen-dong), box-shadow var(--chuyen-dong), border-color var(--chuyen-dong);
 }
 
 .the-sanpham:hover {
   transform: translateY(-3px);
-  box-shadow: var(--bong-3) !important;
+  border-color: var(--xanh-300);
+  box-shadow: var(--bong-3);
 }
 
-/* Khung ảnh vuông, ảnh co vừa khung không bị méo */
+/* Khung ảnh vuông, ảnh co vừa khung không bị méo; hover phóng nhẹ ảnh */
 .khung-anh-sp {
   position: relative;
   aspect-ratio: 1 / 1;
-  background-color: var(--xam-50);
   display: flex;
   align-items: center;
   justify-content: center;
-  border-bottom: 1px solid var(--xam-100);
-  border-radius: var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius) 0 0;
+  background-color: var(--xam-50);
+  color: var(--xam-300);
   overflow: hidden;
 }
 
@@ -527,50 +531,335 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 0.5rem;
+  padding: 0.75rem;
+  transition: transform 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.the-sanpham:hover .khung-anh-sp img {
+  transform: scale(1.04);
+}
+
+.the-sanpham.het-hang .khung-anh-sp img {
+  opacity: 0.55;
+  filter: grayscale(0.6);
 }
 
 .nhan-het-hang {
   position: absolute;
-  top: 0.5rem;
-  left: 0.5rem;
+  top: 0.6rem;
+  left: 0.6rem;
+}
+
+.noi-dung-the {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: 0.85rem 1rem 1rem;
+}
+
+.nhom-the {
+  font-size: var(--co-chu-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--xanh-700);
 }
 
 /* Tên sản phẩm tối đa 2 dòng, dài hơn thì hiện "..." */
-.ten-sp {
+.the-sanpham .ten-sp {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 2.4em;
+  min-height: 2.5em;
+  margin: 0.3rem 0 0.15rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.the-sanpham .ten-sp a {
+  color: var(--xam-900);
+  text-decoration: none;
+}
+
+.thuong-hieu-the {
+  font-size: var(--co-chu-sm);
+  color: var(--xam-600);
+  margin-bottom: 0.75rem;
+}
+
+.gia-the {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--mau-gia);
+  font-variant-numeric: tabular-nums;
+}
+
+.don-vi-the {
+  font-size: var(--co-chu-xs);
+  color: var(--xam-600);
+}
+
+/* Mũi tên tròn góc phải: gợi ý bấm được, đổi màu khi hover thẻ */
+.mui-ten-the {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--xanh-50);
+  color: var(--xanh-700);
+  font-size: 0.8rem;
+  transition: background-color var(--chuyen-dong), color var(--chuyen-dong);
+}
+
+.the-sanpham:hover .mui-ten-the {
+  background-color: var(--xanh-700);
+  color: #fff;
+}
+
+/* ---------- Danh sách sản phẩm ---------- */
+.the-loc {
+  padding: 1.25rem;
+  background-color: #fff;
+  border: 1px solid var(--xam-200);
+  border-radius: var(--bo-lg);
+}
+
+/* Màn hình lớn: cột lọc dính khi cuộn, chừa chỗ cho đầu trang dính ở trên */
+@media (min-width: 992px) {
+  .khung-loc {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+/* Màn hình nhỏ: cột lọc nằm trong ngăn trượt (offcanvas) nên bỏ khung viền */
+@media (max-width: 991.98px) {
+  .the-loc {
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* Nhãn bộ lọc đang chọn, có dấu × để bỏ */
+.nhan-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--xanh-200);
+  border-radius: 50rem;
+  background-color: var(--xanh-50);
+  color: var(--xanh-800);
+  font-size: var(--co-chu-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nhan-loc .fa-xmark {
+  color: var(--xam-400);
+}
+
+.nhan-loc:hover {
+  border-color: var(--mau-loi);
+  background-color: var(--mau-loi-nen);
+  color: var(--mau-loi);
+}
+
+.nhan-loc:hover .fa-xmark {
+  color: var(--mau-loi);
+}
+
+/* Trạng thái rỗng: biểu tượng + lời nhắn + nút thoát */
+.trang-thai-rong {
+  padding: 3rem 1.5rem;
+  text-align: center;
+  background-color: #fff;
+  border: 1px dashed var(--xam-300);
+  border-radius: var(--bo-lg);
+}
+
+.trang-thai-rong > i {
+  font-size: 2rem;
+  color: var(--xam-300);
+  margin-bottom: 1rem;
 }
 
 /* ---------- Chi tiết sản phẩm ---------- */
 .khung-anh-chitiet {
-  border-bottom: none;
-  border-radius: var(--bs-card-inner-border-radius);
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fff;
+  border: 1px solid var(--xam-200);
+  border-radius: var(--bo-xl);
+  color: var(--xam-300);
+  overflow: hidden;
 }
 
 .khung-anh-chitiet img {
-  padding: 1rem;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 1.5rem;
 }
 
+.thuong-hieu-chitiet {
+  font-size: var(--co-chu-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+}
+
+/* Khối giá nền xanh rất nhạt: giá bên trái, tình trạng kho bên phải */
+.khoi-gia {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--xam-50);
+  border-radius: var(--bo-md);
+}
+
+/* Giá lớn (trang chi tiết, tổng tiền giỏ hàng) */
 .gia-chitiet {
-  font-size: 1.75rem;
+  font-size: 1.85rem;
   font-weight: 700;
   color: var(--mau-gia);
+  font-variant-numeric: tabular-nums;
 }
 
+.tinh-trang {
+  font-size: var(--co-chu-sm);
+  font-weight: 600;
+}
+
+.tinh-trang.con-hang { color: var(--bs-success); }
+.tinh-trang.het-hang { color: var(--xam-600); }
+
 .nhan-congdung {
+  padding: 0.3rem 0.85rem;
+  border: 1px solid var(--xanh-200);
+  border-radius: 50rem;
   background-color: var(--xanh-50);
   color: var(--xanh-800);
-  border: 1px solid var(--xanh-200);
+  font-size: var(--co-chu-sm);
   font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--chuyen-dong), color var(--chuyen-dong);
 }
 
 .nhan-congdung:hover {
   background-color: var(--xanh-700);
+  border-color: var(--xanh-700);
   color: #fff;
+}
+
+/* Ô số lượng có nút − / + hai bên */
+.o-so-luong {
+  display: flex;
+  align-items: stretch;
+  width: 9.5rem;
+  border: 1px solid var(--xam-300);
+  border-radius: var(--bo-md);
+  background-color: #fff;
+  overflow: hidden;
+}
+
+.o-so-luong .btn {
+  --bs-btn-padding-x: 0.8rem;
+  border: 0;
+  border-radius: 0;
+  color: var(--xam-800);
+}
+
+.o-so-luong .btn:hover {
+  background-color: var(--xam-50);
+}
+
+.o-so-luong .form-control {
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  font-weight: 600;
+  -moz-appearance: textfield;
+}
+
+/* Ẩn mũi tên tăng/giảm mặc định của ô number (đã có nút − / +) */
+.o-so-luong .form-control::-webkit-outer-spin-button,
+.o-so-luong .form-control::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Mỗi dòng hướng dẫn bón */
+.dong-bon {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--xam-100);
+}
+
+.dong-bon:first-child {
+  border-top: 0;
+}
+
+.dong-bon a {
+  text-decoration: none;
+}
+
+.giu-xuong-dong {
+  white-space: pre-line;   /* giữ các dòng xuống hàng người quản trị đã nhập */
+}
+
+/* Cột thành phần dính khi cuộn (màn hình lớn) */
+@media (min-width: 992px) {
+  .cot-dinh {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+
+.loai-thanh-phan {
+  margin: 1rem 0 0.5rem;
+  font-size: var(--co-chu-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--xam-600);
+}
+
+.loai-thanh-phan:first-child {
+  margin-top: 0;
+}
+
+.dong-thanh-phan {
+  padding: 0.4rem 0;
+  font-size: 0.95rem;
+}
+
+/* Thanh hàm lượng %: nền xám nhạt, phần đã có màu xanh */
+.thanh-ham-luong {
+  height: 6px;
+  margin-top: 0.35rem;
+  border-radius: 50rem;
+  background-color: var(--xam-100);
+  overflow: hidden;
+}
+
+.thanh-ham-luong span {
+  display: block;
+  height: 100%;
+  border-radius: 50rem;
+  background-color: var(--xanh-500);
 }
 
 /* ---------- Giỏ hàng ---------- */

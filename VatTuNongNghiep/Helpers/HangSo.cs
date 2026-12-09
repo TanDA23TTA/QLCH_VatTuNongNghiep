@@ -10,7 +10,8 @@ public static class VaiTro
 // Giá trị cột THANHPHAN.LOAITHANHPHAN (dùng cho ô chọn khi thêm/sửa thành phần)
 public static class LoaiThanhPhan
 {
-    public static readonly string[] DanhSach = { "Đa lượng", "Trung lượng", "Vi lượng", "Hữu cơ", "Vi sinh" };
+    public const string DaLuong = "Đa lượng";   // đạm, lân, kali – hiện thành nhãn ở trang chủ/chi tiết
+    public static readonly string[] DanhSach = { DaLuong, "Trung lượng", "Vi lượng", "Hữu cơ", "Vi sinh" };
 }
 
 // Gợi ý đơn vị hàm lượng (người dùng vẫn được gõ đơn vị khác)

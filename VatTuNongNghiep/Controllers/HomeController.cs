@@ -46,7 +46,7 @@ public class HomeController : Controller
         var dsMaBanner = vm.Banners.Select(b => b.Masp).ToList();
         var dsThanhPhan = await _db.CoThanhPhans
             .Where(c => dsMaBanner.Contains(c.Masp)
-                        && c.MathanhphanNavigation.Loaithanhphan == "Đa lượng"
+                        && c.MathanhphanNavigation.Loaithanhphan == LoaiThanhPhan.DaLuong
                         && c.Hamluong != null)
             .OrderBy(c => c.Mathanhphan)
             .Select(c => new
@@ -61,7 +61,7 @@ public class HomeController : Controller
         {
             b.ThanhPhanChinh = dsThanhPhan
                 .Where(t => t.Masp == b.Masp)
-                .Select(t => $"{t.Ten} {t.Hamluong!.Value:0.##}{(t.DonVi == "%" ? "%" : " " + t.DonVi)}".Trim())
+                .Select(t => $"{t.Ten} {t.Hamluong!.Value.So()}{(t.DonVi == "%" ? "%" : " " + t.DonVi)}".Trim())
                 .ToList();
         }
 

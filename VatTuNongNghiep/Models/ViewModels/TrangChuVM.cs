@@ -1,3 +1,5 @@
+using VatTuNongNghiep.Helpers;
+
 namespace VatTuNongNghiep.Models.ViewModels;
 
 // Dữ liệu cho trang chủ phía người dùng (tất cả đọc từ database)
@@ -66,21 +68,7 @@ public class NhomCayTrangChuVM
     public string TenNhomCay { get; set; } = "";
     public int SoSanPham { get; set; }
 
-    // Chọn icon Font Awesome theo tên nhóm cây (chỉ để trang trí, không lưu DB)
-    public string Icon
-    {
-        get
-        {
-            var ten = TenNhomCay.ToLower();
-            if (ten.Contains("lúa")) return "fa-wheat-awn";
-            if (ten.Contains("ăn trái")) return "fa-apple-whole";
-            if (ten.Contains("công nghiệp")) return "fa-mug-hot";
-            if (ten.Contains("rau")) return "fa-carrot";
-            if (ten.Contains("dừa")) return "fa-tree";
-            if (ten.Contains("hoa")) return "fa-spa";
-            return "fa-seedling";
-        }
-    }
+    public string Icon => DinhDang.IconNhomCay(TenNhomCay);
 }
 
 // Dữ liệu cho menu danh mục thả xuống trên thanh menu (ViewComponent MenuDanhMuc)

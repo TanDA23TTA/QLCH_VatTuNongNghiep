@@ -1,3 +1,6 @@
+using System.Globalization;
+using VatTuNongNghiep.Helpers;
+
 namespace VatTuNongNghiep.Models.ViewModels;
 
 // Dữ liệu cho trang /SanPham/ChiTiet/{id} phía người dùng
@@ -21,6 +24,10 @@ public class ChiTietSanPhamVM
     public List<CongDungHienThi> CongDungs { get; set; } = new();             // bảng CO_CONG_DUNG
     public List<DongHuongDanBonHienThi> HuongDanBons { get; set; } = new();   // bảng AP_DUNG_CHO
     public List<TheSanPhamVM> SanPhamCungNhom { get; set; } = new();
+
+    // Thành phần đa lượng có hàm lượng (đạm, lân, kali) → hiện thành nhãn ngay dưới tên sản phẩm
+    public IEnumerable<DongThanhPhanHienThi> ThanhPhanChinh =>
+        ThanhPhans.Where(t => t.LoaiThanhPhan == LoaiThanhPhan.DaLuong && t.HamLuong != null);
 }
 
 public class DongThanhPhanHienThi
@@ -37,11 +44,17 @@ public class DongThanhPhanHienThi
         get
         {
             if (HamLuong == null) return "—";
-            var so = HamLuong.Value.ToString("0.##");   // bỏ số 0 thừa sau dấu thập phân
+            var so = HamLuong.Value.So();   // kiểu Việt, bỏ số 0 thừa: 0.50 → "0,5"
             if (string.IsNullOrEmpty(DonVi)) return so;
             return DonVi == "%" ? so + "%" : so + " " + DonVi;
         }
     }
+
+    // Độ rộng thanh hàm lượng (chỉ với đơn vị %), dạng số CSS "20.5" – null thì không vẽ thanh
+    public string? DoRongThanh =>
+        DonVi == "%" && HamLuong > 0
+            ? Math.Min(HamLuong.Value, 100).ToString("0.##", CultureInfo.InvariantCulture)
+            : null;
 }
 
 public class CongDungHienThi
@@ -59,5 +72,6 @@ public class DongHuongDanBonHienThi
     public decimal KhoiLuongBon { get; set; }
     public string? DonViKhoiLuong { get; set; }
 
-    public string KhoiLuongHienThi => $"{KhoiLuongBon:0.##} {DonViKhoiLuong}".Trim();
+    public string KhoiLuongHienThi => $"{KhoiLuongBon.So()} {DonViKhoiLuong}".Trim();
+    public string Icon => DinhDang.IconNhomCay(TenNhomCay);
 }

@@ -37,8 +37,41 @@ public class DanhSachSanPhamVM
     // Dùng lại lớp phân trang của phần quản trị (giữ từ khóa + bộ lọc khi chuyển trang)
     public PhanTrangVM PhanTrang { get; set; } = new();
 
-    // Có đang lọc/tìm gì không (để hiện nút "Xóa bộ lọc")
-    public bool DangLoc =>
-        !string.IsNullOrEmpty(TuKhoa) || !string.IsNullOrEmpty(Nhom) || !string.IsNullOrEmpty(ThuongHieu)
-        || !string.IsNullOrEmpty(CongDung) || !string.IsNullOrEmpty(CayTrong);
+    // Các bộ lọc đang chọn → hiện thành nhãn có nút × (bấm để bỏ riêng bộ lọc đó, giữ các bộ lọc khác)
+    public List<NhanBoLoc> BoLocDangChon
+    {
+        get
+        {
+            var ds = new List<NhanBoLoc>();
+            void Them(string ten, string? giaTri, string? nhan, string icon)
+            {
+                if (!string.IsNullOrEmpty(giaTri))
+                    ds.Add(new NhanBoLoc(nhan ?? giaTri, icon, ThamSoKhiBo(ten)));
+            }
+            Them("tuKhoa", TuKhoa, $"\"{TuKhoa}\"", "fa-magnifying-glass");
+            Them("nhom", Nhom, TenDaChon(DsNhom), "fa-layer-group");
+            Them("thuongHieu", ThuongHieu, TenDaChon(DsThuongHieu), "fa-tag");
+            Them("congDung", CongDung, TenDaChon(DsCongDung), "fa-hand-holding-droplet");
+            Them("cayTrong", CayTrong, TenDaChon(DsCayTrong), "fa-seedling");
+            return ds;
+        }
+    }
+
+    // Có đang lọc/tìm gì không (để hiện nút "Xóa tất cả")
+    public bool DangLoc => BoLocDangChon.Count > 0;
+
+    private static string? TenDaChon(List<SelectListItem> ds) => ds.FirstOrDefault(x => x.Selected)?.Text;
+
+    // Tham số URL của các bộ lọc còn lại sau khi bỏ bộ lọc "bo" (quay về trang 1)
+    private Dictionary<string, string> ThamSoKhiBo(string bo) =>
+        new Dictionary<string, string?>
+        {
+            ["tuKhoa"] = TuKhoa, ["nhom"] = Nhom, ["thuongHieu"] = ThuongHieu,
+            ["congDung"] = CongDung, ["cayTrong"] = CayTrong
+        }
+        .Where(kv => kv.Key != bo && !string.IsNullOrEmpty(kv.Value))
+        .ToDictionary(kv => kv.Key, kv => kv.Value!);
 }
+
+// Một nhãn bộ lọc đang chọn: chữ hiển thị, icon, tham số URL khi bỏ nhãn này
+public record NhanBoLoc(string Nhan, string Icon, Dictionary<string, string> ThamSoKhiBo);

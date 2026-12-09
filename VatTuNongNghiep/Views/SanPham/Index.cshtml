@@ -3,76 +3,120 @@
 @{
     ViewData["Title"] = "Sản phẩm";
     var pt = Model.PhanTrang;
+    var boLoc = Model.BoLocDangChon;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h4 mb-0"><i class="fa-solid fa-boxes-stacked me-2 text-success"></i>Sản phẩm phân bón</h1>
-    <span class="text-muted small">Tìm thấy <strong>@pt.TongSo</strong> sản phẩm</span>
+<!-- Đầu trang: đường dẫn + tiêu đề + số kết quả -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Sản phẩm</li>
+    </ol>
+</nav>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <h1 class="mb-1">Sản phẩm phân bón</h1>
+        <p class="text-muted mb-0">Tìm thấy <strong class="text-body">@pt.TongSo</strong> sản phẩm</p>
+    </div>
+    <!-- Điện thoại/máy tính bảng: nút mở bộ lọc (cột lọc thu vào offcanvas) -->
+    <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#khungLoc"
+            aria-controls="khungLoc">
+        <i class="fa-solid fa-sliders me-2"></i>Bộ lọc
+        @if (boLoc.Count > 0)
+        {
+            <span class="badge text-bg-success ms-1">@boLoc.Count</span>
+        }
+    </button>
 </div>
 
 <div class="row g-4">
-    <!-- ===== Cột trái: tìm kiếm + bộ lọc (form GET → tham số nằm trên URL, chia sẻ link được) ===== -->
-    <div class="col-12 col-lg-3">
-        <form method="get" asp-action="Index" id="formLoc" class="card shadow-sm khung-loc">
-            <div class="card-body">
-                <label for="tuKhoa" class="form-label fw-semibold">Tìm kiếm</label>
-                <div class="input-group mb-3">
-                    <input type="search" class="form-control" id="tuKhoa" name="tuKhoa" value="@Model.TuKhoa"
-                           placeholder="Tên SP, thương hiệu..." />
-                    <button class="btn btn-success" type="submit" title="Tìm">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </button>
-                </div>
-
-                <label for="nhom" class="form-label fw-semibold"><i class="fa-solid fa-layer-group me-1"></i>Nhóm sản phẩm</label>
-                <select class="form-select mb-3 tu-loc" id="nhom" name="nhom" asp-items="Model.DsNhom">
-                    <option value="">-- Tất cả --</option>
-                </select>
-
-                <label for="thuongHieu" class="form-label fw-semibold"><i class="fa-solid fa-tag me-1"></i>Thương hiệu</label>
-                <select class="form-select mb-3 tu-loc" id="thuongHieu" name="thuongHieu" asp-items="Model.DsThuongHieu">
-                    <option value="">-- Tất cả --</option>
-                </select>
-
-                <label for="congDung" class="form-label fw-semibold"><i class="fa-solid fa-hand-holding-droplet me-1"></i>Công dụng</label>
-                <select class="form-select mb-3 tu-loc" id="congDung" name="congDung" asp-items="Model.DsCongDung">
-                    <option value="">-- Tất cả --</option>
-                </select>
-
-                <label for="cayTrong" class="form-label fw-semibold"><i class="fa-solid fa-seedling me-1"></i>Cây trồng</label>
-                <select class="form-select mb-3 tu-loc" id="cayTrong" name="cayTrong" asp-items="Model.DsCayTrong">
-                    <option value="">-- Tất cả --</option>
-                </select>
-
-                <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-filter me-1"></i>Lọc</button>
-                    @if (Model.DangLoc)
-                    {
-                        <a asp-action="Index" class="btn btn-outline-secondary"><i class="fa-solid fa-xmark me-1"></i>Xóa bộ lọc</a>
-                    }
-                </div>
+    <!-- ===== Cột trái: tìm kiếm + bộ lọc (form GET → tham số nằm trên URL, chia sẻ link được) =====
+         offcanvas-lg: màn hình lớn hiện thành cột bình thường, màn hình nhỏ thành ngăn trượt từ trái -->
+    <div class="col-lg-3">
+        <div class="offcanvas-lg offcanvas-start khung-loc" tabindex="-1" id="khungLoc" aria-labelledby="tieuDeLoc">
+            <div class="offcanvas-header border-bottom">
+                <h2 class="h5 mb-0" id="tieuDeLoc">Bộ lọc</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#khungLoc" aria-label="Đóng"></button>
             </div>
-        </form>
+            <div class="offcanvas-body">
+                <form method="get" asp-action="Index" id="formLoc" class="the-loc w-100">
+                    <!-- Điện thoại: tiêu đề đã có ở đầu ngăn trượt nên ẩn dòng này (trừ khi có link "Xóa tất cả") -->
+                    <div class="justify-content-between align-items-center mb-3 @(Model.DangLoc ? "d-flex" : "d-none d-lg-flex")">
+                        <span class="fw-semibold d-none d-lg-inline"><i class="fa-solid fa-sliders me-2 text-success"></i>Lọc sản phẩm</span>
+                        @if (Model.DangLoc)
+                        {
+                            <a asp-action="Index" class="small">Xóa tất cả</a>
+                        }
+                    </div>
+
+                    <label for="tuKhoa" class="form-label">Từ khóa</label>
+                    <div class="input-group mb-3">
+                        <input type="search" class="form-control" id="tuKhoa" name="tuKhoa" value="@Model.TuKhoa"
+                               placeholder="Tên SP, thương hiệu..." />
+                        <button class="btn btn-primary" type="submit" aria-label="Tìm">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+
+                    <!-- Chọn một ô là tự gửi form (script cuối trang) -->
+                    <label for="nhom" class="form-label">Nhóm sản phẩm</label>
+                    <select class="form-select mb-3 tu-loc" id="nhom" name="nhom" asp-items="Model.DsNhom">
+                        <option value="">Tất cả nhóm</option>
+                    </select>
+
+                    <label for="thuongHieu" class="form-label">Thương hiệu</label>
+                    <select class="form-select mb-3 tu-loc" id="thuongHieu" name="thuongHieu" asp-items="Model.DsThuongHieu">
+                        <option value="">Tất cả thương hiệu</option>
+                    </select>
+
+                    <label for="congDung" class="form-label">Công dụng</label>
+                    <select class="form-select mb-3 tu-loc" id="congDung" name="congDung" asp-items="Model.DsCongDung">
+                        <option value="">Tất cả công dụng</option>
+                    </select>
+
+                    <label for="cayTrong" class="form-label">Cây trồng</label>
+                    <select class="form-select tu-loc" id="cayTrong" name="cayTrong" asp-items="Model.DsCayTrong">
+                        <option value="">Tất cả cây trồng</option>
+                    </select>
+                </form>
+            </div>
+        </div>
     </div>
 
-    <!-- ===== Cột phải: lưới thẻ sản phẩm ===== -->
-    <div class="col-12 col-lg-9">
+    <!-- ===== Cột phải: bộ lọc đang chọn + lưới thẻ sản phẩm ===== -->
+    <div class="col-lg-9">
+        @if (boLoc.Count > 0)
+        {
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                <span class="small text-muted">Đang lọc:</span>
+                @foreach (var n in boLoc)
+                {
+                    <a asp-action="Index" asp-all-route-data="n.ThamSoKhiBo" class="nhan-loc" title="Bỏ bộ lọc này">
+                        <i class="fa-solid @n.Icon"></i>@n.Nhan<i class="fa-solid fa-xmark"></i>
+                    </a>
+                }
+            </div>
+        }
+
         @if (!Model.SanPhams.Any())
         {
-            <div class="alert alert-info">
-                <i class="fa-solid fa-circle-info me-1"></i>Không có sản phẩm nào phù hợp.
+            <!-- Trạng thái rỗng: nói rõ lý do + cách thoát -->
+            <div class="trang-thai-rong">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <h2 class="h5">Không có sản phẩm nào phù hợp</h2>
+                <p class="text-muted mb-3">Thử bỏ bớt bộ lọc hoặc dùng từ khóa khác.</p>
                 @if (Model.DangLoc)
                 {
-                    <a asp-action="Index" class="alert-link">Xem tất cả sản phẩm</a>
+                    <a asp-action="Index" class="btn btn-primary">Xem tất cả sản phẩm</a>
                 }
             </div>
         }
         else
         {
-            <div class="row g-3">
+            <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
                 @foreach (var sp in Model.SanPhams)
                 {
-                    <div class="col-6 col-md-4 col-xl-3">
+                    <div class="col">
                         <partial name="_TheSanPham" model="sp" />
                     </div>
                 }
@@ -84,7 +128,9 @@
                 <nav aria-label="Phân trang" class="mt-4">
                     <ul class="pagination justify-content-center">
                         <li class="page-item @(pt.Trang == 1 ? "disabled" : "")">
-                            <a class="page-link" asp-action="Index" asp-all-route-data="pt.ThamSoUrl(pt.Trang - 1)">«</a>
+                            <a class="page-link" asp-action="Index" asp-all-route-data="pt.ThamSoUrl(pt.Trang - 1)" aria-label="Trang trước">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </a>
                         </li>
                         @for (int i = 1; i <= pt.TongTrang; i++)
                         {
@@ -93,7 +139,9 @@
                             </li>
                         }
                         <li class="page-item @(pt.Trang == pt.TongTrang ? "disabled" : "")">
-                            <a class="page-link" asp-action="Index" asp-all-route-data="pt.ThamSoUrl(pt.Trang + 1)">»</a>
+                            <a class="page-link" asp-action="Index" asp-all-route-data="pt.ThamSoUrl(pt.Trang + 1)" aria-label="Trang sau">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </a>
                         </li>
                     </ul>
                 </nav>
@@ -104,7 +152,7 @@
 
 @section Scripts {
     <script>
-        // Chọn một ô lọc là tự gửi form luôn, không cần bấm nút "Lọc"
+        // Chọn một ô lọc là tự gửi form luôn, không cần bấm nút
         document.querySelectorAll('#formLoc .tu-loc').forEach(function (o) {
             o.addEventListener('change', function () { document.getElementById('formLoc').submit(); });
         });

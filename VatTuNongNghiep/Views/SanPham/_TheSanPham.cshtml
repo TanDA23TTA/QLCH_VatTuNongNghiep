@@ -1,7 +1,10 @@
 @using VatTuNongNghiep.Models.ViewModels
 @model TheSanPhamVM
-@* Một thẻ sản phẩm (dùng chung: trang danh sách + "sản phẩm cùng nhóm" ở trang chi tiết) *@
-<div class="card h-100 shadow-sm the-sanpham">
+@* Một thẻ sản phẩm (dùng chung: trang chủ, trang danh sách, "sản phẩm cùng nhóm" ở trang chi tiết) *@
+@{
+    bool hetHang = Model.SoLuongTon <= 0;
+}
+<article class="the-sanpham @(hetHang ? "het-hang" : "")">
     <!-- Ảnh: DB chỉ lưu tên file, file nằm ở wwwroot/images/sanpham -->
     <div class="khung-anh-sp">
         @if (!string.IsNullOrEmpty(Model.HinhAnh))
@@ -10,23 +13,26 @@
         }
         else
         {
-            <i class="fa-solid fa-image fa-3x text-black-50"></i>
+            <i class="fa-solid fa-image fa-3x"></i>
         }
-        @if (Model.SoLuongTon <= 0)
+        @if (hetHang)
         {
-            <span class="badge bg-secondary nhan-het-hang">Hết hàng</span>
+            <span class="badge text-bg-secondary nhan-het-hang">Hết hàng</span>
         }
     </div>
-    <div class="card-body d-flex flex-column p-2 p-md-3">
-        <div class="small text-muted text-truncate">@Model.TenThuongHieu · @Model.TenNhom</div>
-        <h2 class="h6 card-title ten-sp my-1">
+    <div class="noi-dung-the">
+        <div class="nhom-the text-truncate">@Model.TenNhom</div>
+        <h2 class="ten-sp">
             <!-- stretched-link: bấm vào đâu trên thẻ cũng sang trang chi tiết -->
-            <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@Model.Masp"
-               class="stretched-link text-reset text-decoration-none">@Model.TenSp</a>
+            <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@Model.Masp" class="stretched-link">@Model.TenSp</a>
         </h2>
-        <div class="mt-auto">
-            <span class="fw-bold text-danger">@Model.GiaBan.ToString("N0") đ</span>
-            <span class="small text-muted">/ @Model.DonViTinh</span>
+        <div class="thuong-hieu-the text-truncate">@Model.TenThuongHieu</div>
+        <div class="mt-auto d-flex align-items-end justify-content-between gap-2">
+            <div>
+                <div class="gia-the">@Model.GiaBan.Tien()</div>
+                <div class="don-vi-the">@Model.DonViTinh</div>
+            </div>
+            <span class="mui-ten-the" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
         </div>
     </div>
-</div>
+</article>
