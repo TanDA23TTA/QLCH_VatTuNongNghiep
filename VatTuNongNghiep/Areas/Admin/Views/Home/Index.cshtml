@@ -1,33 +1,158 @@
+@model TongQuanVM
 @{
     ViewData["Title"] = "Tổng quan";
+    var hoTen = User.FindFirst("HoTen")?.Value ?? User.Identity?.Name;
 }
 
-<h1 class="h4 mb-4">Chào mừng đến trang quản trị</h1>
+<div class="tieu-de-trang">
+    <div>
+        <h1>Xin chào, @hoTen</h1>
+        <p>@DateTime.Now.NgayDayDu() · Tình hình hàng hóa của cửa hàng</p>
+    </div>
+    <a asp-controller="SanPham" asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i>Thêm sản phẩm</a>
+</div>
 
-<!-- Thẻ thống kê nhanh số lượng danh mục -->
+<!-- ===== 4 chỉ số chính ===== -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xxl-3">
+        <a class="the-chi-so" asp-controller="SanPham" asp-action="Index">
+            <span class="icon-chi-so"><i class="fa-solid fa-boxes-stacked"></i></span>
+            <div>
+                <div class="nhan">Sản phẩm đang bán</div>
+                <div class="so">@Model.SoSanPham</div>
+                <div class="phu">@(Model.SoHetHang > 0 ? $"{Model.SoHetHang} sản phẩm đang hết hàng" : "Tất cả đều còn hàng")</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xxl-3">
+        <div class="the-chi-so">
+            <span class="icon-chi-so vang"><i class="fa-solid fa-warehouse"></i></span>
+            <div>
+                <div class="nhan">Giá trị hàng tồn</div>
+                <div class="so">@Model.GiaTriTonKho.Tien()</div>
+                <div class="phu">Tính theo giá bán hiện tại</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xxl-3">
+        <a class="the-chi-so" asp-controller="SanPham" asp-action="Index">
+            <span class="icon-chi-so @(Model.SoThieuThongTin > 0 ? "canh-bao" : "")"><i class="fa-solid fa-clipboard-list"></i></span>
+            <div>
+                <div class="nhan">Cần bổ sung thông tin</div>
+                <div class="so">@Model.SoThieuThongTin</div>
+                <div class="phu">Thiếu thành phần, công dụng hoặc hướng dẫn bón</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xxl-3">
+        <a class="the-chi-so" asp-controller="NhomCayTrong" asp-action="Index">
+            <span class="icon-chi-so thong-tin"><i class="fa-solid fa-seedling"></i></span>
+            <div>
+                <div class="nhan">Nhóm cây trồng</div>
+                <div class="so">@Model.SoNhomCay</div>
+                <div class="phu">@Model.SoNhomCayCoHuongDan nhóm đã có hướng dẫn bón</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- ===== Sắp hết hàng ===== -->
+    <div class="col-lg-6">
+        <section class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="h6 mb-0"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>Sắp hết hàng</h2>
+                <span class="small text-body-secondary">Còn từ @TongQuanVM.NguongSapHet trở xuống</span>
+            </div>
+            @if (Model.SapHetHang.Any())
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var sp in Model.SapHetHang)
+                    {
+                        <li class="dong-can-xem">
+                            <partial name="_AnhSanPhamNho" model="sp.HinhAnh" />
+                            <div class="flex-grow-1">
+                                <a class="ten" asp-controller="SanPham" asp-action="Edit" asp-route-id="@sp.Masp">@sp.TenSp</a>
+                                <div class="small text-body-secondary"><code>@sp.Masp</code> · @sp.DonViTinh</div>
+                            </div>
+                            @if (sp.SoLuongTon == 0)
+                            {
+                                <span class="badge text-bg-danger">Hết hàng</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-warning">Còn @sp.SoLuongTon</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="o-trong-nho"><i class="fa-solid fa-circle-check text-success me-2"></i>Không có sản phẩm nào sắp hết hàng.</p>
+            }
+        </section>
+    </div>
+
+    <!-- ===== Sản phẩm còn thiếu thông tin hiển thị cho khách ===== -->
+    <div class="col-lg-6">
+        <section class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h2 class="h6 mb-0"><i class="fa-solid fa-clipboard-list text-warning me-2"></i>Cần bổ sung thông tin</h2>
+                @if (Model.SoThieuThongTin > Model.ThieuThongTin.Count)
+                {
+                    <span class="small text-body-secondary">@Model.ThieuThongTin.Count / @Model.SoThieuThongTin sản phẩm</span>
+                }
+            </div>
+            @if (Model.ThieuThongTin.Any())
+            {
+                <ul class="list-unstyled mb-0">
+                    @foreach (var sp in Model.ThieuThongTin)
+                    {
+                        <li class="dong-can-xem">
+                            <partial name="_AnhSanPhamNho" model="sp.HinhAnh" />
+                            <div class="flex-grow-1">
+                                <span class="ten">@sp.TenSp</span>
+                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                    @if (sp.SoThanhPhan == 0)
+                                    {
+                                        <a class="badge text-bg-warning text-decoration-none" asp-controller="SanPham" asp-action="ThanhPhanCongDung" asp-route-id="@sp.Masp">Thiếu thành phần</a>
+                                    }
+                                    @if (sp.SoCongDung == 0)
+                                    {
+                                        <a class="badge text-bg-warning text-decoration-none" asp-controller="SanPham" asp-action="ThanhPhanCongDung" asp-route-id="@sp.Masp">Thiếu công dụng</a>
+                                    }
+                                    @if (sp.SoNhomCay == 0)
+                                    {
+                                        <a class="badge text-bg-warning text-decoration-none" asp-controller="SanPham" asp-action="HuongDanBon" asp-route-id="@sp.Masp">Thiếu hướng dẫn bón</a>
+                                    }
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="o-trong-nho"><i class="fa-solid fa-circle-check text-success me-2"></i>Mọi sản phẩm đều đã đủ thông tin.</p>
+            }
+        </section>
+    </div>
+</div>
+
+<!-- ===== Số lượng danh mục ===== -->
+<h2 class="h6 text-body-secondary text-uppercase mb-3">Danh mục</h2>
 <div class="row g-3">
     <div class="col-6 col-lg-3">
-        <a class="the-thongke" asp-controller="NhomSanPham" asp-action="Index">
-            <div class="so">@ViewBag.SoNhom</div>
-            <div class="nhan">Nhóm sản phẩm</div>
-        </a>
+        <a class="o-danh-muc" asp-controller="NhomSanPham" asp-action="Index"><i class="fa-solid fa-layer-group"></i>Nhóm sản phẩm<strong>@Model.SoNhom</strong></a>
     </div>
     <div class="col-6 col-lg-3">
-        <a class="the-thongke" asp-controller="ThuongHieu" asp-action="Index">
-            <div class="so">@ViewBag.SoThuongHieu</div>
-            <div class="nhan">Thương hiệu</div>
-        </a>
+        <a class="o-danh-muc" asp-controller="ThuongHieu" asp-action="Index"><i class="fa-solid fa-tags"></i>Thương hiệu<strong>@Model.SoThuongHieu</strong></a>
     </div>
     <div class="col-6 col-lg-3">
-        <a class="the-thongke" asp-controller="ThanhPhan" asp-action="Index">
-            <div class="so">@ViewBag.SoThanhPhan</div>
-            <div class="nhan">Thành phần</div>
-        </a>
+        <a class="o-danh-muc" asp-controller="ThanhPhan" asp-action="Index"><i class="fa-solid fa-flask"></i>Thành phần<strong>@Model.SoThanhPhan</strong></a>
     </div>
     <div class="col-6 col-lg-3">
-        <a class="the-thongke" asp-controller="CongDung" asp-action="Index">
-            <div class="so">@ViewBag.SoCongDung</div>
-            <div class="nhan">Công dụng</div>
-        </a>
+        <a class="o-danh-muc" asp-controller="CongDung" asp-action="Index"><i class="fa-solid fa-list-check"></i>Công dụng<strong>@Model.SoCongDung</strong></a>
     </div>
 </div>

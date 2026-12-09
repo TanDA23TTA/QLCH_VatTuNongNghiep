@@ -1,56 +1,13 @@
-/* ===== Giao diện riêng trang quản trị (màu, chữ, nút... dùng chung nằm trong theme.css) ===== */
+/* ===== Giao diện riêng trang quản trị (màu, chữ, nút, bảng... dùng chung nằm trong theme.css) ===== */
 
-/* Khung chia 2 cột: menu trái + nội dung phải */
+body {
+  background-color: var(--xam-50);
+}
+
+/* ---------- 1. Khung: menu trái + nội dung phải ---------- */
 .admin-khung {
   display: flex;
   min-height: 100vh;
-}
-
-.admin-sidebar {
-  width: 240px;
-  flex-shrink: 0;
-  background-color: var(--xanh-900);
-  padding: 1rem 0.75rem;
-}
-
-.admin-logo {
-  display: block;
-  color: #fff;
-  font-weight: 700;
-  font-size: 1.15rem;
-  text-decoration: none;
-  padding: 0.25rem 0.75rem 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-  margin-bottom: 0.5rem;
-}
-
-.admin-sidebar .nav-link {
-  color: var(--xanh-200);
-  border-radius: 0.375rem;
-  padding: 0.5rem 0.75rem;
-}
-
-.admin-sidebar .nav-link:hover {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #fff;
-}
-
-.admin-sidebar .nav-link.active {
-  background-color: var(--xanh-500);
-  color: #fff;
-  font-weight: 600;
-}
-
-.admin-sidebar .nav-link.disabled {
-  color: rgba(191, 220, 200, 0.4);
-}
-
-.admin-nhom-menu {
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
-  color: rgba(191, 220, 200, 0.6);
-  padding: 1rem 0.75rem 0.25rem;
 }
 
 .admin-noidung {
@@ -60,81 +17,395 @@
   min-width: 0;
 }
 
-.admin-topbar {
-  background-color: #fff;
-  border-bottom: 1px solid var(--xam-200);
-  padding: 0.75rem 1.5rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
+/* ---------- 2. Menu trái ---------- */
+/* Điện thoại: là ngăn trượt offcanvas (Bootstrap); màn hình lớn: cột cố định dính khi cuộn */
+.admin-sidebar {
+  --bs-offcanvas-width: 272px;
 }
 
-.admin-noidung main {
+@media (min-width: 992px) {
+  .admin-sidebar {
+    width: 272px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
+
+/* Nền đặt ở lớp trong vì offcanvas-lg của Bootstrap ép nền trong suốt ở màn hình lớn */
+.sidebar-trong {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem 0.875rem;
+  background-color: var(--xanh-900);
+  color: var(--xanh-200);
+  overflow-y: auto;
+}
+
+.admin-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.25rem 0.5rem;
+  color: #fff;
+  text-decoration: none;
+}
+
+.admin-logo strong,
+.admin-logo small {
+  display: block;
+  line-height: 1.25;
+}
+
+.admin-logo small {
+  font-size: var(--co-chu-xs);
+  color: var(--xanh-300);
+}
+
+.menu-quan-tri {
   flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.menu-quan-tri > a,
+.menu-quan-tri > span {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 42px;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--bo-md);
+  color: var(--xanh-200);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--chuyen-dong), color var(--chuyen-dong);
+}
+
+.menu-quan-tri i {
+  width: 1.25rem;
+  text-align: center;
+  color: var(--xanh-300);
+}
+
+.menu-quan-tri > a:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+/* Mục đang mở: nền sáng hơn + vạch vàng bên trái */
+.menu-quan-tri > a.active {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  box-shadow: inset 3px 0 0 var(--vang-400);
+}
+
+.menu-quan-tri > a.active i {
+  color: var(--vang-400);
+}
+
+.menu-quan-tri > .disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.menu-quan-tri small {
+  margin-left: auto;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.1);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+
+.nhom-menu {
+  margin: 0.9rem 0.75rem 0.3rem;
+  font-size: var(--co-chu-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--xanh-300);
+}
+
+.link-cua-hang {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--bo-md);
+  color: var(--xanh-100);
+  text-decoration: none;
+}
+
+.link-cua-hang:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+/* ---------- 3. Thanh trên cùng ---------- */
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 64px;
+  padding: 0.5rem 1rem;
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--xam-200);
+}
+
+.nut-mo-menu {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--xam-200);
+  border-radius: var(--bo-md);
+  background-color: #fff;
+  color: var(--xam-800);
+}
+
+.nut-tai-khoan {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: var(--bo-md);
+  background-color: transparent;
+  color: var(--xam-900);
+}
+
+.nut-tai-khoan:hover {
+  background-color: var(--xam-100);
+}
+
+.nut-tai-khoan strong,
+.nut-tai-khoan small {
+  display: block;
+  line-height: 1.25;
+}
+
+.nut-tai-khoan strong {
+  font-size: var(--co-chu-sm);
+}
+
+.nut-tai-khoan small {
+  font-size: var(--co-chu-xs);
+  color: var(--xam-600);
+}
+
+.anh-dai-dien {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--xanh-100);
+  color: var(--xanh-800);
+  font-weight: 700;
+}
+
+.admin-main {
+  flex-grow: 1;
+  padding: 1.25rem 1rem 2rem;
 }
 
 .admin-footer {
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--xam-600);
-  padding: 0.75rem;
+  padding: 1rem;
   border-top: 1px solid var(--xam-200);
+  text-align: center;
+  font-size: var(--co-chu-xs);
+  color: var(--xam-600);
 }
 
-/* Thẻ thống kê ở trang tổng quan */
-.the-thongke {
-  display: block;
+@media (min-width: 768px) {
+  .admin-topbar {
+    padding: 0.5rem 2rem;
+  }
+
+  .admin-main {
+    padding: 1.75rem 2rem 2.5rem;
+  }
+}
+
+/* ---------- 4. Tiêu đề trang (dùng chung mọi trang) ---------- */
+.tieu-de-trang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.tieu-de-trang h1 {
+  margin: 0;
+  font-size: var(--co-chu-xl);
+}
+
+.tieu-de-trang p {
+  margin: 0.25rem 0 0;
+  color: var(--xam-600);
+}
+
+/* ---------- 5. Trang tổng quan ---------- */
+.the-chi-so {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  height: 100%;
+  padding: 1.15rem 1.25rem;
   background-color: #fff;
-  border-radius: 0.5rem;
-  border-left: 4px solid var(--xanh-700);
-  padding: 1rem 1.25rem;
-  text-decoration: none;
-  color: inherit;
+  border: 1px solid var(--xam-200);
+  border-radius: var(--bo-lg);
   box-shadow: var(--bong-1);
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow var(--chuyen-dong), transform var(--chuyen-dong);
 }
 
-.the-thongke:hover {
+a.the-chi-so:hover {
   box-shadow: var(--bong-2);
+  transform: translateY(-2px);
 }
 
-.the-thongke .so {
+.icon-chi-so {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--bo-md);
+  background-color: var(--xanh-50);
+  color: var(--xanh-700);
+  font-size: 1.25rem;
+}
+
+.icon-chi-so.vang {
+  background-color: var(--vang-100);
+  color: var(--vang-700);
+}
+
+.icon-chi-so.canh-bao {
+  background-color: var(--mau-canh-bao-nen);
+  color: var(--mau-gia);
+}
+
+.icon-chi-so.thong-tin {
+  background-color: var(--mau-thong-tin-nen);
+  color: var(--mau-thong-tin);
+}
+
+.the-chi-so .nhan {
+  font-size: var(--co-chu-sm);
+  font-weight: 500;
+  color: var(--xam-600);
+}
+
+.the-chi-so .so {
   font-size: 1.75rem;
   font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.the-chi-so .phu {
+  margin-top: 0.15rem;
+  font-size: var(--co-chu-xs);
+  color: var(--xam-600);
+}
+
+/* Một dòng sản phẩm trong danh sách "Sắp hết hàng" / "Cần bổ sung thông tin" */
+.dong-can-xem {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.dong-can-xem + .dong-can-xem {
+  border-top: 1px solid var(--xam-100);
+}
+
+.dong-can-xem > div {
+  min-width: 0;
+}
+
+.dong-can-xem .ten {
+  font-weight: 600;
+  color: var(--xam-900);
+  text-decoration: none;
+}
+
+a.ten:hover {
   color: var(--xanh-700);
 }
 
-.the-thongke .nhan {
+.o-trong-nho {
+  margin: 0;
+  padding: 2rem 1.25rem;
+  text-align: center;
   color: var(--xam-600);
 }
 
-/* Màn hình nhỏ: menu trái chuyển lên trên */
-@media (max-width: 767.98px) {
-  .admin-khung {
-    flex-direction: column;
-  }
-
-  .admin-sidebar {
-    width: 100%;
-  }
-
-  .admin-topbar {
-    padding: 0.75rem 1rem;
-  }
+.o-danh-muc {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background-color: #fff;
+  border: 1px solid var(--xam-200);
+  border-radius: var(--bo-lg);
+  color: var(--xam-800);
+  font-weight: 500;
+  text-decoration: none;
 }
 
-/* ===== Ảnh sản phẩm ===== */
-/* Ảnh nhỏ trong bảng danh sách */
+.o-danh-muc:hover {
+  border-color: var(--xanh-300);
+  color: var(--xanh-700);
+}
+
+.o-danh-muc i {
+  width: 1.25rem;
+  text-align: center;
+  color: var(--xanh-700);
+}
+
+.o-danh-muc strong {
+  margin-left: auto;
+  font-size: var(--co-chu-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--xam-900);
+}
+
+/* ---------- 6. Ảnh sản phẩm ---------- */
+/* Ảnh nhỏ trong bảng/danh sách (partial _AnhSanPhamNho) */
 .anh-sp-nho {
+  flex-shrink: 0;
   width: 48px;
   height: 48px;
   object-fit: cover;
-  border-radius: 0.375rem;
+  border-radius: var(--bo-sm);
   border: 1px solid var(--xam-200);
   background-color: #fff;
 }
 
-/* Ô trống khi sản phẩm chưa có ảnh */
 .anh-sp-nho.anh-trong {
   display: inline-flex;
   align-items: center;
@@ -148,15 +419,15 @@
   width: 120px;
   height: 120px;
   object-fit: cover;
-  border-radius: 0.5rem;
+  border-radius: var(--bo-md);
   border: 1px solid var(--xam-200);
 }
 
-/* Khung xem trước ảnh trong form thêm/sửa */
-.khung-anh-sp {
+/* Khung xem trước ảnh trong form thêm/sửa sản phẩm */
+.khung-xem-truoc-anh {
   aspect-ratio: 1 / 1;
   border: 2px dashed var(--xam-300);
-  border-radius: 0.5rem;
+  border-radius: var(--bo-md);
   background-color: var(--xam-25);
   display: flex;
   align-items: center;
@@ -164,7 +435,7 @@
   overflow: hidden;
 }
 
-.khung-anh-sp img {
+.khung-xem-truoc-anh img {
   width: 100%;
   height: 100%;
   object-fit: contain;

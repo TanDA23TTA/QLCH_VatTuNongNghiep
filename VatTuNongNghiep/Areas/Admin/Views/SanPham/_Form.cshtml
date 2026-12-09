@@ -1,5 +1,4 @@
 @model SanPhamVM
-@using VatTuNongNghiep.Helpers
 @* Các ô nhập dùng chung cho trang Thêm và Sửa sản phẩm *@
 
 <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
@@ -77,7 +76,7 @@
     <!-- ===== Cột phải: hình ảnh ===== -->
     <div class="col-12 col-lg-4">
         <label asp-for="FileAnh" class="form-label"></label>
-        <div class="khung-anh-sp mb-2">
+        <div class="khung-xem-truoc-anh mb-2">
             @if (string.IsNullOrEmpty(Model.HinhAnh))
             {
                 <img id="xemTruocAnh" class="d-none" alt="Ảnh xem trước" />

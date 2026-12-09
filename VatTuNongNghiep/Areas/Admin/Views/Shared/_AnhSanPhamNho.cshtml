@@ -1,0 +1,10 @@
+@model string?
+@* Ảnh nhỏ của sản phẩm trong bảng/danh sách (model = tên file ảnh); chưa có ảnh thì hiện ô trống *@
+@if (string.IsNullOrEmpty(Model))
+{
+    <span class="anh-sp-nho anh-trong"><i class="fa-regular fa-image"></i></span>
+}
+else
+{
+    <img class="anh-sp-nho" src="~/@XuLyHinhAnh.ThuMucSanPham/@Model" alt="" loading="lazy" />
+}

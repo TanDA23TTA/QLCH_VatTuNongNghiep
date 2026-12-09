@@ -2,6 +2,7 @@
     // Tô sáng mục menu ứng với controller hiện tại
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     string Active(string ten) => controller == ten ? "active" : "";
+    var hoTen = User.FindFirst("HoTen")?.Value ?? User.Identity?.Name ?? "";
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -17,50 +18,84 @@
 </head>
 <body>
     <div class="admin-khung">
-        <!-- ===== Thanh menu bên trái ===== -->
-        <aside class="admin-sidebar">
-            <a class="admin-logo" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-seedling me-2"></i>QUẢN TRỊ</a>
+        <!-- ===== Menu trái: màn hình lớn luôn hiện, điện thoại thành ngăn trượt (offcanvas) ===== -->
+        <aside class="admin-sidebar offcanvas-lg offcanvas-start" id="menuQuanTri" tabindex="-1" aria-label="Menu quản trị">
+            <div class="sidebar-trong">
+                <div class="d-flex align-items-center justify-content-between">
+                    <a class="admin-logo" asp-area="Admin" asp-controller="Home" asp-action="Index">
+                        <img src="~/images/logo.svg" alt="" width="36" height="36" />
+                        <span>
+                            <strong>Vật Tư Nông Nghiệp</strong>
+                            <small>Trang quản trị</small>
+                        </span>
+                    </a>
+                    <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas"
+                            data-bs-target="#menuQuanTri" aria-label="Đóng menu"></button>
+                </div>
 
-            <nav class="nav flex-column">
-                <a class="nav-link @Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index">Tổng quan</a>
+                <nav class="menu-quan-tri">
+                    <a class="@Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-gauge-high"></i>Tổng quan</a>
 
-                <div class="admin-nhom-menu">Danh mục</div>
-                <a class="nav-link @Active("NhomSanPham")" asp-area="Admin" asp-controller="NhomSanPham" asp-action="Index">Nhóm sản phẩm</a>
-                <a class="nav-link @Active("ThuongHieu")" asp-area="Admin" asp-controller="ThuongHieu" asp-action="Index">Thương hiệu</a>
-                <a class="nav-link @Active("ThanhPhan")" asp-area="Admin" asp-controller="ThanhPhan" asp-action="Index">Thành phần</a>
-                <a class="nav-link @Active("CongDung")" asp-area="Admin" asp-controller="CongDung" asp-action="Index">Công dụng</a>
+                    <div class="nhom-menu">Danh mục</div>
+                    <a class="@Active("NhomSanPham")" asp-area="Admin" asp-controller="NhomSanPham" asp-action="Index"><i class="fa-solid fa-layer-group"></i>Nhóm sản phẩm</a>
+                    <a class="@Active("ThuongHieu")" asp-area="Admin" asp-controller="ThuongHieu" asp-action="Index"><i class="fa-solid fa-tags"></i>Thương hiệu</a>
+                    <a class="@Active("ThanhPhan")" asp-area="Admin" asp-controller="ThanhPhan" asp-action="Index"><i class="fa-solid fa-flask"></i>Thành phần</a>
+                    <a class="@Active("CongDung")" asp-area="Admin" asp-controller="CongDung" asp-action="Index"><i class="fa-solid fa-list-check"></i>Công dụng</a>
 
-                <div class="admin-nhom-menu">Sản phẩm</div>
-                <a class="nav-link @Active("SanPham")" asp-area="Admin" asp-controller="SanPham" asp-action="Index">Sản phẩm phân bón</a>
-                <a class="nav-link @Active("NhomCayTrong")" asp-area="Admin" asp-controller="NhomCayTrong" asp-action="Index">Nhóm cây trồng</a>
+                    <div class="nhom-menu">Sản phẩm</div>
+                    <a class="@Active("SanPham")" asp-area="Admin" asp-controller="SanPham" asp-action="Index"><i class="fa-solid fa-boxes-stacked"></i>Sản phẩm phân bón</a>
+                    <a class="@Active("NhomCayTrong")" asp-area="Admin" asp-controller="NhomCayTrong" asp-action="Index"><i class="fa-solid fa-seedling"></i>Nhóm cây trồng</a>
 
-                <!-- Các chức năng của tiến độ sau: hiển thị mờ -->
-                <div class="admin-nhom-menu">Sắp có</div>
-                <span class="nav-link disabled">Đơn hàng <small>(TĐ4)</small></span>
-                <span class="nav-link disabled">Báo cáo doanh thu <small>(TĐ4)</small></span>
-            </nav>
+                    <!-- Chức năng của Tiến độ 4: hiện mờ, chưa bấm được -->
+                    <div class="nhom-menu">Bán hàng</div>
+                    <span class="disabled"><i class="fa-solid fa-receipt"></i>Đơn hàng<small>Sắp có</small></span>
+                    <span class="disabled"><i class="fa-solid fa-chart-column"></i>Báo cáo<small>Sắp có</small></span>
+                </nav>
+
+                <a class="link-cua-hang" asp-area="" asp-controller="Home" asp-action="Index" target="_blank">
+                    <i class="fa-solid fa-store"></i>Xem cửa hàng<i class="fa-solid fa-arrow-up-right-from-square ms-auto small"></i>
+                </a>
+            </div>
         </aside>
 
         <!-- ===== Phần nội dung bên phải ===== -->
         <div class="admin-noidung">
             <header class="admin-topbar">
-                <span class="fw-semibold">@ViewData["Title"]</span>
-                <div class="d-flex align-items-center gap-3">
-                    <a class="small" asp-area="" asp-controller="Home" asp-action="Index" target="_blank">Xem trang người dùng <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i></a>
-                    <!-- Tài khoản đang đăng nhập + nút Đăng xuất -->
-                    <span class="small"><i class="fa-solid fa-circle-user me-1"></i><strong>@User.Identity?.Name</strong></span>
-                    <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Đăng xuất</button>
-                    </form>
+                <button type="button" class="nut-mo-menu d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#menuQuanTri"
+                        aria-controls="menuQuanTri" aria-label="Mở menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <a class="d-lg-none" asp-area="Admin" asp-controller="Home" asp-action="Index" aria-label="Tổng quan">
+                    <img src="~/images/logo.svg" alt="" width="32" height="32" />
+                </a>
+
+                <!-- Tài khoản đang đăng nhập: họ tên + Đăng xuất -->
+                <div class="dropdown ms-auto">
+                    <button type="button" class="nut-tai-khoan dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="anh-dai-dien">@(hoTen.Length > 0 ? hoTen[..1].ToUpper() : "?")</span>
+                        <span class="d-none d-sm-block text-start">
+                            <strong>@hoTen</strong>
+                            <small>Quản trị viên</small>
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-item-text small text-body-secondary">Đăng nhập: <strong>@User.Identity?.Name</strong></span></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                <button type="submit" class="dropdown-item text-danger"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất</button>
+                            </form>
+                        </li>
+                    </ul>
                 </div>
             </header>
 
-            <main class="p-3 p-md-4">
+            <main class="admin-main">
                 <partial name="_ThongBao" />
                 @RenderBody()
             </main>
 
-            <footer class="admin-footer">&copy; 2026 – Hệ thống quản lý cửa hàng vật tư nông nghiệp</footer>
+            <footer class="admin-footer">&copy; 2026 Vật Tư Nông Nghiệp – Hệ thống quản lý cửa hàng</footer>
         </div>
     </div>
 

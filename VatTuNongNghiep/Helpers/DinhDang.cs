@@ -13,6 +13,9 @@ public static class DinhDang
     // Số thập phân kiểu Việt, bỏ số 0 thừa: 0.50 → "0,5"; 20.00 → "20"
     public static string So(this decimal so) => so.ToString("0.##", VietNam);
 
+    // Ngày đầy đủ kiểu Việt: "Thứ Tư, 09/12/2026"
+    public static string NgayDayDu(this DateTime ngay) => ngay.ToString("dddd, dd/MM/yyyy", VietNam);
+
     // Icon Font Awesome theo tên nhóm cây trồng (chỉ để trang trí, không lưu DB)
     public static string IconNhomCay(string tenNhomCay)
     {
