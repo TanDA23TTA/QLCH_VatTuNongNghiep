@@ -125,7 +125,7 @@
             @foreach (var n in Model.NhomPhans)
             {
                 <div class="col">
-                    <a asp-controller="SanPham" asp-action="Index" asp-route-nhom="@n.MaNhom" class="o-nhom-phan">
+                    <a asp-controller="SanPham" asp-action="Index" asp-route-nhom="@n.MaNhom" class="o-nhom">
                         <span class="ky-hieu">@n.KyHieu</span>
                         <span class="ten">@n.TenNhom</span>
                         <span class="so">@n.SoSanPham sản phẩm</span>
@@ -136,28 +136,26 @@
     </section>
 }
 
-<!-- 4. Nhóm cây trồng (số sản phẩm = số dòng AP_DUNG_CHO) -->
+<!-- 4. Nhóm cây trồng (số sản phẩm = số dòng AP_DUNG_CHO): cùng kiểu ô với nhóm phân bón, icon thay cho ký hiệu -->
 @if (Model.NhomCays.Any())
 {
     <section id="cay-trong" class="dai-cay-trong">
         <div class="container py-5">
             <div class="dau-muc">
                 <div>
-                    <div class="nhan-muc">Hướng dẫn bón</div>
-                    <h2 class="mb-0">Bà con đang trồng cây gì?</h2>
+                    <div class="nhan-muc">Danh mục</div>
+                    <h2 class="mb-0">Nhóm cây trồng</h2>
                 </div>
+                <a asp-controller="SanPham" asp-action="Index" class="link-xem-tat-ca">Xem tất cả<i class="fa-solid fa-arrow-right ms-2"></i></a>
             </div>
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
+            <div class="row row-cols-2 row-cols-md-4 g-3">
                 @foreach (var c in Model.NhomCays)
                 {
                     <div class="col">
-                        <a asp-controller="SanPham" asp-action="Index" asp-route-cayTrong="@c.MaNhomCay" class="o-cay-trong">
-                            <span class="bieu-tuong-cay"><i class="fa-solid @c.Icon"></i></span>
-                            <span class="flex-grow-1">
-                                <span class="ten">@c.TenNhomCay</span>
-                                <span class="so">@(c.SoSanPham > 0 ? $"{c.SoSanPham} sản phẩm có hướng dẫn bón" : "Chưa có sản phẩm")</span>
-                            </span>
-                            <i class="fa-solid fa-chevron-right mui-ten"></i>
+                        <a asp-controller="SanPham" asp-action="Index" asp-route-cayTrong="@c.MaNhomCay" class="o-nhom">
+                            <span class="ky-hieu"><i class="fa-solid @c.Icon"></i></span>
+                            <span class="ten">@c.TenNhomCay</span>
+                            <span class="so">@(c.SoSanPham > 0 ? $"{c.SoSanPham} sản phẩm" : "Chưa có sản phẩm")</span>
                         </a>
                     </div>
                 }

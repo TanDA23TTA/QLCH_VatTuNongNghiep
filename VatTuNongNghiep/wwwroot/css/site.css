@@ -386,8 +386,8 @@
   white-space: nowrap;
 }
 
-/* Ô nhóm phân bón: ký hiệu lớn kiểu bảng tuần hoàn */
-.o-nhom-phan {
+/* Ô danh mục trang chủ (nhóm phân bón + nhóm cây trồng): ký hiệu N/P/K hoặc icon trong ô vuông */
+.o-nhom {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -400,7 +400,7 @@
   transition: transform var(--chuyen-dong), box-shadow var(--chuyen-dong), border-color var(--chuyen-dong);
 }
 
-.o-nhom-phan .ky-hieu {
+.o-nhom .ky-hieu {
   width: 3.25rem;
   height: 3.25rem;
   display: grid;
@@ -415,23 +415,23 @@
   transition: background-color var(--chuyen-dong), color var(--chuyen-dong);
 }
 
-.o-nhom-phan .ten {
+.o-nhom .ten {
   font-weight: 600;
 }
 
-.o-nhom-phan .so {
+.o-nhom .so {
   font-size: var(--co-chu-sm);
   color: var(--xam-600);
 }
 
-.o-nhom-phan:hover {
+.o-nhom:hover {
   transform: translateY(-2px);
   border-color: var(--xanh-500);
   box-shadow: var(--bong-2);
   color: var(--xam-900);
 }
 
-.o-nhom-phan:hover .ky-hieu {
+.o-nhom:hover .ky-hieu {
   background-color: var(--xanh-700);
   color: #fff;
 }
@@ -442,21 +442,7 @@
   border-block: 1px solid var(--xanh-100);
 }
 
-.o-cay-trong {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  height: 100%;
-  padding: 0.9rem 1.1rem;
-  background-color: #fff;
-  border: 1px solid var(--xam-200);
-  border-radius: var(--bo-lg);
-  color: var(--xam-900);
-  text-decoration: none;
-  transition: box-shadow var(--chuyen-dong), border-color var(--chuyen-dong);
-}
-
-/* Biểu tượng nhóm cây trong vòng tròn vàng nhạt (trang chủ + hướng dẫn bón ở trang chi tiết) */
+/* Biểu tượng nhóm cây trong vòng tròn vàng nhạt (hướng dẫn bón ở trang chi tiết) */
 .bieu-tuong-cay {
   flex-shrink: 0;
   width: 2.75rem;
@@ -467,33 +453,6 @@
   background-color: var(--vang-100);
   color: var(--vang-700);
   font-size: 1.1rem;
-}
-
-.o-cay-trong .ten {
-  display: block;
-  font-weight: 600;
-}
-
-.o-cay-trong .so {
-  display: block;
-  font-size: var(--co-chu-sm);
-  color: var(--xam-600);
-}
-
-.o-cay-trong .mui-ten {
-  color: var(--xam-400);
-  transition: transform var(--chuyen-dong), color var(--chuyen-dong);
-}
-
-.o-cay-trong:hover {
-  border-color: var(--xanh-500);
-  box-shadow: var(--bong-2);
-  color: var(--xam-900);
-}
-
-.o-cay-trong:hover .mui-ten {
-  color: var(--xanh-700);
-  transform: translateX(3px);
 }
 
 /* ---------- Thẻ sản phẩm (dùng chung) ---------- */
