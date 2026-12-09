@@ -8,7 +8,8 @@ public static class DinhDang
     private static readonly CultureInfo VietNam = CultureInfo.GetCultureInfo("vi-VN");
 
     // Tiền Việt: 1050000 → "1.050.000 đ" (dấu chấm ngăn cách hàng nghìn, không phụ thuộc ngôn ngữ của máy chủ)
-    public static string Tien(this decimal so) => so.ToString("#,0", VietNam) + " đ";
+    // Nối bằng khoảng trắng không ngắt dòng ( ) để chữ "đ" không bị rớt xuống dòng riêng
+    public static string Tien(this decimal so) => so.ToString("#,0", VietNam) + " đ";
 
     // Số thập phân kiểu Việt, bỏ số 0 thừa: 0.50 → "0,5"; 20.00 → "20"
     public static string So(this decimal so) => so.ToString("0.##", VietNam);
