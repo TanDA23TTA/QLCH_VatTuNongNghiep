@@ -77,50 +77,7 @@ public class DonHangController : KhachHangBaseController
 
         var vm = await _db.Donhangs.AsNoTracking()
             .Where(d => d.Madh == id && d.Makh == kh.Makh)        // không xem được đơn người khác
-            .Select(d => new DonHangVM
-            {
-                Madh = d.Madh,
-                NgayDat = d.Ngaydat,
-                TongTien = d.Tongtien,
-                GhiChu = d.Ghichu,
-                PhuongThucThanhToan = d.Phuongthucthanhtoan,
-                TrangThaiThanhToan = d.Trangthaithanhtoan,
-                NgayThanhToan = d.Ngaythanhtoan,
-                TrangThaiDon = d.Trangthaidon,
-                HoTen = kh.Hoten,
-                SoDienThoai = kh.Sodienthoai,
-                DiaChi = kh.Diachi,
-                Dongs = d.ChiTietDonHangs
-                    .OrderBy(c => c.Masp)
-                    .Select(c => new DongDonHangVM
-                    {
-                        Masp = c.Masp,
-                        TenSp = c.MaspNavigation.Tensp,
-                        DonViTinh = c.MaspNavigation.Donvitinh,
-                        SoLuong = c.Soluong,
-                        DonGia = c.Dongia
-                    }).ToList(),
-                GiaoHang = d.Giaohangs
-                    .Select(g => new GiaoHangVM
-                    {
-                        TenDvvc = g.MadvvcNavigation.Tendvvc,
-                        SdtDvvc = g.MadvvcNavigation.Sdt,
-                        MaVanDon = g.Mavandon,
-                        NgayGui = g.Ngaygui,
-                        NgayGiao = g.Ngaygiao,
-                        DiaChiGiao = g.Diachigiao,
-                        HanhTrinhs = g.Hanhtrinhgiaohangs
-                            .OrderByDescending(h => h.Thoigian).ThenByDescending(h => h.Maht)
-                            .Select(h => new DiemHanhTrinhVM
-                            {
-                                ThoiGian = h.Thoigian,
-                                ViTri = h.Vitri,
-                                TrangThai = h.Trangthaihanhtrinh,
-                                GhiChu = h.Ghichu
-                            }).ToList()
-                    })
-                    .FirstOrDefault()
-            })
+            .ChonChiTiet()                                        // dùng chung với trang quản trị (XuLyDonHang)
             .FirstOrDefaultAsync();
 
         if (vm == null)
@@ -128,11 +85,6 @@ public class DonHangController : KhachHangBaseController
             TempData["Loi"] = $"Không tìm thấy đơn hàng “{id}”.";
             return RedirectToAction(nameof(Index));
         }
-
-        // Đã gửi hàng thì địa chỉ đúng là địa chỉ ghi trên phiếu giao (khách có thể đổi địa chỉ sau đó)
-        if (vm.GiaoHang != null)
-            vm.DiaChi = vm.GiaoHang.DiaChiGiao;
-
         return View(vm);
     }
 
@@ -146,37 +98,16 @@ public class DonHangController : KhachHangBaseController
         if (kh == null)
             return KhongCoKhachHang();
 
-        await using var giaoDich = await _db.Database.BeginTransactionAsync();
-
-        // Đổi trạng thái bằng câu UPDATE có điều kiện: nếu đúng lúc đó cửa hàng vừa xác nhận đơn
-        // thì điều kiện không còn đúng → 0 dòng được sửa → không hủy (tránh hủy đơn đã xác nhận).
-        int soDon = await _db.Donhangs
-            .Where(d => d.Madh == id && d.Makh == kh.Makh
-                        && d.Trangthaidon == TrangThaiDon.ChoXacNhan
-                        && d.Trangthaithanhtoan == TrangThaiThanhToan.ChuaThanhToan)
-            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Trangthaidon, TrangThaiDon.DaHuy));
-
-        if (soDon == 0)
+        // Hủy + hoàn kho dùng chung với quản trị; khách chỉ hủy được đơn của mình, còn chờ xác nhận, chưa trả tiền
+        bool daHuy = await XuLyDonHang.HuyDonAsync(_db, id, d => d.Makh == kh.Makh
+                                                                 && d.Trangthaidon == TrangThaiDon.ChoXacNhan
+                                                                 && d.Trangthaithanhtoan == TrangThaiThanhToan.ChuaThanhToan);
+        if (!daHuy)
         {
-            await giaoDich.RollbackAsync();
             TempData["Loi"] = $"Không hủy được đơn “{id}”: cửa hàng đã xác nhận hoặc đã ghi nhận thanh toán. " +
                               "Vui lòng liên hệ cửa hàng nếu cần hủy.";
             return RedirectToAction(nameof(ChiTiet), new { id });
         }
-
-        // Hoàn lại tồn kho từng sản phẩm trong đơn
-        var chiTiet = await _db.ChiTietDonHangs
-            .Where(c => c.Madh == id)
-            .Select(c => new { c.Masp, c.Soluong })
-            .ToListAsync();
-        foreach (var dong in chiTiet)
-        {
-            await _db.Sanphams
-                .Where(s => s.Masp == dong.Masp)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Soluongton, x => x.Soluongton + dong.Soluong));
-        }
-
-        await giaoDich.CommitAsync();
 
         TempData["ThongBao"] = $"Đã hủy đơn hàng {id}.";
         return RedirectToAction(nameof(ChiTiet), new { id });

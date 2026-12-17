@@ -6,6 +6,7 @@
 
     const modal = bootstrap.Modal.getOrCreateInstance(hop);
     const nutDongY = document.getElementById('nutDongY');
+    const bieuTuong = document.getElementById('bieuTuongXacNhan');
     let formDangHoi = null;
 
     document.addEventListener('submit', function (e) {
@@ -18,6 +19,12 @@
         document.getElementById('tieuDeXacNhan').textContent = form.dataset.tieuDe;
         document.getElementById('noiDungXacNhan').textContent = form.dataset.noiDung;
         nutDongY.textContent = form.dataset.nutDongY;
+
+        // Kiểu "thuong" (xác nhận đơn, ghi nhận thanh toán): nút xanh + dấu hỏi; mặc định: nút đỏ + cảnh báo
+        const thuong = form.dataset.kieu === 'thuong';
+        nutDongY.className = 'btn ' + (thuong ? 'btn-primary' : 'btn-danger');
+        bieuTuong.classList.toggle('nguy-hiem', !thuong);
+        bieuTuong.firstElementChild.className = 'fa-solid ' + (thuong ? 'fa-circle-question' : 'fa-triangle-exclamation');
         modal.show();
     });
 

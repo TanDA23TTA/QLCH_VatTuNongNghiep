@@ -1,0 +1,41 @@
+@model VatTuNongNghiep.Models.ViewModels.GiaoHangVM
+@* Phiếu giao hàng + hành trình kiện hàng (mới nhất ở trên) – dùng ở chi tiết đơn của khách và của quản trị *@
+<dl class="bang-thong-tin mb-4">
+    <dt>Đơn vị vận chuyển</dt>
+    <dd>@Model.TenDvvc @(string.IsNullOrEmpty(Model.SdtDvvc) ? "" : $"· {Model.SdtDvvc}")</dd>
+    <dt>Mã vận đơn</dt>
+    <dd><code>@Model.MaVanDon</code></dd>
+    <dt>Ngày gửi hàng</dt>
+    <dd>@Model.NgayGui.NgayGio()</dd>
+    @if (Model.NgayGiao != null)
+    {
+        <dt>Ngày nhận hàng</dt>
+        <dd>@Model.NgayGiao.Value.NgayGio()</dd>
+    }
+</dl>
+
+<h3 class="tieu-de-phan">Hành trình kiện hàng</h3>
+@if (!Model.HanhTrinhs.Any())
+{
+    <p class="text-muted mb-0">Đơn vị vận chuyển chưa cập nhật hành trình.</p>
+}
+else
+{
+    <ol class="hanh-trinh">
+        @foreach (var h in Model.HanhTrinhs)
+        {
+            <li>
+                <span class="cham"><i class="fa-solid @DinhDang.IconHanhTrinh(h.TrangThai)"></i></span>
+                <div>
+                    <strong>@h.TrangThai</strong>
+                    <small class="text-muted ms-2">@h.ThoiGian.NgayGio()</small>
+                    <div>@h.ViTri</div>
+                    @if (!string.IsNullOrEmpty(h.GhiChu))
+                    {
+                        <small class="text-muted">@h.GhiChu</small>
+                    }
+                </div>
+            </li>
+        }
+    </ol>
+}

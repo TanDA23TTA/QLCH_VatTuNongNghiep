@@ -601,3 +601,25 @@ a.ten:hover {
   border-radius: var(--bo-lg);
   box-shadow: var(--bong-2);
 }
+
+/* Lọc theo khoảng ngày ở danh sách đơn hàng: [từ ngày] – [đến ngày] */
+.o-khoang-ngay {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 0 1 330px;
+  min-width: 0;
+  color: var(--xam-400);
+}
+
+/* Hai ô ngày chia đều và co lại được, không tràn khỏi thẻ trên điện thoại */
+.o-khoang-ngay .form-control {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+  .o-khoang-ngay {
+    flex-basis: 100%;
+  }
+}

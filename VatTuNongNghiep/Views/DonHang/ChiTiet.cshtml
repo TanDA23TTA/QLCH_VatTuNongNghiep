@@ -4,16 +4,6 @@
     ViewData["Title"] = $"Đơn hàng {Model.Madh}";
     bool vuaDat = TempData["DonVuaDat"] as string == Model.Madh;   // vừa đặt xong (chuyển từ trang Đặt hàng)
     bool daHuy = Model.TrangThaiDon == TrangThaiDon.DaHuy;
-
-    // Các bước của đơn để vẽ thanh tiến trình (không gồm "Đã hủy")
-    var cacBuoc = new[]
-    {
-        (Ten: TrangThaiDon.ChoXacNhan, Icon: "fa-clipboard-list"),
-        (Ten: TrangThaiDon.DaXacNhan, Icon: "fa-clipboard-check"),
-        (Ten: TrangThaiDon.DangGiao, Icon: "fa-truck-fast"),
-        (Ten: TrangThaiDon.DaGiao, Icon: "fa-house-circle-check")
-    };
-    int buocHienTai = Array.FindIndex(cacBuoc, b => b.Ten == Model.TrangThaiDon);
 }
 
 <nav aria-label="breadcrumb">
@@ -54,24 +44,7 @@
     }
 </div>
 
-@if (daHuy)
-{
-    <div class="alert alert-secondary"><i class="fa-solid fa-ban me-2"></i>Đơn hàng đã bị hủy, số lượng sản phẩm đã được trả lại cửa hàng.</div>
-}
-else
-{
-    <!-- Thanh tiến trình: bước đã qua / bước hiện tại / bước chưa tới -->
-    <ol class="tien-trinh-don card mb-4">
-        @for (int i = 0; i < cacBuoc.Length; i++)
-        {
-            string lop = i < buocHienTai || Model.TrangThaiDon == TrangThaiDon.DaGiao ? "da-qua" : i == buocHienTai ? "hien-tai" : "";
-            <li class="@lop" aria-current="@(i == buocHienTai ? "step" : null)">
-                <span class="cham"><i class="fa-solid @cacBuoc[i].Icon"></i></span>
-                @cacBuoc[i].Ten
-            </li>
-        }
-    </ol>
-}
+<partial name="_TienTrinhDon" model="Model.TrangThaiDon" />
 
 <div class="row g-4">
     <div class="col-lg-7">
@@ -110,46 +83,7 @@ else
                     }
                     else
                     {
-                        var g = Model.GiaoHang;
-                        <dl class="bang-thong-tin mb-4">
-                            <dt>Đơn vị vận chuyển</dt>
-                            <dd>@g.TenDvvc @(string.IsNullOrEmpty(g.SdtDvvc) ? "" : $"· {g.SdtDvvc}")</dd>
-                            <dt>Mã vận đơn</dt>
-                            <dd><code>@g.MaVanDon</code></dd>
-                            <dt>Ngày gửi hàng</dt>
-                            <dd>@g.NgayGui.NgayGio()</dd>
-                            @if (g.NgayGiao != null)
-                            {
-                                <dt>Ngày nhận hàng</dt>
-                                <dd>@g.NgayGiao.Value.NgayGio()</dd>
-                            }
-                        </dl>
-
-                        <h3 class="tieu-de-phan">Hành trình kiện hàng</h3>
-                        @if (!g.HanhTrinhs.Any())
-                        {
-                            <p class="text-muted mb-0">Đơn vị vận chuyển chưa cập nhật hành trình.</p>
-                        }
-                        else
-                        {
-                            <ol class="hanh-trinh">
-                                @foreach (var h in g.HanhTrinhs)
-                                {
-                                    <li>
-                                        <span class="cham"><i class="fa-solid @DinhDang.IconHanhTrinh(h.TrangThai)"></i></span>
-                                        <div>
-                                            <strong>@h.TrangThai</strong>
-                                            <small class="text-muted ms-2">@h.ThoiGian.NgayGio()</small>
-                                            <div>@h.ViTri</div>
-                                            @if (!string.IsNullOrEmpty(h.GhiChu))
-                                            {
-                                                <small class="text-muted">@h.GhiChu</small>
-                                            }
-                                        </div>
-                                    </li>
-                                }
-                            </ol>
-                        }
+                        <partial name="_GiaoHangDon" model="Model.GiaoHang" />
                     }
                 </div>
             </section>

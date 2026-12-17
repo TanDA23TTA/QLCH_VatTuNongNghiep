@@ -1,11 +1,12 @@
 @* Hộp xác nhận dùng chung, thay cho confirm() của trình duyệt.
    Form cần hỏi lại trước khi gửi thì thêm: data-xac-nhan data-tieu-de="..." data-noi-dung="..." data-nut-dong-y="..."
+   (mặc định kiểu nguy hiểm – nút đỏ; thêm data-kieu="thuong" cho thao tác bình thường – nút xanh)
    rồi gọi <partial name="_HopXacNhan" /> một lần trong trang. *@
 <div class="modal fade" id="hopXacNhan" tabindex="-1" aria-labelledby="tieuDeXacNhan" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content hop-xac-nhan">
             <div class="modal-body">
-                <span class="bieu-tuong-tron nguy-hiem"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                <span class="bieu-tuong-tron nguy-hiem" id="bieuTuongXacNhan"><i class="fa-solid fa-triangle-exclamation"></i></span>
                 <h2 class="h5 mb-2" id="tieuDeXacNhan"></h2>
                 <p class="text-muted mb-0" id="noiDungXacNhan"></p>
             </div>

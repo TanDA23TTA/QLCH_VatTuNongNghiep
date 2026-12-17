@@ -1,0 +1,31 @@
+@model string
+@* Thanh tiến trình đơn hàng (model = trạng thái đơn) – dùng ở chi tiết đơn của khách và của quản trị.
+   Đơn đã hủy thì hiện thông báo thay cho thanh tiến trình. *@
+@{
+    var cacBuoc = new[]
+    {
+        (Ten: TrangThaiDon.ChoXacNhan, Icon: "fa-clipboard-list"),
+        (Ten: TrangThaiDon.DaXacNhan, Icon: "fa-clipboard-check"),
+        (Ten: TrangThaiDon.DangGiao, Icon: "fa-truck-fast"),
+        (Ten: TrangThaiDon.DaGiao, Icon: "fa-house-circle-check")
+    };
+    int buocHienTai = Array.FindIndex(cacBuoc, b => b.Ten == Model);
+}
+@if (Model == TrangThaiDon.DaHuy)
+{
+    <div class="alert alert-secondary"><i class="fa-solid fa-ban me-2"></i>Đơn hàng đã bị hủy, số lượng sản phẩm đã được trả lại kho.</div>
+}
+else
+{
+    <!-- Bước đã qua (xanh) / bước hiện tại (vàng) / bước chưa tới (xám) -->
+    <ol class="tien-trinh-don card mb-4">
+        @for (int i = 0; i < cacBuoc.Length; i++)
+        {
+            string lop = i < buocHienTai || Model == TrangThaiDon.DaGiao ? "da-qua" : i == buocHienTai ? "hien-tai" : "";
+            <li class="@lop" aria-current="@(i == buocHienTai ? "step" : null)">
+                <span class="cham"><i class="fa-solid @cacBuoc[i].Icon"></i></span>
+                @cacBuoc[i].Ten
+            </li>
+        }
+    </ol>
+}

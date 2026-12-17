@@ -1,0 +1,114 @@
+@model List<DongDonHangAdminVM>
+@{
+    ViewData["Title"] = "Đơn hàng";
+    var phanTrang = (PhanTrangVM)ViewBag.PhanTrang;
+    var trangThai = ViewBag.TrangThai as string;
+    var tuNgay = ViewBag.TuNgay as string;
+    var denNgay = ViewBag.DenNgay as string;
+    var soDon = (Dictionary<string, int>)ViewBag.SoDonTheoTrangThai;
+    int stt = phanTrang.ViTriBatDau;
+    bool dangLoc = !string.IsNullOrEmpty(phanTrang.TuKhoa) || trangThai != null || tuNgay != null || denNgay != null;
+}
+
+<div class="tieu-de-trang">
+    <div>
+        <h1>Đơn hàng</h1>
+        <p>Xác nhận đơn mới, ghi nhận chuyển khoản, hủy đơn và theo dõi giao hàng.</p>
+    </div>
+    @if (soDon.GetValueOrDefault(TrangThaiDon.ChoXacNhan) > 0 && trangThai != TrangThaiDon.ChoXacNhan)
+    {
+        <a asp-action="Index" asp-route-trangThai="@TrangThaiDon.ChoXacNhan" class="btn btn-warning">
+            <i class="fa-solid fa-bell me-1"></i>@soDon[TrangThaiDon.ChoXacNhan] đơn chờ xác nhận
+        </a>
+    }
+</div>
+
+<div class="card">
+    <!-- Tìm kiếm + lọc trạng thái + khoảng ngày đặt -->
+    <form asp-action="Index" method="get" class="thanh-loc" role="search">
+        <div class="o-tim">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="tuKhoa" value="@phanTrang.TuKhoa" class="form-control"
+                   placeholder="Mã đơn, tên khách hoặc số điện thoại" aria-label="Từ khóa tìm kiếm" />
+        </div>
+        <select name="trangThai" class="form-select" aria-label="Lọc theo trạng thái">
+            <option value="">Tất cả trạng thái</option>
+            @foreach (var tt in TrangThaiDon.DanhSach)
+            {
+                <option value="@tt" selected="@(tt == trangThai)">@tt (@soDon.GetValueOrDefault(tt))</option>
+            }
+        </select>
+        <div class="o-khoang-ngay">
+            <input type="date" name="tuNgay" value="@tuNgay" class="form-control" aria-label="Từ ngày" title="Từ ngày" />
+            <span>–</span>
+            <input type="date" name="denNgay" value="@denNgay" class="form-control" aria-label="Đến ngày" title="Đến ngày" />
+        </div>
+        <button type="submit" class="btn btn-primary">Lọc</button>
+        @if (dangLoc)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+        }
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="cot-stt">STT</th>
+                    <th>Đơn hàng</th>
+                    <th>Khách hàng</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th>Thanh toán</th>
+                    <th>Trạng thái</th>
+                    <th class="cot-thao-tac">Xem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="dong-trong">@(dangLoc ? "Không có đơn hàng phù hợp." : "Chưa có đơn hàng nào.")</td>
+                    </tr>
+                }
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td class="cot-stt">@(++stt)</td>
+                        <td>
+                            <a asp-action="ChiTiet" asp-route-id="@d.Madh" class="fw-semibold">@d.Madh</a>
+                            <div class="small text-body-secondary">@d.NgayDat.NgayGio() · @d.SoSanPham SP</div>
+                        </td>
+                        <td>
+                            <div>@d.HoTen</div>
+                            <div class="small text-body-secondary">@d.SoDienThoai</div>
+                        </td>
+                        <td class="text-end fw-semibold text-nowrap">@d.TongTien.Tien()</td>
+                        <td>
+                            <div class="small">@d.PhuongThucThanhToan</div>
+                            @if (d.TrangThaiThanhToan == TrangThaiThanhToan.DaThanhToan)
+                            {
+                                <span class="badge text-bg-success">Đã thanh toán</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-light">Chưa thanh toán</span>
+                            }
+                        </td>
+                        <td><span class="badge @DinhDang.MauTrangThaiDon(d.TrangThaiDon)">@d.TrangThaiDon</span></td>
+                        <td class="cot-thao-tac">
+                            <a asp-action="ChiTiet" asp-route-id="@d.Madh" class="btn btn-sm btn-outline-secondary nut-icon"
+                               title="Xem chi tiết" aria-label="Xem chi tiết đơn @d.Madh">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer chan-bang">
+        <span>@(dangLoc ? $"Tìm thấy {phanTrang.TongSo} đơn phù hợp" : $"Tổng: {phanTrang.TongSo} đơn")</span>
+        <partial name="_PhanTrang" model="phanTrang" />
+    </div>
+</div>

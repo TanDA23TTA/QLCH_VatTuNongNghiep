@@ -1039,121 +1039,6 @@
   background-color: #fff;
 }
 
-/* Thanh tiến trình đơn: 4 bước nối nhau bằng một vạch */
-.tien-trinh-don {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  margin: 0;
-  padding: 1.25rem 0.5rem;
-  list-style: none;
-}
-
-.tien-trinh-don li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  text-align: center;
-  font-size: var(--co-chu-sm);
-  color: var(--xam-400);
-}
-
-/* Vạch nối sang bước trước */
-.tien-trinh-don li + li::before {
-  content: "";
-  position: absolute;
-  top: 1.25rem;
-  right: 50%;
-  width: 100%;
-  height: 3px;
-  background-color: var(--xam-200);
-  z-index: 0;
-}
-
-.tien-trinh-don .cham {
-  position: relative;
-  z-index: 1;
-  width: 2.5rem;
-  height: 2.5rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background-color: var(--xam-100);
-}
-
-.tien-trinh-don li.da-qua,
-.tien-trinh-don li.hien-tai {
-  color: var(--xam-900);
-  font-weight: 600;
-}
-
-.tien-trinh-don li.da-qua::before,
-.tien-trinh-don li.hien-tai::before {
-  background-color: var(--xanh-500);
-}
-
-.tien-trinh-don li.da-qua .cham {
-  background-color: var(--xanh-700);
-  color: #fff;
-}
-
-.tien-trinh-don li.hien-tai .cham {
-  background-color: var(--vang-400);
-  color: var(--xam-900);
-  box-shadow: 0 0 0 4px var(--vang-100);
-}
-
-/* Hành trình kiện hàng: dòng thời gian dọc, điểm mới nhất ở trên và tô đậm */
-.hanh-trinh {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hanh-trinh li {
-  position: relative;
-  display: flex;
-  gap: 1rem;
-  padding-bottom: 1.25rem;
-}
-
-.hanh-trinh li:last-child {
-  padding-bottom: 0;
-}
-
-/* Vạch dọc nối các điểm */
-.hanh-trinh li:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  top: 2.25rem;
-  bottom: 0.25rem;
-  left: calc(1rem - 1px);
-  width: 2px;
-  background-color: var(--xam-200);
-}
-
-.hanh-trinh .cham {
-  flex-shrink: 0;
-  width: 2rem;
-  height: 2rem;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background-color: var(--xam-100);
-  color: var(--xam-600);
-  font-size: 0.85rem;
-}
-
-.hanh-trinh li:first-child .cham {
-  background-color: var(--xanh-700);
-  color: #fff;
-}
-
-.hanh-trinh li:not(:first-child) {
-  color: var(--xam-600);
-}
-
 /* Thẻ thông tin chuyển khoản: viền vàng để khách dễ thấy */
 .o-chuyen-khoan {
   border-color: var(--vang-400);
@@ -1193,18 +1078,6 @@
   color: var(--vang-400);
 }
 
-/* Tiêu đề từng phần trong form dài (Đăng ký) */
-.tieu-de-phan {
-  margin-bottom: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--xam-100);
-  font-size: var(--co-chu-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--xanh-700);
-}
-
 /* Ô tài khoản dùng thử (chỉ hiện khi Development) */
 .o-dung-thu {
   padding: 1rem;
@@ -1220,58 +1093,6 @@
   margin: 2rem auto;
   padding: 1rem;
   text-align: center;
-}
-
-.bieu-tuong-tron {
-  width: 4.5rem;
-  height: 4.5rem;
-  display: inline-grid;
-  place-items: center;
-  margin-bottom: 1rem;
-  border-radius: 50%;
-  background-color: var(--xanh-50);
-  color: var(--xanh-700);
-  font-size: 1.75rem;
-}
-
-/* Biến thể màu đỏ cho thao tác nguy hiểm (hộp xác nhận hủy/xóa) */
-.bieu-tuong-tron.nguy-hiem {
-  background-color: var(--mau-loi-nen);
-  color: var(--mau-loi);
-}
-
-/* ---------- Hộp xác nhận dùng chung (_HopXacNhan) ---------- */
-.hop-xac-nhan {
-  border: 0;
-  border-radius: var(--bo-lg);
-  box-shadow: var(--bong-3);
-  text-align: center;
-}
-
-.hop-xac-nhan .modal-body {
-  padding: 2rem 2rem 1rem;
-}
-
-.hop-xac-nhan h2 {
-  font-size: var(--co-chu-lg);
-}
-
-.hop-xac-nhan .bieu-tuong-tron {
-  width: 4rem;
-  height: 4rem;
-  font-size: 1.5rem;
-}
-
-.hop-xac-nhan .modal-footer {
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 1rem 2rem 2rem;
-  border-top: 0;
-}
-
-.hop-xac-nhan .modal-footer > .btn {
-  flex: 1 1 0;
-  margin: 0;
 }
 
 .ma-loi {

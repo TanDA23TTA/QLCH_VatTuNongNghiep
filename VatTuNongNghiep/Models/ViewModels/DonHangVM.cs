@@ -29,13 +29,12 @@ public class GiaoHangVM
     public string MaVanDon { get; set; } = "";
     public DateTime NgayGui { get; set; }
     public DateTime? NgayGiao { get; set; }
-    public string DiaChiGiao { get; set; } = "";
 
     // Mới nhất ở trên
     public List<DiemHanhTrinhVM> HanhTrinhs { get; set; } = new();
 }
 
-// Chi tiết một đơn hàng để khách xem
+// Chi tiết một đơn hàng (trang chi tiết đơn của khách và của quản trị)
 public class DonHangVM
 {
     public string Madh { get; set; } = "";
@@ -47,7 +46,8 @@ public class DonHangVM
     public DateTime? NgayThanhToan { get; set; }
     public string TrangThaiDon { get; set; } = "";
 
-    // Người nhận (KHACHHANG); khi đã có phiếu giao thì địa chỉ lấy theo phiếu giao
+    // Khách hàng / người nhận (KHACHHANG); khi đã có phiếu giao thì địa chỉ lấy theo phiếu giao
+    public string Makh { get; set; } = "";
     public string HoTen { get; set; } = "";
     public string SoDienThoai { get; set; } = "";
     public string? DiaChi { get; set; }
