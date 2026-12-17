@@ -1,0 +1,83 @@
+@model List<DongDanhSachPhieuNhapVM>
+@{
+    ViewData["Title"] = "Phiếu nhập kho";
+    var phanTrang = (PhanTrangVM)ViewBag.PhanTrang;
+    var dsNcc = (SelectList)ViewBag.DsNcc;
+    int stt = phanTrang.ViTriBatDau;
+    bool dangLoc = !string.IsNullOrEmpty(phanTrang.TuKhoa) || dsNcc.SelectedValue != null;
+}
+
+<div class="tieu-de-trang">
+    <div>
+        <h1>Phiếu nhập kho</h1>
+        <p>Nhập phân bón từ nhà cung cấp – số lượng nhập được cộng vào tồn kho.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i>Lập phiếu nhập</a>
+</div>
+
+<div class="card">
+    <form asp-action="Index" method="get" class="thanh-loc" role="search">
+        <div class="o-tim">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="tuKhoa" value="@phanTrang.TuKhoa" class="form-control"
+                   placeholder="Mã phiếu hoặc tên nhà cung cấp" aria-label="Từ khóa tìm kiếm" />
+        </div>
+        <select name="ncc" asp-items="dsNcc" class="form-select" aria-label="Lọc theo nhà cung cấp">
+            <option value="">Tất cả nhà cung cấp</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Tìm</button>
+        @if (dangLoc)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+        }
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="cot-stt">STT</th>
+                    <th>Phiếu nhập</th>
+                    <th>Nhà cung cấp</th>
+                    <th class="cot-so">Số SP</th>
+                    <th class="text-end">Tổng tiền nhập</th>
+                    <th>Người lập</th>
+                    <th class="cot-thao-tac">Xem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="dong-trong">@(dangLoc ? "Không tìm thấy phiếu nhập phù hợp." : "Chưa có phiếu nhập nào.")</td>
+                    </tr>
+                }
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="cot-stt">@(++stt)</td>
+                        <td>
+                            <a asp-action="ChiTiet" asp-route-id="@p.Maphieu" class="fw-semibold">@p.Maphieu</a>
+                            <div class="small text-body-secondary">@p.NgayNhap.NgayGio()</div>
+                        </td>
+                        <td>@p.TenNcc</td>
+                        <td class="cot-so">@p.SoSanPham</td>
+                        <td class="text-end text-nowrap fw-semibold">@p.TongTien.Tien()</td>
+                        <td>@p.NguoiLap</td>
+                        <td class="cot-thao-tac">
+                            <a asp-action="ChiTiet" asp-route-id="@p.Maphieu" class="btn btn-sm btn-outline-secondary nut-icon"
+                               title="Xem chi tiết" aria-label="Xem chi tiết phiếu @p.Maphieu">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer chan-bang">
+        <span>@(dangLoc ? $"Tìm thấy {phanTrang.TongSo} phiếu phù hợp" : $"Tổng: {phanTrang.TongSo} phiếu")</span>
+        <partial name="_PhanTrang" model="phanTrang" />
+    </div>
+</div>

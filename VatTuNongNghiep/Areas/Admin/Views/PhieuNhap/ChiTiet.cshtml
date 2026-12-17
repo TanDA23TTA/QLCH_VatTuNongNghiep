@@ -1,0 +1,87 @@
+@model ChiTietPhieuNhapVM
+@{
+    ViewData["Title"] = $"Phiếu nhập {Model.Maphieu}";
+}
+
+@await Html.PartialAsync("_TieuDeTrangCon", "Phiếu nhập kho")
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <!-- ===== Các sản phẩm nhập ===== -->
+        <section class="card">
+            <div class="card-header">Sản phẩm nhập (@Model.Dongs.Count)</div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th class="cot-so">SL</th>
+                            <th class="text-end">Đơn giá nhập</th>
+                            <th class="text-end">Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.Dongs)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="o-san-pham">
+                                        <partial name="_AnhSanPhamNho" model="d.HinhAnh" />
+                                        <div>
+                                            <div class="fw-semibold">@d.TenSp</div>
+                                            <div class="small text-body-secondary"><code>@d.Masp</code> · @d.DonViTinh</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="cot-so">@d.SoLuong</td>
+                                <td class="text-end text-nowrap">@d.DonGia.Tien()</td>
+                                <td class="text-end text-nowrap fw-semibold">@d.ThanhTien.Tien()</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Tổng tiền nhập</span>
+                <span class="fs-5 fw-bold">@Model.TongTien.Tien()</span>
+            </div>
+        </section>
+    </div>
+
+    <div class="col-xl-4">
+        <!-- ===== Thông tin phiếu ===== -->
+        <section class="card mb-4">
+            <div class="card-header"><i class="fa-solid fa-file-invoice me-2"></i>Thông tin phiếu</div>
+            <div class="card-body">
+                <dl class="bang-thong-tin nhan-gon mb-0">
+                    <dt>Mã phiếu</dt>
+                    <dd><code>@Model.Maphieu</code></dd>
+                    <dt>Ngày nhập</dt>
+                    <dd>@Model.NgayNhap.NgayGio()</dd>
+                    <dt>Người lập</dt>
+                    <dd>@Model.NguoiLap</dd>
+                    @if (!string.IsNullOrEmpty(Model.GhiChu))
+                    {
+                        <dt>Ghi chú</dt>
+                        <dd>@Model.GhiChu</dd>
+                    }
+                </dl>
+            </div>
+        </section>
+
+        <!-- ===== Nhà cung cấp ===== -->
+        <section class="card">
+            <div class="card-header"><i class="fa-solid fa-industry me-2"></i>Nhà cung cấp</div>
+            <div class="card-body">
+                <dl class="bang-thong-tin nhan-gon mb-0">
+                    <dt>Tên</dt>
+                    <dd>@Model.TenNcc <span class="small text-body-secondary">(@Model.Mancc)</span></dd>
+                    <dt>Điện thoại</dt>
+                    <dd>@(string.IsNullOrEmpty(Model.SdtNcc) ? "—" : Model.SdtNcc)</dd>
+                    <dt>Địa chỉ</dt>
+                    <dd>@(string.IsNullOrEmpty(Model.DiaChiNcc) ? "—" : Model.DiaChiNcc)</dd>
+                </dl>
+            </div>
+        </section>
+    </div>
+</div>

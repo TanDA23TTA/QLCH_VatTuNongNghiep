@@ -1,0 +1,175 @@
+@model PhieuNhapVM
+@{
+    ViewData["Title"] = "Lập phiếu nhập";
+    var dsNcc = (SelectList)ViewBag.DsNcc;
+    var dsSanPham = (List<Sanpham>)ViewBag.DsSanPham;
+    // Chưa có dòng nào thì hiện sẵn 1 dòng trống cho dễ nhập
+    var cacDong = Model.Dongs.Any() ? Model.Dongs : new List<DongPhieuNhapVM> { new() };
+}
+
+@await Html.PartialAsync("_TieuDeTrangCon", "Phiếu nhập kho")
+
+<form asp-action="Create" method="post" id="formPhieuNhap">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+    <!-- ===== Thông tin chung của phiếu ===== -->
+    <div class="card mb-4">
+        <div class="card-header"><i class="fa-solid fa-file-invoice me-2"></i>Thông tin phiếu</div>
+        <div class="card-body">
+            @if (!dsNcc.Any())
+            {
+                <div class="alert alert-warning" role="alert">
+                    Chưa có nhà cung cấp nào. <a asp-controller="NhaCungCap" asp-action="Create">Thêm nhà cung cấp</a> trước khi lập phiếu nhập.
+                </div>
+            }
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label asp-for="Mancc" class="form-label"></label> <span class="text-danger">*</span>
+                    <select asp-for="Mancc" asp-items="dsNcc" class="form-select" autofocus>
+                        <option value="">-- Chọn nhà cung cấp --</option>
+                    </select>
+                    <span asp-validation-for="Mancc" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="NgayNhap" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="NgayNhap" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                    <span asp-validation-for="NgayNhap" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="GhiChu" class="form-label"></label>
+                    <input asp-for="GhiChu" class="form-control" maxlength="100" placeholder="VD: Hóa đơn GTGT số 0001234" />
+                    <span asp-validation-for="GhiChu" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Các dòng sản phẩm nhập ===== -->
+    <div class="card">
+        <div class="card-header"><i class="fa-solid fa-boxes-stacked me-2"></i>Sản phẩm nhập</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-middle mb-2">
+                    <thead>
+                        <tr>
+                            <th style="min-width:280px">Sản phẩm <span class="text-danger">*</span></th>
+                            <th style="width:140px">Số lượng <span class="text-danger">*</span></th>
+                            <th style="width:170px">Đơn giá nhập (đ) <span class="text-danger">*</span></th>
+                            <th class="text-end" style="width:160px">Thành tiền</th>
+                            <th style="width:50px"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="bangSanPham">
+                        @foreach (var dong in cacDong)
+                        {
+                            <tr>
+                                <td>
+                                    <select class="form-select" data-ten="Masp" aria-label="Sản phẩm">
+                                        <option value="">-- Chọn sản phẩm --</option>
+                                        @foreach (var sp in dsSanPham)
+                                        {
+                                            <option value="@sp.Masp" selected="@(sp.Masp == dong.Masp)">@sp.Tensp (@sp.Donvitinh) · tồn @sp.Soluongton</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" min="1" max="100000" step="1" class="form-control" data-ten="SoLuong"
+                                           value="@dong.SoLuong" aria-label="Số lượng" />
+                                </td>
+                                <td>
+                                    <input type="number" min="0" step="1" class="form-control" data-ten="DonGia"
+                                           value="@dong.DonGia" placeholder="vd: 850000" aria-label="Đơn giá nhập" />
+                                </td>
+                                <td class="text-end text-nowrap fw-semibold thanh-tien">—</td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-danger nut-icon nut-xoa-dong" title="Xóa dòng" aria-label="Xóa dòng">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end">Tổng tiền nhập</th>
+                            <th class="text-end text-nowrap fs-5" id="tongTien">—</th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <button type="button" id="nutThemDong" class="btn btn-sm btn-outline-primary">
+                <i class="fa-solid fa-plus me-1"></i>Thêm sản phẩm
+            </button>
+            <div class="form-text mt-2">
+                Mỗi sản phẩm chỉ 1 dòng. Khi lưu, số lượng nhập được <strong>cộng vào tồn kho</strong>;
+                phiếu nhập đã lưu không sửa, không xóa được. Dòng để trống sẽ được bỏ qua.
+            </div>
+        </div>
+    </div>
+
+    <!-- Thanh nút dính đáy màn hình: bảng dài vẫn bấm Lưu được ngay -->
+    <div class="thanh-nut thanh-nut-dinh">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-1"></i>Lưu phiếu nhập</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const bang = document.getElementById('bangSanPham');
+        const soTien = new Intl.NumberFormat('vi-VN');
+
+        // Tính lại thành tiền từng dòng và tổng tiền (chỉ để xem; server tự tính lại khi lưu)
+        function tinhTien() {
+            let tong = 0;
+            Array.from(bang.rows).forEach(function (dong) {
+                const sl = parseInt(dong.querySelector('[data-ten=SoLuong]').value) || 0;
+                const gia = parseInt(dong.querySelector('[data-ten=DonGia]').value) || 0;
+                dong.querySelector('.thanh-tien').textContent = sl && gia ? soTien.format(sl * gia) + ' đ' : '—';
+                tong += sl * gia;
+            });
+            document.getElementById('tongTien').textContent = soTien.format(tong) + ' đ';
+        }
+
+        // Làm trống mọi ô trong 1 dòng
+        function lamTrong(dong) {
+            dong.querySelectorAll('select, input').forEach(function (o) { o.value = ''; });
+        }
+
+        bang.addEventListener('input', tinhTien);
+
+        // Xóa dòng (nếu chỉ còn 1 dòng thì làm trống dòng đó)
+        bang.addEventListener('click', function (e) {
+            const nut = e.target.closest('.nut-xoa-dong');
+            if (!nut) return;
+            const dong = nut.closest('tr');
+            if (bang.rows.length > 1) dong.remove();
+            else lamTrong(dong);
+            tinhTien();
+        });
+
+        // Thêm dòng: sao chép dòng đầu tiên rồi làm trống
+        document.getElementById('nutThemDong').addEventListener('click', function () {
+            const dongMoi = bang.rows[0].cloneNode(true);
+            lamTrong(dongMoi);
+            bang.appendChild(dongMoi);
+            tinhTien();
+            dongMoi.querySelector('select').focus();
+        });
+
+        // Trước khi gửi form: đặt tên Dongs[0].Masp, Dongs[0].SoLuong... theo thứ tự dòng
+        // để ASP.NET đọc thành danh sách (model binding)
+        document.getElementById('formPhieuNhap').addEventListener('submit', function () {
+            Array.from(bang.rows).forEach(function (dong, i) {
+                dong.querySelectorAll('[data-ten]').forEach(function (o) {
+                    o.name = 'Dongs[' + i + '].' + o.dataset.ten;
+                });
+            });
+        });
+
+        tinhTien();
+    </script>
+}

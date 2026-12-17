@@ -16,9 +16,6 @@ public class GiaoHangController : AdminBaseController
 {
     private const string TienToMa = "GH";
 
-    // Cho phép giờ nhập lệch giờ máy chủ vài phút khi kiểm tra "không được ở tương lai"
-    private static readonly TimeSpan DoLechChoPhep = TimeSpan.FromMinutes(5);
-
     private readonly QlVatTuNongNghiepContext _db;
 
     public GiaoHangController(QlVatTuNongNghiepContext db)
@@ -39,7 +36,7 @@ public class GiaoHangController : AdminBaseController
         {
             Don = don,
             DiaChiGiao = don.DiaChi ?? "",          // điền sẵn địa chỉ khách nhập khi đặt hàng
-            NgayGui = BayGioTronPhut()
+            NgayGui = ThoiGianNhap.BayGio()
         });
     }
 
@@ -114,7 +111,7 @@ public class GiaoHangController : AdminBaseController
         if (don == null) return KhongTimThayDon(id);
         if (!DangGiao(don)) return KhongCapNhatDuocHanhTrinh(id);
 
-        return View(new DiemHanhTrinhMoiVM { Don = don, ThoiGian = BayGioTronPhut() });
+        return View(new DiemHanhTrinhMoiVM { Don = don, ThoiGian = ThoiGianNhap.BayGio() });
     }
 
     [HttpPost]
@@ -234,9 +231,9 @@ public class GiaoHangController : AdminBaseController
         if (vm.NgayGui != null)
         {
             // Ô nhập chỉ tới phút → so với giờ đặt đã bỏ giây (gửi trong cùng phút đặt hàng vẫn hợp lệ)
-            if (vm.NgayGui < TronPhut(vm.Don.NgayDat))
+            if (vm.NgayGui < vm.Don.NgayDat.TronPhut())
                 ModelState.AddModelError(nameof(vm.NgayGui), $"Ngày gửi không được trước lúc khách đặt hàng ({vm.Don.NgayDat.NgayGio()}).");
-            else if (vm.NgayGui > DateTime.Now + DoLechChoPhep)
+            else if (ThoiGianNhap.OTuongLai(vm.NgayGui.Value))
                 ModelState.AddModelError(nameof(vm.NgayGui), "Ngày gửi không được ở tương lai.");
         }
     }
@@ -254,7 +251,7 @@ public class GiaoHangController : AdminBaseController
             if (vm.ThoiGian < mocToiThieu)
                 ModelState.AddModelError(nameof(vm.ThoiGian),
                     $"Thời gian không được trước {mocToiThieu.NgayGio()} ({(diemGanNhat != null ? "điểm hành trình gần nhất" : "lúc gửi hàng")}).");
-            else if (vm.ThoiGian > DateTime.Now + DoLechChoPhep)
+            else if (ThoiGianNhap.OTuongLai(vm.ThoiGian.Value))
                 ModelState.AddModelError(nameof(vm.ThoiGian), "Thời gian không được ở tương lai.");
         }
     }
@@ -267,11 +264,6 @@ public class GiaoHangController : AdminBaseController
             .ToListAsync();
         ViewBag.DsDvvc = new SelectList(ds, "Madvvc", "Tendvvc");
     }
-
-    // Bỏ phần giây – khớp ô nhập ngày giờ (chỉ tới phút)
-    private static DateTime TronPhut(DateTime t) => new(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0);
-
-    private static DateTime BayGioTronPhut() => TronPhut(DateTime.Now);
 
     private IActionResult KhongTimThayDon(string? id)
     {

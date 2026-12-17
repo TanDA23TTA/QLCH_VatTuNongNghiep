@@ -1,0 +1,20 @@
+@model NhaCungCapVM
+@{
+    ViewData["Title"] = "Sửa nhà cung cấp";
+}
+
+@await Html.PartialAsync("_TieuDeTrangCon", "Nhà cung cấp")
+
+<form asp-action="Edit" asp-route-id="@Model.Mancc" method="post" class="card khung-form">
+    <div class="card-body">
+        <partial name="_Form" model="Model" />
+    </div>
+    <div class="card-footer thanh-nut">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-1"></i>Lưu thay đổi</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

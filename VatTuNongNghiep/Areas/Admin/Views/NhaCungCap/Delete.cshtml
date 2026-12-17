@@ -1,0 +1,42 @@
+@model NhaCungCapVM
+@{
+    ViewData["Title"] = "Xóa nhà cung cấp";
+    bool khongTheXoa = Model.SoPhieuNhap > 0;
+}
+
+@await Html.PartialAsync("_TieuDeTrangCon", "Nhà cung cấp")
+
+<div class="card khung-form">
+    <div class="card-body">
+        @if (khongTheXoa)
+        {
+            <div class="alert alert-warning">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>Đã có <strong>@Model.SoPhieuNhap phiếu nhập</strong> từ nhà cung cấp này nên <strong>không thể xóa</strong>
+                (cần giữ lại để tra cứu lịch sử nhập hàng).
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+                <i class="fa-solid fa-circle-exclamation me-2"></i>Bạn có chắc muốn xóa nhà cung cấp này? Thao tác <strong>không thể hoàn tác</strong>.
+            </div>
+        }
+
+        <dl class="bang-thong-tin">
+            <dt>Mã nhà cung cấp</dt>
+            <dd><code>@Model.Mancc</code></dd>
+            <dt>Tên nhà cung cấp</dt>
+            <dd>@Model.TenNcc</dd>
+            <dt>Số điện thoại</dt>
+            <dd>@(string.IsNullOrEmpty(Model.SoDienThoai) ? "—" : Model.SoDienThoai)</dd>
+            <dt>Địa chỉ</dt>
+            <dd>@(string.IsNullOrEmpty(Model.DiaChi) ? "—" : Model.DiaChi)</dd>
+            <dt>Số phiếu nhập</dt>
+            <dd>@Model.SoPhieuNhap</dd>
+        </dl>
+    </div>
+    <form asp-action="Delete" asp-route-id="@Model.Mancc" method="post" class="card-footer thanh-nut">
+        <button type="submit" class="btn btn-danger" disabled="@khongTheXoa"><i class="fa-solid fa-trash-can me-1"></i>Xóa</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </form>
+</div>

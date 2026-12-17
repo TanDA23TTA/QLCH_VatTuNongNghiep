@@ -1,0 +1,75 @@
+@model List<NhaCungCapVM>
+@{
+    ViewData["Title"] = "Nhà cung cấp";
+    var phanTrang = (PhanTrangVM)ViewBag.PhanTrang;
+    int stt = phanTrang.ViTriBatDau;
+    bool dangLoc = !string.IsNullOrEmpty(phanTrang.TuKhoa);
+}
+
+<div class="tieu-de-trang">
+    <div>
+        <h1>Nhà cung cấp</h1>
+        <p>Công ty, đại lý cửa hàng nhập phân bón về bán.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i>Thêm nhà cung cấp</a>
+</div>
+
+<div class="card">
+    <form asp-action="Index" method="get" class="thanh-loc" role="search">
+        <div class="o-tim">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="tuKhoa" value="@phanTrang.TuKhoa" class="form-control"
+                   placeholder="Tìm theo tên, địa chỉ, mã hoặc số điện thoại" aria-label="Từ khóa tìm kiếm" />
+        </div>
+        <button type="submit" class="btn btn-primary">Tìm</button>
+        @if (dangLoc)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+        }
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="cot-stt">STT</th>
+                    <th class="cot-ma">Mã</th>
+                    <th>Nhà cung cấp</th>
+                    <th>Điện thoại</th>
+                    <th class="cot-so">Số phiếu nhập</th>
+                    <th class="cot-thao-tac">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="dong-trong">@(dangLoc ? "Không tìm thấy nhà cung cấp phù hợp." : "Chưa có nhà cung cấp nào.")</td>
+                    </tr>
+                }
+                @foreach (var ncc in Model)
+                {
+                    <tr>
+                        <td class="cot-stt">@(++stt)</td>
+                        <td><code>@ncc.Mancc</code></td>
+                        <td>
+                            <div class="fw-semibold">@ncc.TenNcc</div>
+                            @if (!string.IsNullOrEmpty(ncc.DiaChi))
+                            {
+                                <div class="small text-body-secondary">@ncc.DiaChi</div>
+                            }
+                        </td>
+                        <td>@(string.IsNullOrEmpty(ncc.SoDienThoai) ? "—" : ncc.SoDienThoai)</td>
+                        <td class="cot-so">@ncc.SoPhieuNhap</td>
+                        <td class="cot-thao-tac"><partial name="_NutSuaXoa" model="ncc.Mancc" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer chan-bang">
+        <span>@(dangLoc ? $"Tìm thấy {phanTrang.TongSo} nhà cung cấp phù hợp" : $"Tổng: {phanTrang.TongSo} nhà cung cấp")</span>
+        <partial name="_PhanTrang" model="phanTrang" />
+    </div>
+</div>
