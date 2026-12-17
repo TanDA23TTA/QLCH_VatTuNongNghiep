@@ -890,6 +890,66 @@
   }
 }
 
+/* ---------- Đặt hàng ---------- */
+/* Ô chọn phương thức thanh toán: cả khung là nhãn, được chọn thì viền xanh */
+.lua-chon-thanh-toan {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--xam-200);
+  border-radius: var(--bo-md);
+  cursor: pointer;
+  transition: border-color var(--chuyen-dong), background-color var(--chuyen-dong);
+}
+
+.lua-chon-thanh-toan:hover {
+  border-color: var(--xanh-300);
+}
+
+.lua-chon-thanh-toan:has(input:checked) {
+  border-color: var(--xanh-700);
+  background-color: var(--xanh-50);
+}
+
+.lua-chon-thanh-toan .form-check-input {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.lua-chon-thanh-toan > i {
+  width: 1.5rem;
+  text-align: center;
+  font-size: 1.2rem;
+  color: var(--xanh-700);
+}
+
+.lua-chon-thanh-toan small {
+  display: block;
+  color: var(--xam-600);
+}
+
+/* Một dòng sản phẩm trong phần tóm tắt đơn: tên + SL × giá bên trái, thành tiền bên phải */
+.dong-tom-tat {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--xam-100);
+  font-variant-numeric: tabular-nums;
+}
+
+.dong-tom-tat:first-child {
+  border-top: 0;
+}
+
+/* Trang đặt hàng thành công */
+.khung-dat-xong {
+  max-width: 44rem;
+  margin: 1rem auto;
+}
+
 /* ---------- Đăng nhập / Đăng ký ---------- */
 .khung-tai-khoan {
   max-width: 1040px;
@@ -953,7 +1013,7 @@
   text-align: center;
 }
 
-.bieu-tuong-loi {
+.bieu-tuong-tron {
   width: 4.5rem;
   height: 4.5rem;
   display: inline-grid;

@@ -13,7 +13,7 @@
                 <h1 class="mb-1">Tạo tài khoản khách hàng</h1>
                 <p class="text-muted mb-4">Các ô có dấu <span class="text-danger">*</span> là bắt buộc.</p>
 
-                <form asp-action="Register" method="post">
+                <form asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
                     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
                     <!-- Thông tin tài khoản → bảng TAIKHOAN -->
@@ -65,7 +65,7 @@
                 </form>
 
                 <p class="text-center mt-4 mb-0">
-                    Đã có tài khoản? <a asp-action="Login" class="fw-semibold">Đăng nhập</a>
+                    Đã có tài khoản? <a asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="fw-semibold">Đăng nhập</a>
                 </p>
             </div>
         </div>

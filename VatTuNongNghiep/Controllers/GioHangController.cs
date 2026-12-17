@@ -2,12 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VatTuNongNghiep.Helpers;
 using VatTuNongNghiep.Models;
-using VatTuNongNghiep.Models.ViewModels;
 
 namespace VatTuNongNghiep.Controllers;
 
 // GIỎ HÀNG phía người dùng, lưu bằng Session (+ Cookie ghi nhớ). URL: /GioHang
-// Chưa đăng nhập vẫn dùng được giỏ; đăng nhập chỉ bắt buộc khi đặt hàng (Tiến độ 4).
+// Chưa đăng nhập vẫn dùng được giỏ; đăng nhập chỉ bắt buộc khi đặt hàng (DatHangController).
 public class GioHangController : Controller
 {
     private readonly QlVatTuNongNghiepContext _db;
@@ -23,55 +22,8 @@ public class GioHangController : Controller
     // GET /GioHang
     public async Task<IActionResult> Index()
     {
-        var gio = _gioHang.Lay();
-        var vm = new GioHangVM();
-
-        // Đọc thông tin mới nhất của các SP trong giỏ bằng 1 câu truy vấn
-        var dsMa = gio.Select(m => m.Masp).ToList();
-        var dsSp = await _db.Sanphams.AsNoTracking()
-            .Where(s => dsMa.Contains(s.Masp))
-            .ToDictionaryAsync(s => s.Masp);
-
-        bool coThayDoi = false;
-        foreach (var mon in gio)
-        {
-            if (!dsSp.TryGetValue(mon.Masp, out var sp))
-            {
-                // SP đã bị quản trị xóa → bỏ khỏi giỏ
-                vm.CanhBaos.Add($"Sản phẩm mã {mon.Masp} không còn kinh doanh nên đã được bỏ khỏi giỏ.");
-                mon.SoLuong = 0;
-                coThayDoi = true;
-                continue;
-            }
-            if (sp.Soluongton <= 0)
-            {
-                vm.CanhBaos.Add($"\"{sp.Tensp}\" đã hết hàng nên đã được bỏ khỏi giỏ.");
-                mon.SoLuong = 0;
-                coThayDoi = true;
-                continue;
-            }
-            if (mon.SoLuong > sp.Soluongton)
-            {
-                // Tồn kho giảm sau khi khách bỏ vào giỏ → giảm số lượng cho khớp
-                vm.CanhBaos.Add($"\"{sp.Tensp}\" chỉ còn {sp.Soluongton} {sp.Donvitinh}, số lượng trong giỏ đã được giảm.");
-                mon.SoLuong = sp.Soluongton;
-                coThayDoi = true;
-            }
-            vm.Dongs.Add(new DongGioHangVM
-            {
-                Masp = sp.Masp,
-                TenSp = sp.Tensp,
-                HinhAnh = sp.Hinhanh,
-                DonViTinh = sp.Donvitinh,
-                DonGia = sp.Giaban,
-                SoLuong = mon.SoLuong,
-                SoLuongTon = sp.Soluongton
-            });
-        }
-        if (coThayDoi)
-            _gioHang.Luu(gio);   // Luu() tự loại các món có SoLuong = 0
-
-        return View(vm);
+        // Đọc giỏ kèm giá/tồn mới nhất, tự bỏ SP đã xóa/hết hàng (xem GioHangService)
+        return View(await _gioHang.DocChiTietAsync());
     }
 
     // ===================== THÊM VÀO GIỎ =====================

@@ -102,13 +102,28 @@ else
                         <span class="fw-semibold">Tạm tính</span>
                         <span class="gia-chitiet fs-3">@Model.TongTien.Tien()</span>
                     </div>
-                    <!-- Đặt hàng + thanh toán làm ở Tiến độ 4 -->
-                    <button type="button" class="btn btn-primary btn-lg w-100" disabled title="Chức năng đặt hàng đang hoàn thiện">
-                        Đặt hàng<i class="fa-solid fa-arrow-right ms-2"></i>
-                    </button>
-                    <p class="small text-muted mt-3 mb-0">
-                        <i class="fa-solid fa-circle-info me-1"></i>Giá tính theo giá bán hiện tại của cửa hàng.
-                    </p>
+                    @if (User.IsInRole(VaiTro.Admin))
+                    {
+                        <!-- Tài khoản quản trị không có thông tin khách hàng nên không đặt hàng được -->
+                        <button type="button" class="btn btn-primary btn-lg w-100" disabled>
+                            Đặt hàng<i class="fa-solid fa-arrow-right ms-2"></i>
+                        </button>
+                        <p class="small text-muted mt-3 mb-0">
+                            <i class="fa-solid fa-circle-info me-1"></i>Đăng nhập bằng tài khoản khách hàng để đặt hàng.
+                        </p>
+                    }
+                    else
+                    {
+                        <!-- Chưa đăng nhập: trang Đặt hàng tự chuyển sang Đăng nhập rồi quay lại -->
+                        <a asp-controller="DatHang" asp-action="Index" class="btn btn-primary btn-lg w-100">
+                            Đặt hàng<i class="fa-solid fa-arrow-right ms-2"></i>
+                        </a>
+                        <p class="small text-muted mt-3 mb-0">
+                            <i class="fa-solid fa-circle-info me-1"></i>@(User.Identity?.IsAuthenticated == true
+                                ? "Giá tính theo giá bán hiện tại của cửa hàng."
+                                : "Bạn cần đăng nhập (hoặc tạo tài khoản) để đặt hàng.")
+                        </p>
+                    }
                 </div>
             </section>
         </div>

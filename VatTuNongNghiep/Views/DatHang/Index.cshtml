@@ -1,0 +1,122 @@
+@using VatTuNongNghiep.Models.ViewModels
+@model DatHangVM
+@{
+    ViewData["Title"] = "Đặt hàng";
+    var gio = Model.GioHang;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a asp-controller="GioHang" asp-action="Index">Giỏ hàng</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Đặt hàng</li>
+    </ol>
+</nav>
+<h1 class="mb-4">Đặt hàng</h1>
+
+@foreach (var cb in gio.CanhBaos)
+{
+    <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>@cb</div>
+}
+
+<form asp-action="Index" method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    @* Tổng tiền khách đang thấy – ghi tay (không dùng asp-for) để luôn là số mới nhất, không lấy lại số cũ đã gửi *@
+    <input type="hidden" name="@nameof(Model.TongTienDaXem)" value="@Model.TongTienDaXem.ToString("0")" />
+
+    <div class="row g-4">
+        <!-- ===== Thông tin nhận hàng + thanh toán ===== -->
+        <div class="col-lg-7">
+            <section class="card mb-4">
+                <div class="card-header"><i class="fa-solid fa-location-dot me-2"></i>Thông tin nhận hàng</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Người nhận</label>
+                            <input class="form-control-plaintext fw-semibold" value="@Model.HoTen" readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SoDienThoai" class="form-label"></label> <span class="text-danger">*</span>
+                            <input asp-for="SoDienThoai" class="form-control" maxlength="11" inputmode="tel" autocomplete="tel" />
+                            <span asp-validation-for="SoDienThoai" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="DiaChi" class="form-label"></label> <span class="text-danger">*</span>
+                            <textarea asp-for="DiaChi" class="form-control" rows="2" maxlength="150"
+                                      placeholder="Số nhà, ấp/khóm, xã/phường, huyện, tỉnh"></textarea>
+                            <span asp-validation-for="DiaChi" class="text-danger small"></span>
+                            <div class="form-text">Số điện thoại và địa chỉ được lưu lại cho lần đặt hàng sau.</div>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="GhiChu" class="form-label"></label>
+                            <input asp-for="GhiChu" class="form-control" maxlength="100"
+                                   placeholder="Ví dụ: gọi trước khi giao, giao giờ hành chính" />
+                            <span asp-validation-for="GhiChu" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header"><i class="fa-solid fa-wallet me-2"></i>Phương thức thanh toán</div>
+                <div class="card-body d-grid gap-2">
+                    <label class="lua-chon-thanh-toan">
+                        <input type="radio" asp-for="PhuongThucThanhToan" value="@PhuongThucThanhToan.TienMat" id="ptttTienMat" class="form-check-input" />
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                        <span>
+                            <strong>@PhuongThucThanhToan.TienMat</strong>
+                            <small>Trả tiền cho nhân viên giao hàng khi nhận được phân bón.</small>
+                        </span>
+                    </label>
+                    <label class="lua-chon-thanh-toan">
+                        <input type="radio" asp-for="PhuongThucThanhToan" value="@PhuongThucThanhToan.ChuyenKhoan" id="ptttChuyenKhoan" class="form-check-input" />
+                        <i class="fa-solid fa-building-columns"></i>
+                        <span>
+                            <strong>@PhuongThucThanhToan.ChuyenKhoan</strong>
+                            <small>Chuyển khoản vào tài khoản cửa hàng, cửa hàng kiểm tra rồi ghi nhận thủ công.</small>
+                        </span>
+                    </label>
+                    <span asp-validation-for="PhuongThucThanhToan" class="text-danger small"></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===== Tóm tắt đơn + nút đặt (dính khi cuộn) ===== -->
+        <div class="col-lg-5">
+            <section class="card cot-dinh">
+                <div class="card-header">Đơn hàng (@gio.Dongs.Count sản phẩm)</div>
+                <ul class="list-unstyled mb-0">
+                    @foreach (var d in gio.Dongs)
+                    {
+                        <li class="dong-tom-tat">
+                            <span>
+                                <span class="fw-semibold">@d.TenSp</span>
+                                <small class="d-block text-muted">@d.SoLuong × @d.DonGia.Tien() / @d.DonViTinh</small>
+                            </span>
+                            <span class="fw-semibold text-nowrap">@d.ThanhTien.Tien()</span>
+                        </li>
+                    }
+                </ul>
+                <div class="card-body border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold">Tổng tiền hàng</span>
+                        <span class="gia-chitiet fs-3">@gio.TongTien.Tien()</span>
+                    </div>
+                    <p class="small text-muted mb-3">
+                        <i class="fa-solid fa-circle-info me-1"></i>Đơn được gửi qua đơn vị vận chuyển sau khi cửa hàng xác nhận.
+                    </p>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fa-solid fa-check me-2"></i>Xác nhận đặt hàng
+                    </button>
+                    <a asp-controller="GioHang" asp-action="Index" class="d-block text-center mt-3 fw-semibold text-decoration-none">
+                        <i class="fa-solid fa-arrow-left me-2"></i>Quay lại giỏ hàng
+                    </a>
+                </div>
+            </section>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

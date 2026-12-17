@@ -69,17 +69,20 @@ public class AccountController : Controller
 
     // ===================== ĐĂNG KÝ (chỉ cho khách hàng) =====================
     [HttpGet]
-    public IActionResult Register()
+    public IActionResult Register(string? returnUrl = null)
     {
         if (User.Identity?.IsAuthenticated == true)
             return RedirectToAction("Index", "Home");
+
+        ViewData["ReturnUrl"] = returnUrl;   // vd: đang đặt hàng thì đăng ký xong quay lại /DatHang
         return View();
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(DangKyVM vm)
+    public async Task<IActionResult> Register(DangKyVM vm, string? returnUrl = null)
     {
+        ViewData["ReturnUrl"] = returnUrl;
         // Kiểm tra trùng tên đăng nhập (cột TENDANGNHAP là UNIQUE)
         if (await _db.Taikhoans.AnyAsync(t => t.Tendangnhap == vm.TenDangNhap))
             ModelState.AddModelError(nameof(vm.TenDangNhap), "Tên đăng nhập đã có người sử dụng.");
@@ -128,6 +131,8 @@ public class AccountController : Controller
         // Đăng ký xong thì đăng nhập luôn
         await GhiCookieDangNhapAsync(tk, false, kh.Hoten);
         TempData["ThongBao"] = $"Đăng ký thành công. Chào mừng {kh.Hoten}!";
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+            return LocalRedirect(returnUrl);
         return RedirectToAction("Index", "Home");
     }
 

@@ -40,7 +40,7 @@
                 </form>
 
                 <p class="text-center mt-4 mb-0">
-                    Chưa có tài khoản? <a asp-action="Register" class="fw-semibold">Tạo tài khoản</a>
+                    Chưa có tài khoản? <a asp-action="Register" asp-route-returnUrl="@ViewData["ReturnUrl"]" class="fw-semibold">Tạo tài khoản</a>
                 </p>
 
                 @* Gợi ý tài khoản dùng thử – CHỈ hiện khi chạy ở môi trường Development (F5 / dotnet run) *@

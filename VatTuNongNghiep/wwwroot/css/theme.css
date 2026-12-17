@@ -587,3 +587,31 @@ hr {
   border-color: var(--xam-300);
   opacity: 1;
 }
+
+/* Bảng thông tin dạng "nhãn – giá trị" (trang xác nhận xóa ở admin, trang đơn hàng phía khách) */
+.bang-thong-tin {
+  display: grid;
+  grid-template-columns: minmax(8rem, 11rem) 1fr;
+  gap: 0.6rem 1.25rem;
+  margin: 0;
+}
+
+.bang-thong-tin dt {
+  font-weight: 500;
+  color: var(--xam-600);
+}
+
+.bang-thong-tin dd {
+  margin: 0;
+}
+
+@media (max-width: 575.98px) {
+  .bang-thong-tin {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .bang-thong-tin dd + dt {
+    margin-top: 0.6rem;
+  }
+}

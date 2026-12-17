@@ -601,31 +601,3 @@ a.ten:hover {
   border-radius: var(--bo-lg);
   box-shadow: var(--bong-2);
 }
-
-/* Bảng thông tin dạng "nhãn – giá trị" ở trang xác nhận xóa */
-.bang-thong-tin {
-  display: grid;
-  grid-template-columns: minmax(8rem, 11rem) 1fr;
-  gap: 0.6rem 1.25rem;
-  margin: 0;
-}
-
-.bang-thong-tin dt {
-  font-weight: 500;
-  color: var(--xam-600);
-}
-
-.bang-thong-tin dd {
-  margin: 0;
-}
-
-@media (max-width: 575.98px) {
-  .bang-thong-tin {
-    grid-template-columns: 1fr;
-    gap: 0.15rem;
-  }
-
-  .bang-thong-tin dd + dt {
-    margin-top: 0.6rem;
-  }
-}
