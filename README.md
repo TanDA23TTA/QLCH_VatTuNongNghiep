@@ -65,7 +65,7 @@ Luồng trạng thái đơn: **Chờ xác nhận → Đã xác nhận → Đang 
 
 1. `Database/QL_VatTuNongNghiep.sql` – tạo database `QL_VatTuNongNghiep` và 19 bảng.
 2. `Database/DuLieuMau.sql` – dữ liệu mẫu:
-   - các danh mục + **8 sản phẩm** kèm thành phần, công dụng, hướng dẫn bón (ảnh sản phẩm có sẵn trong `wwwroot/images/sanpham/`);
+   - các danh mục + **32 sản phẩm** (mỗi nhóm phân 4 sản phẩm) kèm thành phần, công dụng, hướng dẫn bón; ảnh có sẵn trong `wwwroot/images/sanpham/` – SP001–SP008 là ảnh chụp, SP009–SP032 là **ảnh minh họa** (tên file `SPxxx_minhhoa.webp`, góc ảnh ghi "Ảnh minh họa"), muốn thay ảnh thật thì vào **Sửa sản phẩm** chọn ảnh mới;
    - **5 đơn vị vận chuyển** (GHN, Viettel Post, VNPost, J&T, GHTK), **4 nhà cung cấp**, **23 phiếu nhập**;
    - tài khoản **admin** + **5 khách hàng**, **85 đơn hàng** từ 01/2025 đến 12/2026 kèm phiếu giao và hành trình → trang **Báo cáo doanh thu** có số liệu đủ các quý của 2 năm. Vài đơn tháng 12/2026 đang ở trạng thái chờ xác nhận / đã xác nhận / đang giao để thử quy trình.
 
