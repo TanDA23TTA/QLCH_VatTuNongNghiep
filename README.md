@@ -46,7 +46,7 @@ Phần người dùng (không cần đăng nhập):
 **1. Tạo cơ sở dữ liệu (trong SSMS, chạy lần lượt):**
 
 1. `Database/QL_VatTuNongNghiep.sql` – tạo database `QL_VatTuNongNghiep` và 19 bảng.
-2. `Database/DuLieuMau.sql` – dữ liệu mẫu: các danh mục + **8 sản phẩm** kèm thành phần, công dụng, hướng dẫn bón (ảnh sản phẩm có sẵn trong `wwwroot/images/sanpham/`). Chạy lại nhiều lần vẫn an toàn, không ghi đè dữ liệu đã sửa.
+2. `Database/DuLieuMau.sql` – dữ liệu mẫu: các danh mục + **8 sản phẩm** kèm thành phần, công dụng, hướng dẫn bón (ảnh sản phẩm có sẵn trong `wwwroot/images/sanpham/`) và **5 đơn vị vận chuyển** (GHN, Viettel Post, VNPost, J&T, GHTK). Chạy lại nhiều lần vẫn an toàn, không ghi đè dữ liệu đã sửa.
 
 **2. Kiểm tra chuỗi kết nối** trong `VatTuNongNghiep/appsettings.json`:
 

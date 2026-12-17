@@ -46,9 +46,10 @@
                     <a class="@Active("SanPham")" asp-area="Admin" asp-controller="SanPham" asp-action="Index"><i class="fa-solid fa-boxes-stacked"></i>Sản phẩm phân bón</a>
                     <a class="@Active("NhomCayTrong")" asp-area="Admin" asp-controller="NhomCayTrong" asp-action="Index"><i class="fa-solid fa-seedling"></i>Nhóm cây trồng</a>
 
-                    <!-- Chức năng của Tiến độ 4: hiện mờ, chưa bấm được -->
+                    <!-- Tiến độ 4: mục chưa làm thì hiện mờ, chưa bấm được -->
                     <div class="nhom-menu">Bán hàng</div>
                     <span class="disabled"><i class="fa-solid fa-receipt"></i>Đơn hàng<small>Sắp có</small></span>
+                    <a class="@Active("DonViVanChuyen")" asp-area="Admin" asp-controller="DonViVanChuyen" asp-action="Index"><i class="fa-solid fa-truck-fast"></i>Đơn vị vận chuyển</a>
                     <span class="disabled"><i class="fa-solid fa-chart-column"></i>Báo cáo<small>Sắp có</small></span>
                 </nav>
 

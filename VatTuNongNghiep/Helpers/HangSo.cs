@@ -38,3 +38,51 @@ public static class DonViKhoiLuongBon
 {
     public static readonly string[] GoiY = { "kg/ha", "kg/1.000 m²", "kg/gốc", "g/gốc", "g/bình 16 lít", "ml/bình 16 lít", "g/chậu" };
 }
+
+// ===== Tiến độ 4: giá trị các cột trạng thái (dùng hằng số để mọi nơi ghi giống nhau) =====
+
+// Cột DONHANG.TRANGTHAIDON – luồng: Chờ xác nhận → Đã xác nhận → Đang giao → Đã giao (hoặc Đã hủy)
+public static class TrangThaiDon
+{
+    public const string ChoXacNhan = "Chờ xác nhận";
+    public const string DaXacNhan = "Đã xác nhận";
+    public const string DangGiao = "Đang giao";
+    public const string DaGiao = "Đã giao";
+    public const string DaHuy = "Đã hủy";
+    public static readonly string[] DanhSach = { ChoXacNhan, DaXacNhan, DangGiao, DaGiao, DaHuy };
+}
+
+// Cột DONHANG.PHUONGTHUCTHANHTOAN (thanh toán mô phỏng, không có cổng thanh toán thật)
+public static class PhuongThucThanhToan
+{
+    public const string TienMat = "Tiền mặt khi nhận hàng";
+    public const string ChuyenKhoan = "Chuyển khoản";
+    public static readonly string[] DanhSach = { TienMat, ChuyenKhoan };
+}
+
+// Cột DONHANG.TRANGTHAITHANHTOAN
+public static class TrangThaiThanhToan
+{
+    public const string ChuaThanhToan = "Chưa thanh toán";
+    public const string DaThanhToan = "Đã thanh toán";
+}
+
+// Cột GIAOHANG.TRANGTHAIGIAO
+public static class TrangThaiGiao
+{
+    public const string DangGiao = "Đang giao";
+    public const string DaGiao = "Đã giao";
+    public const string GiaoThatBai = "Giao thất bại";
+}
+
+// Cột HANHTRINHGIAOHANG.TRANGTHAIHANHTRINH – mỗi điểm trên đường đi của kiện hàng
+public static class TrangThaiHanhTrinh
+{
+    public const string DaLayHang = "Đã lấy hàng";
+    public const string DenTrungChuyen = "Đến trạm trung chuyển";
+    public const string RoiTrungChuyen = "Rời trạm trung chuyển";
+    public const string DangGiaoHang = "Đang giao hàng";
+    public const string GiaoThanhCong = "Giao thành công";
+    public const string GiaoThatBai = "Giao thất bại";
+    public static readonly string[] DanhSach = { DaLayHang, DenTrungChuyen, RoiTrungChuyen, DangGiaoHang, GiaoThanhCong, GiaoThatBai };
+}

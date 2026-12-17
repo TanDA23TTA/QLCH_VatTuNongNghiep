@@ -1,0 +1,69 @@
+@model List<DonViVanChuyenVM>
+@{
+    ViewData["Title"] = "Đơn vị vận chuyển";
+    var phanTrang = (PhanTrangVM)ViewBag.PhanTrang;
+    int stt = phanTrang.ViTriBatDau;
+    bool dangLoc = !string.IsNullOrEmpty(phanTrang.TuKhoa);
+}
+
+<div class="tieu-de-trang">
+    <div>
+        <h1>Đơn vị vận chuyển</h1>
+        <p>Các hãng giao hàng cửa hàng gửi đơn đi: GHN, Viettel Post, VNPost…</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i>Thêm đơn vị</a>
+</div>
+
+<div class="card">
+    <form asp-action="Index" method="get" class="thanh-loc" role="search">
+        <div class="o-tim">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="tuKhoa" value="@phanTrang.TuKhoa" class="form-control"
+                   placeholder="Tìm theo tên, mã hoặc số điện thoại" aria-label="Từ khóa tìm kiếm" />
+        </div>
+        <button type="submit" class="btn btn-primary">Tìm</button>
+        @if (dangLoc)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+        }
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="cot-stt">STT</th>
+                    <th class="cot-ma">Mã</th>
+                    <th>Tên đơn vị</th>
+                    <th>Điện thoại</th>
+                    <th class="cot-so">Số lần giao</th>
+                    <th class="cot-thao-tac">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="dong-trong">@(dangLoc ? "Không tìm thấy đơn vị phù hợp." : "Chưa có đơn vị vận chuyển nào.")</td>
+                    </tr>
+                }
+                @foreach (var dvvc in Model)
+                {
+                    <tr>
+                        <td class="cot-stt">@(++stt)</td>
+                        <td><code>@dvvc.Madvvc</code></td>
+                        <td class="fw-semibold">@dvvc.TenDvvc</td>
+                        <td>@(string.IsNullOrEmpty(dvvc.Sdt) ? "—" : dvvc.Sdt)</td>
+                        <td class="cot-so">@dvvc.SoLanGiao</td>
+                        <td class="cot-thao-tac"><partial name="_NutSuaXoa" model="dvvc.Madvvc" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer chan-bang">
+        <span>@(dangLoc ? $"Tìm thấy {phanTrang.TongSo} đơn vị phù hợp" : $"Tổng: {phanTrang.TongSo} đơn vị")</span>
+        <partial name="_PhanTrang" model="phanTrang" />
+    </div>
+</div>

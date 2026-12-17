@@ -3,10 +3,12 @@
    - Tiến độ 2: NHOMSANPHAM, THUONGHIEU, THANHPHAN, CONGDUNG, NHOMCAYTRONG
    - Tiến độ 3: SANPHAM (8 SP, ảnh có sẵn trong wwwroot/images/sanpham),
                 CO_THANH_PHAN, CO_CONG_DUNG, AP_DUNG_CHO
+   - Tiến độ 4: DONVIVANCHUYEN
    - Chạy lại nhiều lần vẫn an toàn: dòng nào đã có khóa chính thì bỏ qua (NOT EXISTS),
      KHÔNG ghi đè dữ liệu đã sửa trên web.
    - Quy ước mã: NH = nhóm SP, TH = thương hiệu, TP = thành phần,
-                 CD = công dụng, NC = nhóm cây trồng, SP = sản phẩm.
+                 CD = công dụng, NC = nhóm cây trồng, SP = sản phẩm,
+                 VC = đơn vị vận chuyển.
    ===================================================================== */
 USE QL_VatTuNongNghiep;
 GO
@@ -186,6 +188,19 @@ FROM (VALUES
 ) AS v (MANHOMCAY, MASP, THOIGIANBON, KHOILUONGBON, DONVIKHOILUONG)
 WHERE NOT EXISTS (SELECT 1 FROM AP_DUNG_CHO t WHERE t.MASP = v.MASP AND t.MANHOMCAY = v.MANHOMCAY);
 
+/* ---------- 10. ĐƠN VỊ VẬN CHUYỂN ---------- */
+-- SDT là số tổng đài chăm sóc khách hàng của hãng
+INSERT INTO DONVIVANCHUYEN (MADVVC, TENDVVC, SDT)
+SELECT v.MADVVC, v.TENDVVC, v.SDT
+FROM (VALUES
+    ('VC001', N'Giao Hàng Nhanh (GHN)',      '1900636677'),
+    ('VC002', N'Viettel Post',               '19008095'),
+    ('VC003', N'Bưu điện Việt Nam (VNPost)', '1900545481'),
+    ('VC004', N'J&T Express',                '19001088'),
+    ('VC005', N'Giao Hàng Tiết Kiệm (GHTK)', '19006092')
+) AS v (MADVVC, TENDVVC, SDT)
+WHERE NOT EXISTS (SELECT 1 FROM DONVIVANCHUYEN t WHERE t.MADVVC = v.MADVVC);
+
 COMMIT TRANSACTION;
 GO
 
@@ -198,7 +213,8 @@ UNION ALL SELECT N'NHOMCAYTRONG', COUNT(*) FROM NHOMCAYTRONG
 UNION ALL SELECT N'SANPHAM',      COUNT(*) FROM SANPHAM
 UNION ALL SELECT N'CO_THANH_PHAN',COUNT(*) FROM CO_THANH_PHAN
 UNION ALL SELECT N'CO_CONG_DUNG', COUNT(*) FROM CO_CONG_DUNG
-UNION ALL SELECT N'AP_DUNG_CHO',  COUNT(*) FROM AP_DUNG_CHO;
+UNION ALL SELECT N'AP_DUNG_CHO',  COUNT(*) FROM AP_DUNG_CHO
+UNION ALL SELECT N'DONVIVANCHUYEN', COUNT(*) FROM DONVIVANCHUYEN;
 GO
 
 /* =====================================================================
@@ -206,6 +222,7 @@ GO
    Bỏ dấu chú thích rồi chạy riêng đoạn này. Xóa bảng con trước, bảng cha sau.
    Sản phẩm đã có trong đơn hàng / phiếu nhập thì không xóa được (lỗi khóa ngoại).
    =====================================================================
+DELETE FROM DONVIVANCHUYEN WHERE MADVVC IN ('VC001','VC002','VC003','VC004','VC005');
 DELETE FROM AP_DUNG_CHO   WHERE MASP IN ('SP001','SP002','SP003','SP004','SP005','SP006','SP007','SP008');
 DELETE FROM CO_CONG_DUNG  WHERE MASP IN ('SP001','SP002','SP003','SP004','SP005','SP006','SP007','SP008');
 DELETE FROM CO_THANH_PHAN WHERE MASP IN ('SP001','SP002','SP003','SP004','SP005','SP006','SP007','SP008');

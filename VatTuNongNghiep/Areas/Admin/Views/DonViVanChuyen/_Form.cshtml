@@ -1,0 +1,22 @@
+@model DonViVanChuyenVM
+@* Các ô nhập dùng chung cho trang Thêm và Sửa *@
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="Madvvc" class="form-label"></label>
+    <input asp-for="Madvvc" class="form-control-plaintext fw-bold" readonly />
+    <div class="form-text">Mã do hệ thống tự sinh, không sửa được.</div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="TenDvvc" class="form-label"></label> <span class="text-danger">*</span>
+    <input asp-for="TenDvvc" class="form-control" maxlength="50" autofocus />
+    <span asp-validation-for="TenDvvc" class="text-danger small"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Sdt" class="form-label"></label>
+    <input asp-for="Sdt" class="form-control" maxlength="12" inputmode="numeric" />
+    <span asp-validation-for="Sdt" class="text-danger small"></span>
+</div>
