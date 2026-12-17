@@ -10,9 +10,14 @@ public static class KhoiTaoDuLieu
     public const string TenDangNhapAdmin = "admin";
     public const string MatKhauAdmin = "Admin@123";
 
+    // Khách hàng mẫu có trong Database/DuLieuMau.sql (dùng cho ô "Tài khoản dùng thử")
+    public const string TenDangNhapKhachMau = "khachhang1";
+    public const string MatKhauKhachMau = "Khach@123";
+
     /// <summary>
     /// Nếu database chưa có tài khoản "admin" thì tạo mới với mật khẩu đã BĂM.
-    /// (Không tạo bằng file SQL được vì SQL không biết thuật toán băm của PasswordHasher.)
+    /// (SQL không tự băm được theo PasswordHasher; file DuLieuMau.sql chỉ chép sẵn một chuỗi băm
+    ///  tính trước. Chạy file đó trước thì đã có admin, hàm này bỏ qua.)
     /// </summary>
     public static async Task TaoAdminMacDinhAsync(QlVatTuNongNghiepContext db, IPasswordHasher<Taikhoan> hasher, ILogger logger)
     {

@@ -58,9 +58,18 @@
                                 Điền sẵn
                             </button>
                         </div>
-                        <div class="mt-2 text-muted">
-                            <span class="badge text-bg-secondary me-1">Khách hàng</span>
-                            bấm <a asp-action="Register">Tạo tài khoản</a> để đăng ký mới.
+                        <div class="d-flex justify-content-between align-items-center gap-2 mt-2">
+                            <div>
+                                <span class="badge text-bg-secondary me-1">Khách hàng</span>
+                                <code>@KhoiTaoDuLieu.TenDangNhapKhachMau</code> / <code>@KhoiTaoDuLieu.MatKhauKhachMau</code>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary nut-dien-tk"
+                                    data-ten="@KhoiTaoDuLieu.TenDangNhapKhachMau" data-mk="@KhoiTaoDuLieu.MatKhauKhachMau">
+                                Điền sẵn
+                            </button>
+                        </div>
+                        <div class="mt-2 text-muted small">
+                            Khách hàng mẫu có sau khi chạy <code>Database/DuLieuMau.sql</code>; hoặc bấm <a asp-action="Register">Tạo tài khoản</a>.
                         </div>
                     </div>
                 }

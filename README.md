@@ -25,6 +25,24 @@ Phần người dùng (không cần đăng nhập):
 - **Chi tiết sản phẩm**: ảnh, giá, tồn kho, mô tả, hướng dẫn sử dụng, bảng thành phần (vd. Đạm 20%), nhãn công dụng, bảng hướng dẫn bón theo cây trồng, sản phẩm cùng nhóm.
 - **Giỏ hàng** lưu bằng **Session**, có bản sao trong **Cookie** 7 ngày (tắt trình duyệt mở lại vẫn còn giỏ): thêm, sửa số lượng, xóa; không cho vượt số lượng tồn kho; số món hiện trên menu.
 
+## Tiến độ 4 (21/12 – 27/12) – đã hoàn thành
+
+Phần người dùng (khách hàng đăng nhập):
+
+- **Đặt hàng** từ giỏ: nhập số điện thoại, địa chỉ nhận hàng, ghi chú; chọn **tiền mặt khi nhận hàng** hoặc **chuyển khoản** (mô phỏng, không qua cổng thanh toán). Lưu đơn trong một transaction: trừ tồn kho có điều kiện (không bán quá số tồn), giá lưu theo lúc đặt; giá hoặc tồn kho vừa thay đổi thì báo khách xem lại.
+- **Đơn hàng của tôi**: lọc theo trạng thái, xem chi tiết (tiến trình đơn, sản phẩm, hành trình giao hàng qua các trạm), thông tin chuyển khoản; **tự hủy đơn** khi còn *Chờ xác nhận* (hoàn lại tồn kho).
+
+Phần quản trị:
+
+- **Đơn hàng**: tìm theo mã đơn / tên khách / SĐT, lọc trạng thái và khoảng ngày; **xác nhận**, **ghi nhận đã thanh toán** (chuyển khoản), **hủy đơn** (hoàn tồn kho).
+- **Giao hàng**: tạo phiếu giao cho đơn vị vận chuyển (mã vận đơn, phí, ngày gửi), cập nhật **hành trình** qua các trạm trung chuyển; *Giao thành công* → đơn *Đã giao* (đơn tiền mặt tự ghi nhận đã thanh toán); *Giao thất bại* → được hủy đơn, hoàn kho.
+- **Đơn vị vận chuyển**, **Nhà cung cấp**: Thêm / Sửa / Xóa / Tìm kiếm.
+- **Phiếu nhập kho**: lập phiếu nhiều sản phẩm (tự tính tổng tiền), lưu xong **cộng tồn kho**; phiếu nhập không sửa/xóa (giữ lịch sử kho).
+- **Báo cáo doanh thu theo quý / năm**: chọn năm; doanh thu, số đơn, giá trị trung bình mỗi đơn so với năm trước; biểu đồ cột 12 tháng (so sánh 2 năm); bảng theo quý; sản phẩm bán chạy. Chỉ tính đơn **Đã giao + Đã thanh toán**, theo ngày thanh toán.
+- **Tổng quan**: thêm số đơn chờ xác nhận và doanh thu tháng này.
+
+Luồng trạng thái đơn: **Chờ xác nhận → Đã xác nhận → Đang giao → Đã giao** (hoặc **Đã hủy**).
+
 ## Giao diện (làm lại 09/12)
 
 - **Hệ thống thiết kế dùng chung** `wwwroot/css/theme.css` cho cả hai phía: màu xanh lá rừng (chủ đạo) + vàng lúa chín (điểm nhấn), font Be Vietnam Pro, bo góc, bóng đổ; tùy biến Bootstrap 5.3 bằng biến CSS (không cần Sass). Tương phản chữ đạt chuẩn WCAG AA, có viền focus khi dùng bàn phím.
@@ -46,7 +64,12 @@ Phần người dùng (không cần đăng nhập):
 **1. Tạo cơ sở dữ liệu (trong SSMS, chạy lần lượt):**
 
 1. `Database/QL_VatTuNongNghiep.sql` – tạo database `QL_VatTuNongNghiep` và 19 bảng.
-2. `Database/DuLieuMau.sql` – dữ liệu mẫu: các danh mục + **8 sản phẩm** kèm thành phần, công dụng, hướng dẫn bón (ảnh sản phẩm có sẵn trong `wwwroot/images/sanpham/`) và **5 đơn vị vận chuyển** (GHN, Viettel Post, VNPost, J&T, GHTK). Chạy lại nhiều lần vẫn an toàn, không ghi đè dữ liệu đã sửa.
+2. `Database/DuLieuMau.sql` – dữ liệu mẫu:
+   - các danh mục + **8 sản phẩm** kèm thành phần, công dụng, hướng dẫn bón (ảnh sản phẩm có sẵn trong `wwwroot/images/sanpham/`);
+   - **5 đơn vị vận chuyển** (GHN, Viettel Post, VNPost, J&T, GHTK), **4 nhà cung cấp**, **23 phiếu nhập**;
+   - tài khoản **admin** + **5 khách hàng**, **85 đơn hàng** từ 01/2025 đến 12/2026 kèm phiếu giao và hành trình → trang **Báo cáo doanh thu** có số liệu đủ các quý của 2 năm. Vài đơn tháng 12/2026 đang ở trạng thái chờ xác nhận / đã xác nhận / đang giao để thử quy trình.
+
+   Chạy lại nhiều lần vẫn an toàn, không ghi đè dữ liệu đã sửa. Đơn hàng, phiếu nhập mẫu là **lịch sử**, không làm thay đổi tồn kho. Mã mẫu của phần bán hàng / nhập hàng bắt đầu từ 101 (DH101, PN101…) để không trùng dữ liệu nhập trên web.
 
 **2. Kiểm tra chuỗi kết nối** trong `VatTuNongNghiep/appsettings.json`:
 
@@ -71,9 +94,10 @@ Khi khởi động, cửa sổ console in dòng **"Kết nối database QL_VatTu
 | Vai trò | Tên đăng nhập | Mật khẩu |
 |---|---|---|
 | Quản trị | `admin` | `Admin@123` |
-| Khách hàng | bấm **Đăng ký** trên trang web để tạo | |
+| Khách hàng mẫu | `khachhang1` … `khachhang5` | `Khach@123` |
+| Khách hàng mới | bấm **Tạo tài khoản** trên trang web | |
 
-Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền sẵn* (chỉ hiện khi chạy ở chế độ Development).
+Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền sẵn* (chỉ hiện khi chạy ở chế độ Development). Khách hàng mẫu và đơn hàng mẫu có sau khi chạy `DuLieuMau.sql`.
 
 ## Các chức năng nên thử
 
@@ -84,7 +108,11 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
 5. Xóa thành phần / công dụng / nhóm cây / thương hiệu đang được sản phẩm dùng → bị chặn, có thông báo lý do.
 6. Phía người dùng, menu **Sản phẩm**: gõ `dam` (không dấu) → ra phân đạm; lọc theo cây trồng *Cây lúa* hoặc công dụng *Cải tạo đất*; bấm một sản phẩm để xem chi tiết (thành phần, hướng dẫn bón).
 7. Ở trang chi tiết bấm **Thêm vào giỏ** → số món hiện trên menu **Giỏ hàng**; trong giỏ đổi số lượng lớn hơn tồn kho → tự giảm về mức tối đa; tắt trình duyệt mở lại → giỏ vẫn còn (Cookie).
-8. Thu nhỏ cửa sổ trình duyệt (hoặc F12 → chế độ điện thoại): phía người dùng có nút **Bộ lọc** trượt ra; phía quản trị có nút menu (ba gạch) mở menu trái.
+8. Đăng nhập `khachhang1` → thêm sản phẩm vào giỏ → **Đặt hàng** (chọn tiền mặt hoặc chuyển khoản) → trang chi tiết đơn; menu tài khoản → **Đơn hàng của tôi** (lọc trạng thái, xem hành trình giao hàng của đơn cũ); hủy đơn vừa đặt → tồn kho được hoàn lại.
+9. Đăng nhập `admin` → **Đơn hàng** → mở đơn *Chờ xác nhận* → **Xác nhận** → **Tạo phiếu giao** (chọn đơn vị vận chuyển, mã vận đơn) → **Cập nhật hành trình** (Đến trạm trung chuyển…, rồi *Giao thành công*) → đơn chuyển *Đã giao*.
+10. **Phiếu nhập kho** → lập phiếu 2 sản phẩm → tồn kho trong danh sách sản phẩm tăng đúng số lượng nhập.
+11. **Báo cáo doanh thu** → đổi năm 2025 / 2026; rê chuột lên cột biểu đồ để xem số liệu từng tháng; mở "Xem bảng số liệu theo tháng".
+12. Thu nhỏ cửa sổ trình duyệt (hoặc F12 → chế độ điện thoại): phía người dùng có nút **Bộ lọc** trượt ra; phía quản trị có nút menu (ba gạch) mở menu trái.
 
 ## Cấu trúc thư mục
 
@@ -93,14 +121,14 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
 ├── Database/                     Script tạo CSDL + dữ liệu mẫu
 └── VatTuNongNghiep/              Project ASP.NET Core MVC
     ├── Areas/Admin/              Phần quản trị (Controllers, Models, Views, _AdminLayout)
-    ├── Controllers/              Phần người dùng (Home, Account, SanPham, GioHang)
-    ├── Helpers/                  Hằng số, sinh mã tự động, tạo tài khoản Admin, xử lý ảnh, giỏ hàng, định dạng tiền/số
+    ├── Controllers/              Phần người dùng (Home, Account, SanPham, GioHang, DatHang, DonHang)
+    ├── Helpers/                  Hằng số, sinh mã tự động, tạo tài khoản Admin, xử lý ảnh, giỏ hàng, xử lý đơn hàng, định dạng tiền/số/ngày
     ├── Models/                   Class sinh từ database (scaffold) + ViewModels
     ├── ViewComponents/           Menu danh mục trên đầu trang người dùng
     ├── Views/                    Giao diện người dùng (_Layout)
     ├── wwwroot/
     │   ├── css/                  theme.css (dùng chung), site.css (người dùng), admin.css (quản trị)
-    │   ├── js/                   o-so-luong.js (ô số lượng −/+)
+    │   ├── js/                   o-so-luong.js (ô số lượng −/+), hop-xac-nhan.js (hộp xác nhận)
     │   ├── images/               logo.svg, ảnh sản phẩm (sanpham/)
     │   └── lib/                  Bootstrap, jQuery, Font Awesome, font Be Vietnam Pro
     └── Program.cs, appsettings.json
