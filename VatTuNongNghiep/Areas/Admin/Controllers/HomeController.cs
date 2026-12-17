@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VatTuNongNghiep.Areas.Admin.Models;
+using VatTuNongNghiep.Helpers;
 using VatTuNongNghiep.Models;
 
 namespace VatTuNongNghiep.Areas.Admin.Controllers;
@@ -15,7 +16,7 @@ public class HomeController : AdminBaseController
         _db = db;
     }
 
-    // Trang tổng quan: số liệu sản phẩm, tồn kho, danh mục + 2 danh sách cần xử lý
+    // Trang tổng quan: đơn chờ xử lý, doanh thu tháng, số liệu sản phẩm, tồn kho, danh mục + 2 danh sách cần xử lý
     public async Task<IActionResult> Index()
     {
         // Chiếu sẵn số thành phần/công dụng/nhóm cây của từng SP (EF dịch thành COUNT trong SQL)
@@ -32,8 +33,17 @@ public class HomeController : AdminBaseController
         });
         var thieuThongTin = sanPhams.Where(s => s.SoThanhPhan == 0 || s.SoCongDung == 0 || s.SoNhomCay == 0);
 
+        // Doanh thu tháng hiện tại (đơn đã giao + đã thanh toán trong tháng)
+        var dauThang = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+        var dauThangSau = dauThang.AddMonths(1);
+        var donThangNay = _db.Donhangs.CoDoanhThu()
+            .Where(d => d.Ngaythanhtoan >= dauThang && d.Ngaythanhtoan < dauThangSau);
+
         var vm = new TongQuanVM
         {
+            SoDonChoXacNhan = await _db.Donhangs.CountAsync(d => d.Trangthaidon == TrangThaiDon.ChoXacNhan),
+            DoanhThuThangNay = await donThangNay.SumAsync(d => d.Tongtien),
+            SoDonThangNay = await donThangNay.CountAsync(),
             SoSanPham = await _db.Sanphams.CountAsync(),
             SoHetHang = await _db.Sanphams.CountAsync(s => s.Soluongton == 0),
             GiaTriTonKho = await _db.Sanphams.SumAsync(s => s.Giaban * s.Soluongton),

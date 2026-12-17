@@ -8,6 +8,13 @@ namespace VatTuNongNghiep.Helpers;
 // Xử lý đơn hàng dùng chung cho phía KHÁCH (Đơn hàng của tôi) và phía QUẢN TRỊ (Quản lý đơn hàng)
 public static class XuLyDonHang
 {
+    // QUY ƯỚC DOANH THU (dùng chung Báo cáo + Tổng quan): chỉ tính đơn ĐÃ GIAO và ĐÃ THANH TOÁN
+    // (tiền thực thu), xếp vào kỳ theo NGAYTHANHTOAN – ngày cửa hàng nhận được tiền.
+    public static IQueryable<Donhang> CoDoanhThu(this IQueryable<Donhang> truyVan) =>
+        truyVan.Where(d => d.Trangthaidon == TrangThaiDon.DaGiao
+                           && d.Trangthaithanhtoan == TrangThaiThanhToan.DaThanhToan
+                           && d.Ngaythanhtoan != null);
+
     // Chuyển đơn hàng sang DonHangVM: khách, sản phẩm, phiếu giao + hành trình – EF dịch thành 1 lần truy vấn.
     // Địa chỉ: đã có phiếu giao thì lấy địa chỉ ghi trên phiếu (khách có thể đổi địa chỉ sau đó).
     public static IQueryable<DonHangVM> ChonChiTiet(this IQueryable<Donhang> truyVan)

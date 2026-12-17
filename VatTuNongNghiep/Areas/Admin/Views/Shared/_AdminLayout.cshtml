@@ -50,11 +50,10 @@
                     <a class="@Active("PhieuNhap")" asp-area="Admin" asp-controller="PhieuNhap" asp-action="Index"><i class="fa-solid fa-file-import"></i>Phiếu nhập kho</a>
                     <a class="@Active("NhaCungCap")" asp-area="Admin" asp-controller="NhaCungCap" asp-action="Index"><i class="fa-solid fa-industry"></i>Nhà cung cấp</a>
 
-                    <!-- Tiến độ 4: mục chưa làm thì hiện mờ, chưa bấm được -->
                     <div class="nhom-menu">Bán hàng</div>
                     <a class="@Active("DonHang", "GiaoHang")" asp-area="Admin" asp-controller="DonHang" asp-action="Index"><i class="fa-solid fa-receipt"></i>Đơn hàng</a>
                     <a class="@Active("DonViVanChuyen")" asp-area="Admin" asp-controller="DonViVanChuyen" asp-action="Index"><i class="fa-solid fa-truck-fast"></i>Đơn vị vận chuyển</a>
-                    <span class="disabled"><i class="fa-solid fa-chart-column"></i>Báo cáo<small>Sắp có</small></span>
+                    <a class="@Active("BaoCao")" asp-area="Admin" asp-controller="BaoCao" asp-action="Index"><i class="fa-solid fa-chart-column"></i>Báo cáo doanh thu</a>
                 </nav>
 
                 <a class="link-cua-hang" asp-area="" asp-controller="Home" asp-action="Index" target="_blank">

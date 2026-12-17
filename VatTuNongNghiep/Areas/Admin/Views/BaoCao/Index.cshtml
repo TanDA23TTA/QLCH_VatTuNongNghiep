@@ -1,0 +1,284 @@
+@model BaoCaoVM
+@{
+    ViewData["Title"] = "Báo cáo doanh thu";
+    int namTruoc = Model.Nam - 1;
+    // Nhãn trực tiếp chỉ đặt trên cột cao nhất của năm đang xem (không ghi số lên mọi cột)
+    var thangCaoNhat = Model.Thangs.MaxBy(t => t.DoanhThu);
+
+    // Hiện % thay đổi so với năm trước: mũi tên + chữ (không chỉ dùng màu)
+    void ThayDoi(decimal? tyLe)
+    {
+        if (tyLe == null)
+        {
+            <span class="text-body-secondary">—</span>
+            return;
+        }
+        bool tang = tyLe >= 0;
+        <span class="thay-doi @(tang ? "tang" : "giam")"><i class="fa-solid @(tang ? "fa-arrow-trend-up" : "fa-arrow-trend-down") me-1"></i>@tyLe.Value.PhanTram()</span>
+    }
+}
+
+<div class="trang-bao-cao">
+    <div class="tieu-de-trang">
+        <div>
+            <h1>Báo cáo doanh thu</h1>
+            <p>Chỉ tính đơn đã giao và đã thanh toán, xếp theo ngày thanh toán. So sánh với năm @namTruoc.</p>
+        </div>
+        <!-- Bộ lọc duy nhất: chọn năm – áp dụng cho mọi số liệu bên dưới -->
+        <form asp-action="Index" method="get" class="d-flex gap-2">
+            <select name="nam" class="form-select" aria-label="Chọn năm">
+                @foreach (var n in Model.DsNam)
+                {
+                    <option value="@n" selected="@(n == Model.Nam)">Năm @n</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Xem</button>
+        </form>
+    </div>
+
+    <!-- ===== 3 chỉ số cả năm ===== -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="the-chi-so">
+                <span class="icon-chi-so"><i class="fa-solid fa-sack-dollar"></i></span>
+                <div>
+                    <div class="nhan">Doanh thu năm @Model.Nam</div>
+                    <div class="so">@Model.DoanhThu.Tien()</div>
+                    <div class="phu">@{ ThayDoi(BaoCaoVM.TyLeThayDoi(Model.DoanhThu, Model.DoanhThuNamTruoc)); } so với @namTruoc</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="the-chi-so">
+                <span class="icon-chi-so thong-tin"><i class="fa-solid fa-receipt"></i></span>
+                <div>
+                    <div class="nhan">Số đơn hoàn tất</div>
+                    <div class="so">@Model.SoDon</div>
+                    <div class="phu">@{ ThayDoi(BaoCaoVM.TyLeThayDoi(Model.SoDon, Model.SoDonNamTruoc)); } so với @namTruoc</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="the-chi-so">
+                <span class="icon-chi-so vang"><i class="fa-solid fa-cart-shopping"></i></span>
+                <div>
+                    <div class="nhan">Giá trị trung bình mỗi đơn</div>
+                    <div class="so">@Model.GiaTriDonTB.Tien()</div>
+                    <div class="phu">@{ ThayDoi(BaoCaoVM.TyLeThayDoi(Model.GiaTriDonTB, Model.GiaTriDonTBNamTruoc)); } so với @namTruoc</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Biểu đồ cột doanh thu theo tháng ===== -->
+    <section class="card mb-4">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="h6 mb-0">Doanh thu theo tháng</h2>
+            @if (Model.CoSoLieu)
+            {
+                <ul class="chu-giai" aria-label="Chú giải">
+                    <li><span class="mau nam-nay"></span>Năm @Model.Nam</li>
+                    <li><span class="mau nam-truoc"></span>Năm @namTruoc</li>
+                </ul>
+            }
+        </div>
+        <div class="card-body">
+            @if (!Model.CoSoLieu)
+            {
+                <p class="text-body-secondary mb-0">Chưa có đơn nào đã giao và đã thanh toán trong năm @Model.Nam và năm @namTruoc.</p>
+            }
+            else
+            {
+                <div class="bieu-do-cot" id="bieuDoDoanhThu" data-nam="Năm @Model.Nam" data-nam-truoc="Năm @namTruoc">
+                    <div class="vung-ve">
+                        @foreach (var v in Model.VachChia())
+                        {
+                            <div class="vach-chia" style="bottom:@Model.PhanTramCao(v)%"><span>@v.TienGon()</span></div>
+                        }
+                        <div class="cac-cot">
+                            @foreach (var t in Model.Thangs)
+                            {
+                                string nay = $"{t.DoanhThu.Tien()} · {t.SoDon} đơn";
+                                string truoc = $"{t.DoanhThuNamTruoc.Tien()} · {t.SoDonNamTruoc} đơn";
+                                <div class="nhom-cot" tabindex="0" role="img" data-thang="@t.Nhan" data-nay="@nay" data-truoc="@truoc"
+                                     aria-label="@t.Nhan: năm @Model.Nam @nay; năm @namTruoc @truoc">
+                                    <span class="cot nam-truoc" style="height:@Model.PhanTramCao(t.DoanhThuNamTruoc)%"></span>
+                                    <span class="cot nam-nay" style="height:@Model.PhanTramCao(t.DoanhThu)%">
+                                        @if (t == thangCaoNhat && t.DoanhThu > 0)
+                                        {
+                                            <span class="nhan-cot">@t.DoanhThu.TienGon()</span>
+                                        }
+                                    </span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    <div class="hang-nhan" aria-hidden="true">
+                        @foreach (var t in Model.Thangs)
+                        {
+                            <span>@t.NhanNgan</span>
+                        }
+                    </div>
+                    <div class="tooltip-bieu-do" aria-hidden="true" hidden></div>
+                </div>
+
+                <!-- Bảng số liệu đi kèm biểu đồ: đọc được mọi giá trị mà không cần rê chuột -->
+                <details class="bang-so-lieu">
+                    <summary>Xem bảng số liệu theo tháng</summary>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tháng</th>
+                                    <th class="text-end">Số đơn</th>
+                                    <th class="text-end">Doanh thu @Model.Nam</th>
+                                    <th class="text-end">Doanh thu @namTruoc</th>
+                                    <th class="text-end">Thay đổi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var t in Model.Thangs)
+                                {
+                                    <tr>
+                                        <td class="text-nowrap">@t.Nhan</td>
+                                        <td class="text-end">@t.SoDon</td>
+                                        <td class="text-end text-nowrap">@t.DoanhThu.Tien()</td>
+                                        <td class="text-end text-nowrap">@t.DoanhThuNamTruoc.Tien()</td>
+                                        <td class="text-end text-nowrap">@{ ThayDoi(t.TyLeThayDoi); }</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            }
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <!-- ===== Theo quý ===== -->
+        <div class="col-xl-7">
+            <section class="card">
+                <div class="card-header"><h2 class="h6 mb-0">Doanh thu theo quý</h2></div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Quý</th>
+                                <th class="text-end">Số đơn</th>
+                                <th class="text-end">Doanh thu</th>
+                                <th class="text-end">Cùng kỳ @namTruoc</th>
+                                <th class="text-end">Thay đổi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var q in Model.Quys)
+                            {
+                                <tr>
+                                    <td class="text-nowrap">@q.Nhan</td>
+                                    <td class="text-end">@q.SoDon</td>
+                                    <td class="text-end text-nowrap fw-semibold">@q.DoanhThu.Tien()</td>
+                                    <td class="text-end text-nowrap">@q.DoanhThuNamTruoc.Tien()</td>
+                                    <td class="text-end text-nowrap">@{ ThayDoi(q.TyLeThayDoi); }</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th class="text-nowrap">Cả năm</th>
+                                <th class="text-end">@Model.SoDon</th>
+                                <th class="text-end text-nowrap">@Model.DoanhThu.Tien()</th>
+                                <th class="text-end text-nowrap">@Model.DoanhThuNamTruoc.Tien()</th>
+                                <th class="text-end text-nowrap">@{ ThayDoi(BaoCaoVM.TyLeThayDoi(Model.DoanhThu, Model.DoanhThuNamTruoc)); }</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===== Sản phẩm bán chạy: thanh ngang xếp hạng, 1 màu ===== -->
+        <div class="col-xl-5">
+            <section class="card">
+                <div class="card-header"><h2 class="h6 mb-0">Sản phẩm bán chạy năm @Model.Nam</h2></div>
+                <div class="card-body">
+                    @if (!Model.BanChay.Any())
+                    {
+                        <p class="text-body-secondary mb-0">Chưa có sản phẩm nào được bán trong năm @Model.Nam.</p>
+                    }
+                    else
+                    {
+                        <ol class="xep-hang">
+                            @foreach (var sp in Model.BanChay)
+                            {
+                                <li>
+                                    <partial name="_AnhSanPhamNho" model="sp.HinhAnh" />
+                                    <div class="noi-dung">
+                                        <div class="dong-tren">
+                                            <span class="ten">@sp.TenSp</span>
+                                            <strong class="text-nowrap">@sp.DoanhThu.Tien()</strong>
+                                        </div>
+                                        <div class="thanh"><span style="width:@Model.PhanTramBanChay(sp)%"></span></div>
+                                        <div class="small text-body-secondary">Đã bán @sp.SoLuong @sp.DonViTinh.ToLower()</div>
+                                    </div>
+                                </li>
+                            }
+                        </ol>
+                        <p class="small text-body-secondary mt-3 mb-0">Xếp theo doanh thu (mỗi sản phẩm có đơn vị tính khác nhau nên không so số lượng).</p>
+                    }
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Tooltip biểu đồ: rê chuột hoặc dùng phím Tab vào 1 tháng → hiện doanh thu 2 năm của tháng đó
+        (function () {
+            const bieuDo = document.getElementById('bieuDoDoanhThu');
+            if (!bieuDo) return;
+            const tip = bieuDo.querySelector('.tooltip-bieu-do');
+
+            // 1 dòng trong tooltip: vạch màu năm + số tiền (đậm) + tên năm. Dùng textContent, không dùng innerHTML
+            function taoDong(lop, giaTri, nam) {
+                const dong = document.createElement('div');
+                dong.className = 'dong-tip';
+                const khoa = document.createElement('span');
+                khoa.className = 'khoa ' + lop;
+                const so = document.createElement('strong');
+                so.textContent = giaTri;
+                const ten = document.createElement('span');
+                ten.textContent = nam;
+                dong.append(khoa, so, ten);
+                return dong;
+            }
+
+            function hien(nhom) {
+                const tieuDe = document.createElement('div');
+                tieuDe.className = 'tieu-de-tip';
+                tieuDe.textContent = nhom.dataset.thang;
+                tip.replaceChildren(tieuDe,
+                    taoDong('nam-nay', nhom.dataset.nay, bieuDo.dataset.nam),
+                    taoDong('nam-truoc', nhom.dataset.truoc, bieuDo.dataset.namTruoc));
+                tip.hidden = false;
+
+                // Đặt giữa tháng đang chọn, không tràn ra ngoài khung biểu đồ
+                const khung = bieuDo.getBoundingClientRect();
+                const o = nhom.getBoundingClientRect();
+                let trai = o.left - khung.left + o.width / 2 - tip.offsetWidth / 2;
+                trai = Math.max(0, Math.min(trai, khung.width - tip.offsetWidth));
+                tip.style.left = trai + 'px';
+            }
+
+            function an() { tip.hidden = true; }
+
+            bieuDo.querySelectorAll('.nhom-cot').forEach(function (nhom) {
+                nhom.addEventListener('pointerenter', function () { hien(nhom); });
+                nhom.addEventListener('focus', function () { hien(nhom); });
+                nhom.addEventListener('pointerleave', an);
+                nhom.addEventListener('blur', an);
+            });
+        })();
+    </script>
+}

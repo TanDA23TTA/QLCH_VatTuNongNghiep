@@ -110,20 +110,6 @@ body {
   color: var(--vang-400);
 }
 
-.menu-quan-tri > .disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.menu-quan-tri small {
-  margin-left: auto;
-  padding: 0.1rem 0.5rem;
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.1);
-  font-size: 0.6875rem;
-  white-space: nowrap;
-}
-
 .nhom-menu {
   margin: 0.9rem 0.75rem 0.3rem;
   font-size: var(--co-chu-xs);
@@ -621,5 +607,268 @@ a.ten:hover {
 @media (max-width: 575.98px) {
   .o-khoang-ngay {
     flex-basis: 100%;
+  }
+}
+
+/* ===================== BÁO CÁO DOANH THU ===================== */
+/* Dạng "nhấn mạnh": năm đang xem màu xanh chủ đạo, năm trước màu xám nền.
+   Cặp màu đã kiểm tra: khác biệt rõ cả với người mù màu, tương phản ≥ 3:1 trên nền trắng. */
+.trang-bao-cao {
+  --mau-nam-nay: var(--xanh-700);
+  --mau-nam-truoc: #8a938b;
+}
+
+.trang-bao-cao .table {
+  font-variant-numeric: tabular-nums;   /* số trong cột thẳng hàng */
+}
+
+/* % thay đổi: luôn có mũi tên + chữ, không chỉ dựa vào màu */
+.thay-doi.tang {
+  color: var(--xanh-700);
+}
+
+.thay-doi.giam {
+  color: var(--mau-loi);
+}
+
+/* Chú giải: ô màu giống cột, chữ màu chữ thường */
+.chu-giai {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--co-chu-sm);
+  color: var(--xam-600);
+}
+
+.chu-giai li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chu-giai .mau {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.mau.nam-nay,
+.cot.nam-nay,
+.khoa.nam-nay {
+  background-color: var(--mau-nam-nay);
+}
+
+.mau.nam-truoc,
+.cot.nam-truoc,
+.khoa.nam-truoc {
+  background-color: var(--mau-nam-truoc);
+}
+
+/* ----- Biểu đồ cột ----- */
+.bieu-do-cot {
+  position: relative;
+  padding-top: 1.5rem;                  /* chừa chỗ cho nhãn trên cột cao nhất */
+}
+
+.vung-ve,
+.hang-nhan {
+  margin-left: 3.5rem;                  /* chừa chỗ cho số trên trục tung */
+}
+
+.vung-ve {
+  position: relative;
+  height: 240px;
+}
+
+/* Đường lưới: mảnh 1px, liền nét, nhạt */
+.vach-chia {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--xam-200);
+}
+
+.vach-chia span {
+  position: absolute;
+  right: 100%;
+  transform: translateY(-50%);
+  padding-right: 0.6rem;
+  font-size: var(--co-chu-xs);
+  color: var(--xam-600);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cac-cot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+/* Mỗi tháng là 1 vùng rê chuột/Tab (rộng hơn cột) chứa 2 cột sát nhau, cách 2px */
+.nhom-cot {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  border-radius: var(--bo-sm) var(--bo-sm) 0 0;
+  cursor: default;
+}
+
+.nhom-cot:hover,
+.nhom-cot:focus-visible {
+  background-color: var(--xanh-50);
+  outline: none;
+}
+
+.nhom-cot:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--xanh-300);
+}
+
+/* Cột mảnh (tối đa 18px), bo 4px ở đầu cột, vuông ở đáy */
+.cot {
+  position: relative;
+  width: 36%;
+  max-width: 18px;
+  border-radius: 4px 4px 0 0;
+}
+
+.nhan-cot {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding-bottom: 0.2rem;
+  font-size: var(--co-chu-xs);
+  font-weight: 600;
+  color: var(--xam-900);
+  white-space: nowrap;
+}
+
+.hang-nhan {
+  display: flex;
+  margin-top: 0.4rem;
+}
+
+.hang-nhan span {
+  flex: 1;
+  text-align: center;
+  font-size: var(--co-chu-xs);
+  color: var(--xam-600);
+}
+
+/* Tooltip: số tiền đậm đứng trước, tên năm phụ; vạch màu ngắn thay ô vuông */
+.tooltip-bieu-do {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  min-width: 13rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--xam-200);
+  border-radius: var(--bo-sm);
+  background-color: #fff;
+  box-shadow: var(--bong-2);
+  font-size: var(--co-chu-sm);
+  pointer-events: none;
+}
+
+.tieu-de-tip {
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.dong-tip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.dong-tip span:last-child {
+  color: var(--xam-600);
+}
+
+.khoa {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+/* Bảng số liệu mở rộng dưới biểu đồ */
+.bang-so-lieu {
+  margin-top: 1.25rem;
+}
+
+.bang-so-lieu summary {
+  font-size: var(--co-chu-sm);
+  font-weight: 600;
+  color: var(--xanh-700);
+  cursor: pointer;
+}
+
+.bang-so-lieu[open] summary {
+  margin-bottom: 0.75rem;
+}
+
+/* ----- Sản phẩm bán chạy: thanh ngang xếp hạng ----- */
+.xep-hang {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xep-hang li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.xep-hang .noi-dung {
+  flex: 1;
+  min-width: 0;
+}
+
+.xep-hang .dong-tren {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: var(--co-chu-sm);
+}
+
+.xep-hang .ten {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xep-hang .thanh {
+  margin: 0.35rem 0 0.2rem;
+}
+
+.xep-hang .thanh span {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background-color: var(--mau-nam-nay);
+}
+
+@media (max-width: 575.98px) {
+  .vung-ve,
+  .hang-nhan {
+    margin-left: 2.75rem;
+  }
+
+  .vung-ve {
+    height: 200px;
+  }
+
+  .hang-nhan span:nth-child(even) {
+    visibility: hidden;                 /* điện thoại: chỉ ghi T1, T3, T5... cho khỏi chồng chữ */
   }
 }

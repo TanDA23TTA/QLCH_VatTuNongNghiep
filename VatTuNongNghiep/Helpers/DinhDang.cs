@@ -14,6 +14,18 @@ public static class DinhDang
     // Số thập phân kiểu Việt, bỏ số 0 thừa: 0.50 → "0,5"; 20.00 → "20"
     public static string So(this decimal so) => so.ToString("0.##", VietNam);
 
+    // Tiền viết gọn cho trục biểu đồ, nhãn cột: 12500000 → "12,5 tr"; 1200000000 → "1,2 tỷ"; 850000 → "850k"
+    public static string TienGon(this decimal so) => so switch
+    {
+        >= 1_000_000_000 => (so / 1_000_000_000).ToString("0.#", VietNam) + " tỷ",
+        >= 1_000_000 => (so / 1_000_000).ToString("0.#", VietNam) + " tr",
+        >= 1_000 => (so / 1_000).ToString("0.#", VietNam) + "k",
+        _ => so.ToString("0", VietNam)
+    };
+
+    // Phần trăm thay đổi có dấu: 12.46 → "+12,5%"; -3 → "-3%"
+    public static string PhanTram(this decimal tyLe) => tyLe.ToString("+0.#;-0.#;0", VietNam) + "%";
+
     // Ngày đầy đủ kiểu Việt: "Thứ Tư, 09/12/2026"
     public static string NgayDayDu(this DateTime ngay) => ngay.ToString("dddd, dd/MM/yyyy", VietNam);
 

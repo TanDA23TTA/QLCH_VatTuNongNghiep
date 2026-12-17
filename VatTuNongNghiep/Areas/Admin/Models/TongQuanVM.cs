@@ -6,6 +6,12 @@ public class TongQuanVM
     // Còn từ số này trở xuống thì xem là "sắp hết hàng"
     public const int NguongSapHet = 10;
 
+    // Bán hàng
+    public int SoDonChoXacNhan { get; set; }
+    public decimal DoanhThuThangNay { get; set; }      // cùng quy ước với Báo cáo (đã giao + đã thanh toán)
+    public int SoDonThangNay { get; set; }
+
+    // Hàng hóa
     public int SoSanPham { get; set; }
     public int SoHetHang { get; set; }
     public decimal GiaTriTonKho { get; set; }          // tổng (giá bán × số lượng tồn)
