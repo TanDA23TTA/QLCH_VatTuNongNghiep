@@ -1,0 +1,100 @@
+@model DiemHanhTrinhMoiVM
+@{
+    ViewData["Title"] = $"Cập nhật hành trình – đơn {Model.Don.Madh}";
+    var giao = Model.Don.GiaoHang!;
+    // 2 trạng thái kết thúc phiếu giao, tách nhóm riêng trong ô chọn
+    string[] diemCuoi = { TrangThaiHanhTrinh.GiaoThanhCong, TrangThaiHanhTrinh.GiaoThatBai };
+    // Gợi ý vị trí: các vị trí đã nhập (để ghi "Rời trạm" cho nhanh) + địa chỉ giao
+    var goiYViTri = giao.HanhTrinhs.Select(h => h.ViTri).Append(Model.Don.DiaChi ?? "")
+                        .Where(v => v != "").Distinct();
+}
+
+<div class="tieu-de-trang">
+    <div>
+        <a class="link-quay-lai" asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@Model.Don.Madh"><i class="fa-solid fa-arrow-left"></i>Đơn hàng @Model.Don.Madh</a>
+        <h1>@ViewData["Title"]</h1>
+        <p>Ghi lại từng điểm kiện hàng đi qua theo thông tin tra cứu từ đơn vị vận chuyển.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form asp-action="HanhTrinh" asp-route-id="@Model.Don.Madh" method="post" class="card khung-form">
+            <div class="card-header"><i class="fa-solid fa-location-dot me-2"></i>Thêm điểm hành trình</div>
+            <div class="card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label asp-for="TrangThai" class="form-label"></label> <span class="text-danger">*</span>
+                        <select asp-for="TrangThai" class="form-select" autofocus>
+                            <option value="">-- Chọn trạng thái --</option>
+                            <optgroup label="Trên đường đi">
+                                @foreach (var t in TrangThaiHanhTrinh.DanhSach.Except(diemCuoi))
+                                {
+                                    <option value="@t">@t</option>
+                                }
+                            </optgroup>
+                            <optgroup label="Kết thúc giao hàng">
+                                @foreach (var t in diemCuoi)
+                                {
+                                    <option value="@t">@t</option>
+                                }
+                            </optgroup>
+                        </select>
+                        <span asp-validation-for="TrangThai" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="ThoiGian" class="form-label"></label> <span class="text-danger">*</span>
+                        <input asp-for="ThoiGian" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                        <span asp-validation-for="ThoiGian" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ViTri" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="ViTri" class="form-control" maxlength="100" list="goiYViTri" autocomplete="off"
+                           placeholder="VD: Bưu cục Trà Vinh, Kho trung chuyển Cần Thơ" />
+                    <datalist id="goiYViTri">
+                        @foreach (var v in goiYViTri)
+                        {
+                            <option value="@v"></option>
+                        }
+                    </datalist>
+                    <span asp-validation-for="ViTri" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="GhiChu" class="form-label"></label>
+                    <input asp-for="GhiChu" class="form-control" maxlength="100" placeholder="VD: Khách hẹn giao buổi chiều" />
+                    <span asp-validation-for="GhiChu" class="text-danger small"></span>
+                </div>
+
+                <div class="alert alert-info small mb-0" role="note">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    <strong>@TrangThaiHanhTrinh.GiaoThanhCong</strong>: đơn chuyển sang “@TrangThaiDon.DaGiao”, đơn tiền mặt được ghi nhận đã thanh toán.
+                    <strong>@TrangThaiHanhTrinh.GiaoThatBai</strong>: kết thúc phiếu giao, sau đó có thể hủy đơn để trả hàng vào kho.
+                    Hai trạng thái này không thêm điểm được nữa.
+                </div>
+            </div>
+            <div class="card-footer thanh-nut">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i>Thêm điểm</button>
+                <a asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@Model.Don.Madh" class="btn btn-outline-secondary">Về đơn hàng</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Phiếu giao + các điểm đã nhập -->
+    <div class="col-lg-5">
+        <section class="card">
+            <div class="card-header"><i class="fa-solid fa-truck-fast me-2"></i>Phiếu giao @giao.Magiao</div>
+            <div class="card-body">
+                <partial name="_GiaoHangDon" model="giao" />
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

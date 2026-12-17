@@ -7,7 +7,7 @@ using VatTuNongNghiep.Models;
 namespace VatTuNongNghiep.Areas.Admin.Controllers;
 
 // QUẢN LÝ ĐƠN HÀNG (quản trị): danh sách + lọc, chi tiết, xác nhận, hủy, ghi nhận đã thanh toán.
-// URL: /Admin/DonHang. Tạo phiếu giao + hành trình làm ở GiaoHangController (Bước 24).
+// URL: /Admin/DonHang. Tạo phiếu giao + hành trình làm ở GiaoHangController.
 public class DonHangController : AdminBaseController
 {
     private const int SoDongMoiTrang = 10;
@@ -120,15 +120,18 @@ public class DonHangController : AdminBaseController
     }
 
     // ===================== HỦY ĐƠN =====================
-    // POST: hủy đơn chưa gửi đi (Chờ xác nhận / Đã xác nhận) và cộng lại tồn kho
+    // POST: hủy đơn và cộng lại tồn kho. Được hủy khi: chưa gửi đi (Chờ xác nhận / Đã xác nhận),
+    // hoặc đang giao nhưng phiếu giao "Giao thất bại" (hàng được hoàn về cửa hàng)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Huy(string? id)
     {
-        bool daHuy = await XuLyDonHang.HuyDonAsync(_db, id, d => d.Trangthaidon == TrangThaiDon.ChoXacNhan
-                                                                 || d.Trangthaidon == TrangThaiDon.DaXacNhan);
+        bool daHuy = await XuLyDonHang.HuyDonAsync(_db, id, d =>
+            d.Trangthaidon == TrangThaiDon.ChoXacNhan
+            || d.Trangthaidon == TrangThaiDon.DaXacNhan
+            || (d.Trangthaidon == TrangThaiDon.DangGiao && d.Giaohangs.Any(g => g.Trangthaigiao == TrangThaiGiao.GiaoThatBai)));
         if (!daHuy)
-            TempData["Loi"] = $"Không hủy được đơn “{id}”: đơn đã giao cho đơn vị vận chuyển, đã giao xong hoặc đã hủy.";
+            TempData["Loi"] = $"Không hủy được đơn “{id}”: đơn đang trên đường giao, đã giao xong hoặc đã hủy.";
         else
             TempData["ThongBao"] = $"Đã hủy đơn hàng {id} và trả lại số lượng sản phẩm vào kho.";
         return RedirectToAction(nameof(ChiTiet), new { id });
@@ -136,7 +139,7 @@ public class DonHangController : AdminBaseController
 
     // ===================== GHI NHẬN ĐÃ THANH TOÁN =====================
     // POST: đơn chuyển khoản – quản trị kiểm tra tài khoản ngân hàng thấy tiền về thì bấm ghi nhận (mô phỏng).
-    // Đơn tiền mặt được tự ghi nhận khi giao thành công (Bước 24).
+    // Đơn tiền mặt được tự ghi nhận khi giao thành công (GiaoHangController.HanhTrinh).
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> GhiNhanThanhToan(string? id)

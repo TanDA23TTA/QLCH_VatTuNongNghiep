@@ -4,7 +4,10 @@
     ViewData["Title"] = $"Đơn hàng {Model.Madh}";
     bool daHuy = Model.TrangThaiDon == TrangThaiDon.DaHuy;
     bool choXacNhan = Model.TrangThaiDon == TrangThaiDon.ChoXacNhan;
-    bool coTheHuy = choXacNhan || Model.TrangThaiDon == TrangThaiDon.DaXacNhan;     // chưa gửi cho đơn vị vận chuyển
+    bool daXacNhan = Model.TrangThaiDon == TrangThaiDon.DaXacNhan;
+    bool dangGiao = Model.GiaoHang?.TrangThaiGiao == TrangThaiGiao.DangGiao;
+    bool giaoThatBai = Model.GiaoHang?.TrangThaiGiao == TrangThaiGiao.GiaoThatBai;
+    bool coTheHuy = choXacNhan || daXacNhan || giaoThatBai;     // chưa gửi đi, hoặc giao thất bại (hàng hoàn về)
     bool daThanhToan = Model.TrangThaiThanhToan == TrangThaiThanhToan.DaThanhToan;
     bool coTheGhiNhanTien = Model.PhuongThucThanhToan == PhuongThucThanhToan.ChuyenKhoan && !daThanhToan && !daHuy;
 }
@@ -31,7 +34,7 @@
         {
             <form asp-action="Huy" asp-route-id="@Model.Madh" method="post" data-xac-nhan
                   data-tieu-de="Hủy đơn hàng @Model.Madh?"
-                  data-noi-dung="@(daThanhToan
+                  data-noi-dung="@(giaoThatBai ? "Chỉ hủy khi đơn vị vận chuyển đã hoàn hàng về cửa hàng. " : "")@(daThanhToan
                       ? "Khách đã chuyển khoản cho đơn này – nhớ hoàn tiền cho khách. Số lượng sản phẩm sẽ được trả lại kho."
                       : "Đơn sẽ bị hủy và số lượng sản phẩm được trả lại kho. Nên gọi báo cho khách trước khi hủy.")"
                   data-nut-dong-y="Hủy đơn hàng">
@@ -46,6 +49,18 @@
                   data-nut-dong-y="Xác nhận đơn">
                 <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check me-1"></i>Xác nhận đơn</button>
             </form>
+        }
+        @if (daXacNhan)
+        {
+            <a class="btn btn-primary" asp-controller="GiaoHang" asp-action="Tao" asp-route-id="@Model.Madh">
+                <i class="fa-solid fa-truck-ramp-box me-1"></i>Tạo phiếu giao
+            </a>
+        }
+        @if (dangGiao)
+        {
+            <a class="btn btn-primary" asp-controller="GiaoHang" asp-action="HanhTrinh" asp-route-id="@Model.Madh">
+                <i class="fa-solid fa-route me-1"></i>Cập nhật hành trình
+            </a>
         }
     </div>
 </div>
@@ -99,14 +114,28 @@
                     {
                         <p class="text-body-secondary mb-0">
                             Chưa gửi hàng cho đơn vị vận chuyển.
-                            @(choXacNhan ? "Hãy xác nhận đơn trước." : "")
+                            @(choXacNhan ? "Hãy xác nhận đơn trước." : "Bấm “Tạo phiếu giao” khi đã bàn giao kiện hàng cho đơn vị vận chuyển.")
                         </p>
                     }
                     else
                     {
+                        @if (giaoThatBai)
+                        {
+                            <div class="alert alert-warning" role="alert">
+                                <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                                Giao hàng thất bại. Khi đơn vị vận chuyển hoàn hàng về cửa hàng, hãy <strong>hủy đơn</strong> để trả số lượng vào kho.
+                            </div>
+                        }
                         <partial name="_GiaoHangDon" model="Model.GiaoHang" />
                     }
                 </div>
+                @if (Model.GiaoHang != null)
+                {
+                    <div class="card-footer d-flex justify-content-between small">
+                        <span>Phiếu giao <code>@Model.GiaoHang.Magiao</code></span>
+                        <span>Phí vận chuyển: <strong>@Model.GiaoHang.ChiPhi.Tien()</strong></span>
+                    </div>
+                }
             </section>
         }
     </div>

@@ -1,6 +1,6 @@
 @model VatTuNongNghiep.Models.ViewModels.GiaoHangVM
 @* Phiếu giao hàng + hành trình kiện hàng (mới nhất ở trên) – dùng ở chi tiết đơn của khách và của quản trị *@
-<dl class="bang-thong-tin mb-4">
+<dl class="bang-thong-tin nhan-gon mb-4">
     <dt>Đơn vị vận chuyển</dt>
     <dd>@Model.TenDvvc @(string.IsNullOrEmpty(Model.SdtDvvc) ? "" : $"· {Model.SdtDvvc}")</dd>
     <dt>Mã vận đơn</dt>

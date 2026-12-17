@@ -39,6 +39,9 @@ public static class XuLyDonHang
             GiaoHang = d.Giaohangs
                 .Select(g => new GiaoHangVM
                 {
+                    Magiao = g.Magiao,
+                    TrangThaiGiao = g.Trangthaigiao,
+                    ChiPhi = g.Chiphi,
                     TenDvvc = g.MadvvcNavigation.Tendvvc,
                     SdtDvvc = g.MadvvcNavigation.Sdt,
                     MaVanDon = g.Mavandon,

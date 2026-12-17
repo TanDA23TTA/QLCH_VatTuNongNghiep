@@ -24,6 +24,9 @@ public class DiemHanhTrinhVM
 // Phiếu giao hàng của đơn (bảng GIAOHANG – mỗi đơn tối đa 1 phiếu)
 public class GiaoHangVM
 {
+    public string Magiao { get; set; } = "";
+    public string? TrangThaiGiao { get; set; }   // Đang giao / Đã giao / Giao thất bại
+    public decimal ChiPhi { get; set; }          // phí vận chuyển – chỉ hiện ở trang quản trị
     public string TenDvvc { get; set; } = "";
     public string? SdtDvvc { get; set; }
     public string MaVanDon { get; set; } = "";

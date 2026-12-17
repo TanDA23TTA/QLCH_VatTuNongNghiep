@@ -1,0 +1,121 @@
+@model PhieuGiaoVM
+@{
+    ViewData["Title"] = $"Tạo phiếu giao – đơn {Model.Don.Madh}";
+    var dsDvvc = (SelectList)ViewBag.DsDvvc;
+    bool thuHo = Model.Don.PhuongThucThanhToan == PhuongThucThanhToan.TienMat
+                 && Model.Don.TrangThaiThanhToan == TrangThaiThanhToan.ChuaThanhToan;
+}
+
+<div class="tieu-de-trang">
+    <div>
+        <a class="link-quay-lai" asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@Model.Don.Madh"><i class="fa-solid fa-arrow-left"></i>Đơn hàng @Model.Don.Madh</a>
+        <h1>@ViewData["Title"]</h1>
+        <p>Nhập thông tin sau khi đã bàn giao kiện hàng cho đơn vị vận chuyển.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form asp-action="Tao" asp-route-id="@Model.Don.Madh" method="post" class="card khung-form">
+            <div class="card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                @if (!dsDvvc.Any())
+                {
+                    <div class="alert alert-warning" role="alert">
+                        Chưa có đơn vị vận chuyển nào.
+                        <a asp-controller="DonViVanChuyen" asp-action="Create">Thêm đơn vị vận chuyển</a> trước khi tạo phiếu giao.
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label asp-for="Madvvc" class="form-label"></label> <span class="text-danger">*</span>
+                    <select asp-for="Madvvc" asp-items="dsDvvc" class="form-select" autofocus>
+                        <option value="">-- Chọn đơn vị vận chuyển --</option>
+                    </select>
+                    <span asp-validation-for="Madvvc" class="text-danger small"></span>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label asp-for="MaVanDon" class="form-label"></label> <span class="text-danger">*</span>
+                        <input asp-for="MaVanDon" class="form-control text-uppercase" maxlength="30" autocomplete="off" />
+                        <div class="form-text">Mã in trên phiếu gửi của đơn vị vận chuyển.</div>
+                        <span asp-validation-for="MaVanDon" class="text-danger small"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="ChiPhi" class="form-label"></label> <span class="text-danger">*</span>
+                        <input asp-for="ChiPhi" type="number" min="0" step="1000" class="form-control" />
+                        <span asp-validation-for="ChiPhi" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="NgayGui" class="form-label"></label> <span class="text-danger">*</span>
+                    <input asp-for="NgayGui" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                    <span asp-validation-for="NgayGui" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DiaChiGiao" class="form-label"></label> <span class="text-danger">*</span>
+                    <textarea asp-for="DiaChiGiao" class="form-control" rows="2" maxlength="150"></textarea>
+                    <div class="form-text">Điền sẵn theo địa chỉ khách nhập khi đặt hàng – sửa nếu khách báo đổi.</div>
+                    <span asp-validation-for="DiaChiGiao" class="text-danger small"></span>
+                </div>
+
+                <p class="small text-body-secondary mb-0">
+                    <i class="fa-solid fa-circle-info me-1"></i>Sau khi lưu, đơn chuyển sang “@TrangThaiDon.DangGiao” và không hủy được nữa (trừ khi giao thất bại).
+                </p>
+            </div>
+            <div class="card-footer thanh-nut">
+                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-1"></i>Tạo phiếu giao</button>
+                <a asp-controller="DonHang" asp-action="ChiTiet" asp-route-id="@Model.Don.Madh" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tóm tắt đơn để đối chiếu khi ghi phiếu gửi -->
+    <div class="col-lg-5">
+        <section class="card">
+            <div class="card-header"><i class="fa-solid fa-receipt me-2"></i>Đơn hàng @Model.Don.Madh</div>
+            <div class="card-body">
+                <dl class="bang-thong-tin nhan-gon mb-0">
+                    <dt>Người nhận</dt>
+                    <dd>@Model.Don.HoTen</dd>
+                    <dt>Điện thoại</dt>
+                    <dd>@Model.Don.SoDienThoai</dd>
+                    <dt>Sản phẩm</dt>
+                    <dd>
+                        @foreach (var d in Model.Don.Dongs)
+                        {
+                            <div>@d.SoLuong × @d.TenSp <span class="small text-body-secondary">(@d.DonViTinh)</span></div>
+                        }
+                    </dd>
+                    <dt>Tổng tiền</dt>
+                    <dd class="fw-semibold">@Model.Don.TongTien.Tien()</dd>
+                    <dt>Thanh toán</dt>
+                    <dd>
+                        @if (thuHo)
+                        {
+                            <span class="text-warning-emphasis fw-semibold">Thu hộ khi giao (COD): @Model.Don.TongTien.Tien()</span>
+                        }
+                        else
+                        {
+                            @Model.Don.PhuongThucThanhToan<br />
+                            <span class="small text-body-secondary">@Model.Don.TrangThaiThanhToan</span>
+                        }
+                    </dd>
+                    @if (!string.IsNullOrEmpty(Model.Don.GhiChu))
+                    {
+                        <dt>Ghi chú</dt>
+                        <dd class="text-warning-emphasis fw-semibold">@Model.Don.GhiChu</dd>
+                    }
+                </dl>
+            </div>
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
