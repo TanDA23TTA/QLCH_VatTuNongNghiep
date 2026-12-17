@@ -23,6 +23,15 @@
                 </li>
                 <li><hr class="dropdown-divider" /></li>
             }
+            else
+            {
+                <li>
+                    <a class="dropdown-item" asp-area="" asp-controller="DonHang" asp-action="Index">
+                        <i class="fa-solid fa-receipt fa-fw me-2"></i>Đơn hàng của tôi
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+            }
             <li>
                 <!-- Đăng xuất dùng POST + chống giả mạo (AntiForgery) -->
                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">

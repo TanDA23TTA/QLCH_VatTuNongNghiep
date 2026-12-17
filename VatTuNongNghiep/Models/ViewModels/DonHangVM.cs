@@ -12,7 +12,30 @@ public class DongDonHangVM
     public decimal ThanhTien => DonGia * SoLuong;
 }
 
-// Thông tin một đơn hàng để khách xem (trang đặt hàng thành công)
+// Một điểm trên hành trình giao hàng (bảng HANHTRINHGIAOHANG)
+public class DiemHanhTrinhVM
+{
+    public DateTime ThoiGian { get; set; }
+    public string ViTri { get; set; } = "";
+    public string TrangThai { get; set; } = "";
+    public string? GhiChu { get; set; }
+}
+
+// Phiếu giao hàng của đơn (bảng GIAOHANG – mỗi đơn tối đa 1 phiếu)
+public class GiaoHangVM
+{
+    public string TenDvvc { get; set; } = "";
+    public string? SdtDvvc { get; set; }
+    public string MaVanDon { get; set; } = "";
+    public DateTime NgayGui { get; set; }
+    public DateTime? NgayGiao { get; set; }
+    public string DiaChiGiao { get; set; } = "";
+
+    // Mới nhất ở trên
+    public List<DiemHanhTrinhVM> HanhTrinhs { get; set; } = new();
+}
+
+// Chi tiết một đơn hàng để khách xem
 public class DonHangVM
 {
     public string Madh { get; set; } = "";
@@ -20,12 +43,24 @@ public class DonHangVM
     public decimal TongTien { get; set; }
     public string? GhiChu { get; set; }
     public string PhuongThucThanhToan { get; set; } = "";
+    public string TrangThaiThanhToan { get; set; } = "";
+    public DateTime? NgayThanhToan { get; set; }
     public string TrangThaiDon { get; set; } = "";
 
-    // Người nhận (lấy từ KHACHHANG)
+    // Người nhận (KHACHHANG); khi đã có phiếu giao thì địa chỉ lấy theo phiếu giao
     public string HoTen { get; set; } = "";
     public string SoDienThoai { get; set; } = "";
     public string? DiaChi { get; set; }
 
     public List<DongDonHangVM> Dongs { get; set; } = new();
+    public GiaoHangVM? GiaoHang { get; set; }
+
+    // Khách chỉ tự hủy được khi cửa hàng chưa xác nhận và chưa ghi nhận tiền
+    public bool CoTheHuy => TrangThaiDon == Helpers.TrangThaiDon.ChoXacNhan
+                            && TrangThaiThanhToan == Helpers.TrangThaiThanhToan.ChuaThanhToan;
+
+    // Hiện số tài khoản cửa hàng khi khách chọn chuyển khoản mà chưa trả tiền
+    public bool CanChuyenKhoan => PhuongThucThanhToan == Helpers.PhuongThucThanhToan.ChuyenKhoan
+                                  && TrangThaiThanhToan == Helpers.TrangThaiThanhToan.ChuaThanhToan
+                                  && TrangThaiDon != Helpers.TrangThaiDon.DaHuy;
 }

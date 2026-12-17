@@ -86,3 +86,12 @@ public static class TrangThaiHanhTrinh
     public const string GiaoThatBai = "Giao thất bại";
     public static readonly string[] DanhSach = { DaLayHang, DenTrungChuyen, RoiTrungChuyen, DangGiaoHang, GiaoThanhCong, GiaoThatBai };
 }
+
+// Tài khoản nhận chuyển khoản của cửa hàng – MÔ PHỎNG (không kết nối ngân hàng thật).
+// Khách chuyển khoản với nội dung là mã đơn, quản trị kiểm tra rồi ghi nhận "Đã thanh toán" thủ công.
+public static class ThongTinChuyenKhoan
+{
+    public const string NganHang = "Agribank – Chi nhánh Trà Vinh";
+    public const string SoTaiKhoan = "7400 2050 12345";
+    public const string ChuTaiKhoan = "CUA HANG VAT TU NONG NGHIEP";
+}

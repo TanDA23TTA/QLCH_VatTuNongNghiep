@@ -1,0 +1,213 @@
+@using VatTuNongNghiep.Models.ViewModels
+@model DonHangVM
+@{
+    ViewData["Title"] = $"Đơn hàng {Model.Madh}";
+    bool vuaDat = TempData["DonVuaDat"] as string == Model.Madh;   // vừa đặt xong (chuyển từ trang Đặt hàng)
+    bool daHuy = Model.TrangThaiDon == TrangThaiDon.DaHuy;
+
+    // Các bước của đơn để vẽ thanh tiến trình (không gồm "Đã hủy")
+    var cacBuoc = new[]
+    {
+        (Ten: TrangThaiDon.ChoXacNhan, Icon: "fa-clipboard-list"),
+        (Ten: TrangThaiDon.DaXacNhan, Icon: "fa-clipboard-check"),
+        (Ten: TrangThaiDon.DangGiao, Icon: "fa-truck-fast"),
+        (Ten: TrangThaiDon.DaGiao, Icon: "fa-house-circle-check")
+    };
+    int buocHienTai = Array.FindIndex(cacBuoc, b => b.Ten == Model.TrangThaiDon);
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Đơn hàng của tôi</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Madh</li>
+    </ol>
+</nav>
+
+@if (vuaDat)
+{
+    <div class="dat-hang-xong">
+        <span class="bieu-tuong-tron"><i class="fa-solid fa-check"></i></span>
+        <div>
+            <h2 class="h4 mb-1">Đặt hàng thành công</h2>
+            <p class="text-muted mb-0">
+                Cảm ơn bạn đã mua hàng. Cửa hàng sẽ gọi số <strong class="text-body">@Model.SoDienThoai</strong> để xác nhận đơn.
+            </p>
+        </div>
+    </div>
+}
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+    <div class="me-auto">
+        <h1 class="mb-1">Đơn hàng @Model.Madh <span class="badge fs-6 align-middle @DinhDang.MauTrangThaiDon(Model.TrangThaiDon)">@Model.TrangThaiDon</span></h1>
+        <span class="text-muted">Đặt lúc @Model.NgayDat.NgayGio()</span>
+    </div>
+    @if (Model.CoTheHuy)
+    {
+        <form asp-action="Huy" asp-route-id="@Model.Madh" method="post" data-xac-nhan
+              data-tieu-de="Hủy đơn hàng @Model.Madh?"
+              data-noi-dung="Đơn hàng sẽ bị hủy và không thể khôi phục. Nếu vẫn cần sản phẩm, bạn sẽ phải đặt một đơn mới."
+              data-nut-dong-y="Hủy đơn hàng">
+            <button type="submit" class="btn btn-outline-danger"><i class="fa-solid fa-xmark me-2"></i>Hủy đơn hàng</button>
+        </form>
+        <partial name="_HopXacNhan" />
+    }
+</div>
+
+@if (daHuy)
+{
+    <div class="alert alert-secondary"><i class="fa-solid fa-ban me-2"></i>Đơn hàng đã bị hủy, số lượng sản phẩm đã được trả lại cửa hàng.</div>
+}
+else
+{
+    <!-- Thanh tiến trình: bước đã qua / bước hiện tại / bước chưa tới -->
+    <ol class="tien-trinh-don card mb-4">
+        @for (int i = 0; i < cacBuoc.Length; i++)
+        {
+            string lop = i < buocHienTai || Model.TrangThaiDon == TrangThaiDon.DaGiao ? "da-qua" : i == buocHienTai ? "hien-tai" : "";
+            <li class="@lop" aria-current="@(i == buocHienTai ? "step" : null)">
+                <span class="cham"><i class="fa-solid @cacBuoc[i].Icon"></i></span>
+                @cacBuoc[i].Ten
+            </li>
+        }
+    </ol>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <!-- ===== Sản phẩm ===== -->
+        <section class="card mb-4">
+            <div class="card-header">Sản phẩm (@Model.Dongs.Count)</div>
+            <ul class="list-unstyled mb-0">
+                @foreach (var d in Model.Dongs)
+                {
+                    <li class="dong-tom-tat">
+                        <span>
+                            <a asp-controller="SanPham" asp-action="ChiTiet" asp-route-id="@d.Masp" class="fw-semibold">@d.TenSp</a>
+                            <small class="d-block text-muted">@d.SoLuong × @d.DonGia.Tien() / @d.DonViTinh</small>
+                        </span>
+                        <span class="fw-semibold text-nowrap">@d.ThanhTien.Tien()</span>
+                    </li>
+                }
+            </ul>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Tổng tiền hàng</span>
+                <span class="gia-chitiet fs-4">@Model.TongTien.Tien()</span>
+            </div>
+        </section>
+
+        <!-- ===== Giao hàng + hành trình ===== -->
+        @if (!daHuy)
+        {
+            <section class="card">
+                <div class="card-header"><i class="fa-solid fa-truck-fast me-2"></i>Giao hàng</div>
+                <div class="card-body">
+                    @if (Model.GiaoHang == null)
+                    {
+                        <p class="text-muted mb-0">
+                            Sau khi xác nhận, cửa hàng sẽ gửi đơn qua đơn vị vận chuyển. Mã vận đơn và hành trình kiện hàng sẽ hiện ở đây.
+                        </p>
+                    }
+                    else
+                    {
+                        var g = Model.GiaoHang;
+                        <dl class="bang-thong-tin mb-4">
+                            <dt>Đơn vị vận chuyển</dt>
+                            <dd>@g.TenDvvc @(string.IsNullOrEmpty(g.SdtDvvc) ? "" : $"· {g.SdtDvvc}")</dd>
+                            <dt>Mã vận đơn</dt>
+                            <dd><code>@g.MaVanDon</code></dd>
+                            <dt>Ngày gửi hàng</dt>
+                            <dd>@g.NgayGui.NgayGio()</dd>
+                            @if (g.NgayGiao != null)
+                            {
+                                <dt>Ngày nhận hàng</dt>
+                                <dd>@g.NgayGiao.Value.NgayGio()</dd>
+                            }
+                        </dl>
+
+                        <h3 class="tieu-de-phan">Hành trình kiện hàng</h3>
+                        @if (!g.HanhTrinhs.Any())
+                        {
+                            <p class="text-muted mb-0">Đơn vị vận chuyển chưa cập nhật hành trình.</p>
+                        }
+                        else
+                        {
+                            <ol class="hanh-trinh">
+                                @foreach (var h in g.HanhTrinhs)
+                                {
+                                    <li>
+                                        <span class="cham"><i class="fa-solid @DinhDang.IconHanhTrinh(h.TrangThai)"></i></span>
+                                        <div>
+                                            <strong>@h.TrangThai</strong>
+                                            <small class="text-muted ms-2">@h.ThoiGian.NgayGio()</small>
+                                            <div>@h.ViTri</div>
+                                            @if (!string.IsNullOrEmpty(h.GhiChu))
+                                            {
+                                                <small class="text-muted">@h.GhiChu</small>
+                                            }
+                                        </div>
+                                    </li>
+                                }
+                            </ol>
+                        }
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <!-- ===== Thông tin chuyển khoản (thanh toán mô phỏng) ===== -->
+        @if (Model.CanChuyenKhoan)
+        {
+            <section class="card o-chuyen-khoan mb-4">
+                <div class="card-header"><i class="fa-solid fa-building-columns me-2"></i>Thông tin chuyển khoản</div>
+                <div class="card-body">
+                    <dl class="bang-thong-tin mb-3">
+                        <dt>Ngân hàng</dt>
+                        <dd>@ThongTinChuyenKhoan.NganHang</dd>
+                        <dt>Số tài khoản</dt>
+                        <dd class="fw-bold">@ThongTinChuyenKhoan.SoTaiKhoan</dd>
+                        <dt>Chủ tài khoản</dt>
+                        <dd>@ThongTinChuyenKhoan.ChuTaiKhoan</dd>
+                        <dt>Số tiền</dt>
+                        <dd class="gia-chitiet fs-5">@Model.TongTien.Tien()</dd>
+                        <dt>Nội dung</dt>
+                        <dd><code class="fs-6">@Model.Madh</code></dd>
+                    </dl>
+                    <p class="small text-muted mb-0">
+                        <i class="fa-solid fa-circle-info me-1"></i>Ghi đúng nội dung là mã đơn. Cửa hàng kiểm tra tài khoản rồi cập nhật
+                        trạng thái "Đã thanh toán" cho đơn của bạn.
+                    </p>
+                </div>
+            </section>
+        }
+
+        <!-- ===== Người nhận + thanh toán ===== -->
+        <section class="card">
+            <div class="card-header"><i class="fa-solid fa-location-dot me-2"></i>Thông tin nhận hàng</div>
+            <div class="card-body">
+                <dl class="bang-thong-tin mb-0">
+                    <dt>Người nhận</dt>
+                    <dd>@Model.HoTen</dd>
+                    <dt>Số điện thoại</dt>
+                    <dd>@Model.SoDienThoai</dd>
+                    <dt>Địa chỉ</dt>
+                    <dd>@(string.IsNullOrEmpty(Model.DiaChi) ? "—" : Model.DiaChi)</dd>
+                    <dt>Thanh toán</dt>
+                    <dd>
+                        @Model.PhuongThucThanhToan
+                        <span class="d-block small @(Model.TrangThaiThanhToan == TrangThaiThanhToan.DaThanhToan ? "text-success" : "text-muted")">
+                            @Model.TrangThaiThanhToan@(Model.NgayThanhToan != null ? $" lúc {Model.NgayThanhToan.Value.NgayGio()}" : "")
+                        </span>
+                    </dd>
+                    @if (!string.IsNullOrEmpty(Model.GhiChu))
+                    {
+                        <dt>Ghi chú</dt>
+                        <dd>@Model.GhiChu</dd>
+                    }
+                </dl>
+            </div>
+        </section>
+    </div>
+</div>

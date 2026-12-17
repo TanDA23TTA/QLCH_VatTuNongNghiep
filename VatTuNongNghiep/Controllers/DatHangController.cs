@@ -1,5 +1,3 @@
-using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VatTuNongNghiep.Helpers;
@@ -10,17 +8,14 @@ namespace VatTuNongNghiep.Controllers;
 
 // ĐẶT HÀNG từ giỏ. Chỉ khách hàng đã đăng nhập (chưa đăng nhập → tự chuyển sang trang Đăng nhập,
 // đăng nhập xong quay lại đây nhờ returnUrl). URL: /DatHang
-[Authorize(Roles = VaiTro.KhachHang)]
-public class DatHangController : Controller
+public class DatHangController : KhachHangBaseController
 {
     private const string TienToMa = "DH";      // mã đơn dạng DH001, DH002...
 
-    private readonly QlVatTuNongNghiepContext _db;
     private readonly GioHangService _gioHang;
 
-    public DatHangController(QlVatTuNongNghiepContext db, GioHangService gioHang)
+    public DatHangController(QlVatTuNongNghiepContext db, GioHangService gioHang) : base(db)
     {
-        _db = db;
         _gioHang = gioHang;
     }
 
@@ -147,68 +142,10 @@ public class DatHangController : Controller
             }
         }
 
-        // Đặt thành công mới xóa giỏ
+        // Đặt thành công mới xóa giỏ, rồi sang trang chi tiết đơn (đầu trang báo "Đặt hàng thành công")
         _gioHang.XoaHet();
-        return RedirectToAction(nameof(ThanhCong), new { id = maDonHang });
-    }
-
-    // ===================== ĐẶT HÀNG THÀNH CÔNG =====================
-    // GET /DatHang/ThanhCong/DH001 – chỉ xem được đơn của chính mình
-    [HttpGet]
-    public async Task<IActionResult> ThanhCong(string? id)
-    {
-        var kh = await LayKhachHangAsync();
-        if (kh == null)
-            return KhongCoKhachHang();
-
-        var vm = await _db.Donhangs.AsNoTracking()
-            .Where(d => d.Madh == id && d.Makh == kh.Makh)
-            .Select(d => new DonHangVM
-            {
-                Madh = d.Madh,
-                NgayDat = d.Ngaydat,
-                TongTien = d.Tongtien,
-                GhiChu = d.Ghichu,
-                PhuongThucThanhToan = d.Phuongthucthanhtoan,
-                TrangThaiDon = d.Trangthaidon,
-                HoTen = kh.Hoten,
-                SoDienThoai = kh.Sodienthoai,
-                DiaChi = kh.Diachi,
-                Dongs = d.ChiTietDonHangs
-                    .OrderBy(c => c.Masp)
-                    .Select(c => new DongDonHangVM
-                    {
-                        Masp = c.Masp,
-                        TenSp = c.MaspNavigation.Tensp,
-                        DonViTinh = c.MaspNavigation.Donvitinh,
-                        SoLuong = c.Soluong,
-                        DonGia = c.Dongia
-                    }).ToList()
-            })
-            .FirstOrDefaultAsync();
-
-        if (vm == null)
-        {
-            TempData["Loi"] = "Không tìm thấy đơn hàng.";
-            return RedirectToAction("Index", "Home");
-        }
-        return View(vm);
-    }
-
-    // ===================== HÀM HỖ TRỢ =====================
-
-    // Khách hàng ứng với tài khoản đang đăng nhập (claim NameIdentifier = MATK)
-    private Task<Khachhang?> LayKhachHangAsync()
-    {
-        var maTk = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return _db.Khachhangs.FirstOrDefaultAsync(k => k.Matk == maTk);
-    }
-
-    // Tài khoản khách nhưng thiếu dòng KHACHHANG (dữ liệu nhập tay sai) → báo lỗi, không cho đặt
-    private IActionResult KhongCoKhachHang()
-    {
-        TempData["Loi"] = "Tài khoản chưa có thông tin khách hàng. Vui lòng liên hệ cửa hàng.";
-        return RedirectToAction("Index", "GioHang");
+        TempData["DonVuaDat"] = maDonHang;
+        return RedirectToAction("ChiTiet", "DonHang", new { id = maDonHang });
     }
 
     // Điền các phần chỉ để hiển thị (họ tên, giỏ hàng, tổng tiền khách đang thấy)

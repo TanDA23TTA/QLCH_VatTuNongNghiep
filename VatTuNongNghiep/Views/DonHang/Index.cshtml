@@ -1,0 +1,74 @@
+@using VatTuNongNghiep.Models.ViewModels
+@model DonHangCuaToiVM
+@{
+    ViewData["Title"] = "Đơn hàng của tôi";
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Trang chủ</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Đơn hàng của tôi</li>
+    </ol>
+</nav>
+<h1 class="mb-4">Đơn hàng của tôi</h1>
+
+@if (Model.TongSoDon == 0)
+{
+    <div class="trang-thai-rong">
+        <i class="fa-solid fa-receipt"></i>
+        <h2 class="h5">Bạn chưa có đơn hàng nào</h2>
+        <p class="text-muted mb-3">Chọn phân bón phù hợp, thêm vào giỏ rồi bấm "Đặt hàng".</p>
+        <a asp-controller="SanPham" asp-action="Index" class="btn btn-primary">Xem sản phẩm</a>
+    </div>
+}
+else
+{
+    <!-- Thẻ lọc theo trạng thái (kèm số đơn); điện thoại thì vuốt ngang -->
+    <nav class="the-loc-don mb-3" aria-label="Lọc theo trạng thái">
+        <a asp-action="Index" class="@(Model.TrangThai == null ? "active" : "")">Tất cả <span>@Model.TongSoDon</span></a>
+        @foreach (var tt in TrangThaiDon.DanhSach)
+        {
+            <a asp-action="Index" asp-route-trangThai="@tt" class="@(Model.TrangThai == tt ? "active" : "")">
+                @tt <span>@Model.SoDonTheoTrangThai.GetValueOrDefault(tt)</span>
+            </a>
+        }
+    </nav>
+
+    <section class="card">
+        @if (!Model.Dongs.Any())
+        {
+            <p class="text-center text-muted my-5">Không có đơn hàng nào ở trạng thái “@Model.TrangThai”.</p>
+        }
+        <ul class="list-unstyled mb-0">
+            @foreach (var d in Model.Dongs)
+            {
+                <li class="dong-don">
+                    <div class="ma-don">
+                        <a asp-action="ChiTiet" asp-route-id="@d.Madh" class="stretched-link fw-semibold">@d.Madh</a>
+                        <small class="d-block text-muted">@d.NgayDat.NgayGio()</small>
+                    </div>
+                    <div class="sp-don text-truncate">
+                        @d.TenSpDau
+                        @if (d.SoSanPham > 1)
+                        {
+                            <small class="d-block text-muted">và @(d.SoSanPham - 1) sản phẩm khác</small>
+                        }
+                    </div>
+                    <div class="tien-don">
+                        <span class="fw-bold">@d.TongTien.Tien()</span>
+                        <small class="d-block text-muted">@d.PhuongThucThanhToan</small>
+                        @if (d.TrangThaiThanhToan == TrangThaiThanhToan.DaThanhToan)
+                        {
+                            <small class="d-block text-success"><i class="fa-solid fa-circle-check me-1"></i>Đã thanh toán</small>
+                        }
+                    </div>
+                    <div class="tt-don">
+                        <span class="badge @DinhDang.MauTrangThaiDon(d.TrangThaiDon)">@d.TrangThaiDon</span>
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <partial name="_PhanTrangNguoiDung" model="Model.PhanTrang" />
+}

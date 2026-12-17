@@ -17,6 +17,30 @@ public static class DinhDang
     // Ngày đầy đủ kiểu Việt: "Thứ Tư, 09/12/2026"
     public static string NgayDayDu(this DateTime ngay) => ngay.ToString("dddd, dd/MM/yyyy", VietNam);
 
+    // Ngày giờ ngắn: "17/12/2026 13:07"
+    public static string NgayGio(this DateTime ngay) => ngay.ToString("dd/MM/yyyy HH:mm", VietNam);
+
+    // Màu nhãn (badge) theo trạng thái đơn – dùng ở danh sách và chi tiết đơn
+    public static string MauTrangThaiDon(string trangThai) => trangThai switch
+    {
+        TrangThaiDon.ChoXacNhan => "text-bg-warning",
+        TrangThaiDon.DaXacNhan or TrangThaiDon.DangGiao => "text-bg-info",
+        TrangThaiDon.DaGiao => "text-bg-success",
+        _ => "text-bg-secondary"                       // Đã hủy
+    };
+
+    // Icon cho từng điểm trên hành trình giao hàng
+    public static string IconHanhTrinh(string trangThai) => trangThai switch
+    {
+        TrangThaiHanhTrinh.DaLayHang => "fa-box",
+        TrangThaiHanhTrinh.DenTrungChuyen => "fa-warehouse",
+        TrangThaiHanhTrinh.RoiTrungChuyen => "fa-truck-arrow-right",
+        TrangThaiHanhTrinh.DangGiaoHang => "fa-truck-fast",
+        TrangThaiHanhTrinh.GiaoThanhCong => "fa-circle-check",
+        TrangThaiHanhTrinh.GiaoThatBai => "fa-circle-xmark",
+        _ => "fa-location-dot"
+    };
+
     // Icon Font Awesome theo tên nhóm cây trồng (chỉ để trang trí, không lưu DB)
     public static string IconNhomCay(string tenNhomCay)
     {
