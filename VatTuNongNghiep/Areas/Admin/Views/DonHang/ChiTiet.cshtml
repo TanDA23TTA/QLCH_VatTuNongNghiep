@@ -147,7 +147,10 @@
             <div class="card-body">
                 <dl class="bang-thong-tin nhan-gon mb-0">
                     <dt>Họ tên</dt>
-                    <dd>@Model.HoTen <span class="small text-body-secondary">(@Model.Makh)</span></dd>
+                    <dd>
+                        <a asp-controller="KhachHang" asp-action="ChiTiet" asp-route-id="@Model.Makh">@Model.HoTen</a>
+                        <span class="small text-body-secondary">(@Model.Makh)</span>
+                    </dd>
                     <dt>Điện thoại</dt>
                     <dd><a href="tel:@Model.SoDienThoai">@Model.SoDienThoai</a></dd>
                     <dt>Địa chỉ giao</dt>

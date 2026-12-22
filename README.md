@@ -37,6 +37,7 @@ Phần quản trị:
 - **Đơn hàng**: tìm theo mã đơn / tên khách / SĐT, lọc trạng thái và khoảng ngày; **xác nhận**, **ghi nhận đã thanh toán** (chuyển khoản), **hủy đơn** (hoàn tồn kho).
 - **Giao hàng**: tạo phiếu giao cho đơn vị vận chuyển (mã vận đơn, phí, ngày gửi), cập nhật **hành trình** qua các trạm trung chuyển; *Giao thành công* → đơn *Đã giao* (đơn tiền mặt tự ghi nhận đã thanh toán); *Giao thất bại* → được hủy đơn, hoàn kho.
 - **Đơn vị vận chuyển**, **Nhà cung cấp**: Thêm / Sửa / Xóa / Tìm kiếm.
+- **Khách hàng**: tìm theo mã / họ tên (không dấu) / SĐT / tên đăng nhập / email, lọc trạng thái tài khoản; chi tiết khách (liên hệ, tài khoản, số đơn, tổng tiền đã mua, các đơn đã đặt); **khóa / mở khóa tài khoản** (khách bị khóa không đăng nhập, không đặt hàng được – kể cả đang đăng nhập sẵn). Không xóa khách để giữ lịch sử đơn hàng.
 - **Phiếu nhập kho**: lập phiếu nhiều sản phẩm (tự tính tổng tiền), lưu xong **cộng tồn kho**; phiếu nhập không sửa/xóa (giữ lịch sử kho).
 - **Báo cáo doanh thu theo quý / năm**: chọn năm; doanh thu, số đơn, giá trị trung bình mỗi đơn so với năm trước; biểu đồ cột 12 tháng (so sánh 2 năm); bảng theo quý; sản phẩm bán chạy. Chỉ tính đơn **Đã giao + Đã thanh toán**, theo ngày thanh toán.
 - **Tổng quan**: thêm số đơn chờ xác nhận và doanh thu tháng này.
@@ -112,7 +113,8 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
 9. Đăng nhập `admin` → **Đơn hàng** → mở đơn *Chờ xác nhận* → **Xác nhận** → **Tạo phiếu giao** (chọn đơn vị vận chuyển, mã vận đơn) → **Cập nhật hành trình** (Đến trạm trung chuyển…, rồi *Giao thành công*) → đơn chuyển *Đã giao*.
 10. **Phiếu nhập kho** → lập phiếu 2 sản phẩm → tồn kho trong danh sách sản phẩm tăng đúng số lượng nhập.
 11. **Báo cáo doanh thu** → đổi năm 2025 / 2026; rê chuột lên cột biểu đồ để xem số liệu từng tháng; mở "Xem bảng số liệu theo tháng".
-12. Thu nhỏ cửa sổ trình duyệt (hoặc F12 → chế độ điện thoại): phía người dùng có nút **Bộ lọc** trượt ra; phía quản trị có nút menu (ba gạch) mở menu trái.
+12. **Khách hàng** → gõ `nguyen` (không dấu) → mở khách `khachhang1` → **Khóa tài khoản** → đăng nhập `khachhang1` báo *Tài khoản đã bị khóa* → **Mở khóa** lại.
+13. Thu nhỏ cửa sổ trình duyệt (hoặc F12 → chế độ điện thoại): phía người dùng có nút **Bộ lọc** trượt ra; phía quản trị có nút menu (ba gạch) mở menu trái.
 
 ## Cấu trúc thư mục
 

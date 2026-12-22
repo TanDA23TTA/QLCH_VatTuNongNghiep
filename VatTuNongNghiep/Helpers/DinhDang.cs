@@ -29,6 +29,9 @@ public static class DinhDang
     // Ngày đầy đủ kiểu Việt: "Thứ Tư, 09/12/2026"
     public static string NgayDayDu(this DateTime ngay) => ngay.ToString("dddd, dd/MM/yyyy", VietNam);
 
+    // Ngày ngắn: "17/12/2026"
+    public static string Ngay(this DateTime ngay) => ngay.ToString("dd/MM/yyyy", VietNam);
+
     // Ngày giờ ngắn: "17/12/2026 13:07"
     public static string NgayGio(this DateTime ngay) => ngay.ToString("dd/MM/yyyy HH:mm", VietNam);
 

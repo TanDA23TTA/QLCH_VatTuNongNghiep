@@ -1,0 +1,101 @@
+@model List<DongKhachHangVM>
+@{
+    ViewData["Title"] = "Khách hàng";
+    var phanTrang = (PhanTrangVM)ViewBag.PhanTrang;
+    var trangThai = ViewBag.TrangThai as string;
+    var soKhach = (Dictionary<string, int>)ViewBag.SoTheoTrangThai;
+    int stt = phanTrang.ViTriBatDau;
+    bool dangLoc = !string.IsNullOrEmpty(phanTrang.TuKhoa) || trangThai != null;
+}
+
+<div class="tieu-de-trang">
+    <div>
+        <h1>Khách hàng</h1>
+        <p>Khách tự đăng ký tài khoản trên website. Xem đơn đã đặt và khóa tài khoản khi cần.</p>
+    </div>
+</div>
+
+<div class="card">
+    <!-- Tìm kiếm + lọc trạng thái tài khoản -->
+    <form asp-action="Index" method="get" class="thanh-loc" role="search">
+        <div class="o-tim">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="tuKhoa" value="@phanTrang.TuKhoa" class="form-control"
+                   placeholder="Mã, họ tên, số điện thoại, tên đăng nhập hoặc email" aria-label="Từ khóa tìm kiếm" />
+        </div>
+        <select name="trangThai" class="form-select" aria-label="Lọc theo trạng thái tài khoản">
+            <option value="">Tất cả tài khoản</option>
+            @foreach (var tt in TrangThaiTaiKhoan.DanhSach)
+            {
+                <option value="@tt" selected="@(tt == trangThai)">@tt (@soKhach[tt])</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Tìm</button>
+        @if (dangLoc)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Xóa lọc</a>
+        }
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th class="cot-stt">STT</th>
+                    <th>Khách hàng</th>
+                    <th>Liên hệ</th>
+                    <th>Tài khoản</th>
+                    <th class="cot-so">Số đơn</th>
+                    <th class="text-end">Đã mua</th>
+                    <th class="cot-thao-tac">Xem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="dong-trong">@(dangLoc ? "Không có khách hàng phù hợp." : "Chưa có khách hàng nào đăng ký.")</td>
+                    </tr>
+                }
+                @foreach (var k in Model)
+                {
+                    <tr>
+                        <td class="cot-stt">@(++stt)</td>
+                        <td>
+                            <a asp-action="ChiTiet" asp-route-id="@k.Makh" class="fw-semibold">@k.HoTen</a>
+                            <div class="small text-body-secondary">@k.Makh@(k.NgayDk != null ? $" · đăng ký {k.NgayDk.Value.Ngay()}" : "")</div>
+                        </td>
+                        <td>
+                            <div>@k.SoDienThoai</div>
+                            <div class="small text-body-secondary">@(k.Email ?? "Chưa có email")</div>
+                        </td>
+                        <td>
+                            <div>@k.TenDangNhap</div>
+                            @if (k.BiKhoa)
+                            {
+                                <span class="badge text-bg-danger"><i class="fa-solid fa-lock me-1"></i>@TrangThaiTaiKhoan.BiKhoa</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-success">@TrangThaiTaiKhoan.HoatDong</span>
+                            }
+                        </td>
+                        <td class="cot-so">@k.SoDon</td>
+                        <td class="text-end fw-semibold text-nowrap">@k.DaMua.Tien()</td>
+                        <td class="cot-thao-tac">
+                            <a asp-action="ChiTiet" asp-route-id="@k.Makh" class="btn btn-sm btn-outline-secondary nut-icon"
+                               title="Xem chi tiết" aria-label="Xem chi tiết khách hàng @k.HoTen">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer chan-bang">
+        <span>@(dangLoc ? $"Tìm thấy {phanTrang.TongSo} khách hàng phù hợp" : $"Tổng: {phanTrang.TongSo} khách hàng") · “Đã mua” chỉ tính đơn đã giao và đã thanh toán</span>
+        <partial name="_PhanTrang" model="phanTrang" />
+    </div>
+</div>

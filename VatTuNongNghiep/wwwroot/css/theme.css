@@ -598,7 +598,16 @@ hr {
 
 /* Thẻ hẹp (cột phải): cột nhãn chỉ rộng vừa chữ để giá trị không bị xuống dòng vụn */
 .bang-thong-tin.nhan-gon {
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* Nhãn giữ trên 1 dòng; giá trị dài liền mạch (email) được ngắt giữa chừng thay vì bóp cột nhãn */
+.bang-thong-tin.nhan-gon dt {
+  white-space: nowrap;
+}
+
+.bang-thong-tin.nhan-gon dd {
+  overflow-wrap: anywhere;
 }
 
 .bang-thong-tin dt {

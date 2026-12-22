@@ -25,6 +25,7 @@ public static class TrangThaiTaiKhoan
 {
     public const string HoatDong = "Hoạt động";
     public const string BiKhoa = "Bị khóa";
+    public static readonly string[] DanhSach = { HoatDong, BiKhoa };
 }
 
 // Gợi ý đơn vị tính của sản phẩm phân bón (người dùng vẫn được gõ đơn vị khác)
