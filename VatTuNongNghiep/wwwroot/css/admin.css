@@ -872,3 +872,104 @@ a.ten:hover {
     visibility: hidden;                 /* điện thoại: chỉ ghi T1, T3, T5... cho khỏi chồng chữ */
   }
 }
+
+/* ---------- In báo cáo (nút "In báo cáo" → window.print) ----------
+   Menu, thanh trên, chân trang, bộ lọc ẩn bằng .d-print-none của Bootstrap;
+   đầu báo cáo + phần ký tên chỉ hiện khi in (.d-print-block / .d-print-grid). */
+.dau-bao-cao {
+  margin-bottom: 1.25rem;
+  color: #000;
+}
+
+.dau-bao-cao .dong-don-vi {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: var(--co-chu-sm);
+}
+
+.dau-bao-cao h1 {
+  margin: 1.25rem 0 0.35rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.dau-bao-cao p {
+  margin: 0;
+  font-size: var(--co-chu-sm);
+  text-align: center;
+}
+
+.ky-ten {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1.5rem;
+  text-align: center;
+  break-inside: avoid;              /* không tách phần ký tên sang 2 trang */
+}
+
+.ky-ten .ngay-ky {
+  grid-column: 2;
+  margin: 0 0 0.35rem;
+  font-style: italic;
+}
+
+.ky-ten div {
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 7rem;                 /* chừa chỗ ký */
+}
+
+.ky-ten em {
+  font-size: var(--co-chu-xs);
+}
+
+@page {
+  size: A4 portrait;
+  margin: 14mm 12mm;
+}
+
+@media print {
+  .admin-main {
+    padding: 0;
+  }
+
+  /* Bỏ bóng, giữ viền */
+  .trang-bao-cao .card,
+  .trang-bao-cao .the-chi-so {
+    box-shadow: none;
+  }
+
+  /* Thẻ dài (biểu đồ + bảng 12 tháng) được chảy sang trang sau, nhưng không cắt đôi
+     ô chỉ số, biểu đồ, 1 dòng bảng; tiêu đề thẻ không nằm lẻ loi cuối trang */
+  .trang-bao-cao .the-chi-so,
+  .bieu-do-cot,
+  .trang-bao-cao tr,
+  .xep-hang li {
+    break-inside: avoid;
+  }
+
+  .trang-bao-cao .card-header {
+    break-after: avoid;
+  }
+
+  /* 3 ô chỉ số nằm cùng 1 hàng (khổ A4 hẹp hơn mốc md của Bootstrap) */
+  .hang-chi-so > * {
+    flex: 0 0 auto;
+    width: 33.333%;
+  }
+
+  .trang-bao-cao .icon-chi-so,
+  .bang-so-lieu summary {
+    display: none;
+  }
+
+  /* Trình duyệt mặc định không in màu nền → bắt in màu cột biểu đồ, chú giải, thanh bán chạy */
+  .bieu-do-cot,
+  .chu-giai,
+  .xep-hang {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

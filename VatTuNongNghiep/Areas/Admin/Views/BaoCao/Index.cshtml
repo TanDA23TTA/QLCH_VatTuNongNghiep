@@ -1,7 +1,8 @@
 @model BaoCaoVM
 @{
-    ViewData["Title"] = "Báo cáo doanh thu";
+    ViewData["Title"] = $"Báo cáo doanh thu năm {Model.Nam}";   // cũng là tên file khi in ra PDF
     int namTruoc = Model.Nam - 1;
+    var ngayLap = DateTime.Now;
     // Nhãn trực tiếp chỉ đặt trên cột cao nhất của năm đang xem (không ghi số lên mọi cột)
     var thangCaoNhat = Model.Thangs.MaxBy(t => t.DoanhThu);
 
@@ -19,7 +20,24 @@
 }
 
 <div class="trang-bao-cao">
-    <div class="tieu-de-trang">
+    <!-- ===== Đầu báo cáo: CHỈ HIỆN KHI IN (thay cho tiêu đề trang + bộ lọc) ===== -->
+    <header class="dau-bao-cao d-none d-print-block">
+        <div class="dong-don-vi">
+            <div>
+                <strong>CỬA HÀNG VẬT TƯ NÔNG NGHIỆP</strong>
+                <div>Chuyên phân bón cây trồng</div>
+            </div>
+            <div class="text-end">Ngày lập: @ngayLap.NgayGio()</div>
+        </div>
+        <h1>BÁO CÁO DOANH THU NĂM @Model.Nam</h1>
+        <p>
+            Kỳ báo cáo: từ 01/01/@Model.Nam đến @(Model.Nam == ngayLap.Year ? "ngày lập báo cáo" : $"31/12/{Model.Nam}")
+            · So sánh cùng kỳ năm @namTruoc<br />
+            Doanh thu ghi nhận theo đơn đã giao và đã thanh toán, tính theo ngày thanh toán.
+        </p>
+    </header>
+
+    <div class="tieu-de-trang d-print-none">
         <div>
             <h1>Báo cáo doanh thu</h1>
             <p>Chỉ tính đơn đã giao và đã thanh toán, xếp theo ngày thanh toán. So sánh với năm @namTruoc.</p>
@@ -33,11 +51,14 @@
                 }
             </select>
             <button type="submit" class="btn btn-primary">Xem</button>
+            <button type="button" class="btn btn-outline-secondary text-nowrap" id="nutInBaoCao">
+                <i class="fa-solid fa-print me-1"></i>In báo cáo
+            </button>
         </form>
     </div>
 
     <!-- ===== 3 chỉ số cả năm ===== -->
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4 hang-chi-so">
         <div class="col-md-4">
             <div class="the-chi-so">
                 <span class="icon-chi-so"><i class="fa-solid fa-sack-dollar"></i></span>
@@ -230,10 +251,38 @@
             </section>
         </div>
     </div>
+
+    <!-- ===== Ký tên: CHỈ HIỆN KHI IN ===== -->
+    <div class="ky-ten d-none d-print-grid">
+        <p class="ngay-ky">Ngày @ngayLap.Day.ToString("00") tháng @ngayLap.Month.ToString("00") năm @ngayLap.Year</p>
+        <div>
+            <strong>Người lập biểu</strong>
+            <em>(Ký, ghi rõ họ tên)</em>
+        </div>
+        <div>
+            <strong>Chủ cửa hàng</strong>
+            <em>(Ký, ghi rõ họ tên)</em>
+        </div>
+    </div>
 </div>
 
 @section Scripts {
     <script>
+        // In báo cáo: mở bảng số liệu theo tháng (đang thu gọn) để in đủ số liệu, in xong trả lại như cũ
+        (function () {
+            const bangThang = document.querySelector('.bang-so-lieu');
+            let dangMo = false;
+            window.addEventListener('beforeprint', function () {
+                if (!bangThang) return;
+                dangMo = bangThang.open;
+                bangThang.open = true;
+            });
+            window.addEventListener('afterprint', function () {
+                if (bangThang) bangThang.open = dangMo;
+            });
+            document.getElementById('nutInBaoCao').addEventListener('click', function () { window.print(); });
+        })();
+
         // Tooltip biểu đồ: rê chuột hoặc dùng phím Tab vào 1 tháng → hiện doanh thu 2 năm của tháng đó
         (function () {
             const bieuDo = document.getElementById('bieuDoDoanhThu');

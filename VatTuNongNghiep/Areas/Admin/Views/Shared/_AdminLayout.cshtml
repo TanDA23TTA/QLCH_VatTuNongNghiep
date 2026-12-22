@@ -19,7 +19,7 @@
 <body>
     <div class="admin-khung">
         <!-- ===== Menu trái: màn hình lớn luôn hiện, điện thoại thành ngăn trượt (offcanvas) ===== -->
-        <aside class="admin-sidebar offcanvas-lg offcanvas-start" id="menuQuanTri" tabindex="-1" aria-label="Menu quản trị">
+        <aside class="admin-sidebar offcanvas-lg offcanvas-start d-print-none" id="menuQuanTri" tabindex="-1" aria-label="Menu quản trị">
             <div class="sidebar-trong">
                 <div class="d-flex align-items-center justify-content-between">
                     <a class="admin-logo" asp-area="Admin" asp-controller="Home" asp-action="Index">
@@ -65,7 +65,7 @@
 
         <!-- ===== Phần nội dung bên phải ===== -->
         <div class="admin-noidung">
-            <header class="admin-topbar">
+            <header class="admin-topbar d-print-none">
                 <button type="button" class="nut-mo-menu d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#menuQuanTri"
                         aria-controls="menuQuanTri" aria-label="Mở menu">
                     <i class="fa-solid fa-bars"></i>
@@ -100,7 +100,7 @@
                 @RenderBody()
             </main>
 
-            <footer class="admin-footer">&copy; 2026 Vật Tư Nông Nghiệp – Hệ thống quản lý cửa hàng</footer>
+            <footer class="admin-footer d-print-none">&copy; 2026 Vật Tư Nông Nghiệp – Hệ thống quản lý cửa hàng</footer>
         </div>
     </div>
 

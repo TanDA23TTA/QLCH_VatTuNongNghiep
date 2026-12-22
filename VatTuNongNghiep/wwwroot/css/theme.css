@@ -499,6 +499,11 @@ a:hover {
   border-bottom-width: 0;
 }
 
+/* Bảng nằm cuối thẻ (không có chân thẻ): bo góc dưới theo thẻ, để nền ô bảng không đè lên góc bo */
+.card > .table-responsive:last-child {
+  border-radius: 0 0 var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius);
+}
+
 /* ---------- 8. Nhãn (badge) ---------- */
 .badge {
   --bs-badge-font-weight: 600;
