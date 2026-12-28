@@ -2,6 +2,24 @@
 
 Đồ án chuyên ngành – Đại học Trà Vinh. Xây dựng bằng **ASP.NET Core MVC (.NET 9)**, **SQL Server**, **Entity Framework Core** (Database First), giao diện **Bootstrap 5** + icon **Font Awesome 6** + font **Be Vietnam Pro** (tất cả tải sẵn trong project, không cần Internet).
 
+## Trạng thái: đã hoàn thành (28/12/2026)
+
+Đã làm xong cả 4 tiến độ theo kế hoạch và đối chiếu lại đủ các yêu cầu của đề tài:
+
+- **Phần quản trị:**
+  - danh mục nhóm sản phẩm, thương hiệu, thành phần, công dụng, nhóm cây trồng;
+  - sản phẩm phân bón kèm thành phần, công dụng, thời điểm và khối lượng bón theo cây trồng;
+  - đơn hàng, giao hàng qua đơn vị vận chuyển (hành trình qua các trạm), khách hàng, nhà cung cấp và phiếu nhập kho;
+  - báo cáo doanh thu và nhập – xuất – tồn theo quý / năm, in được khổ A4.
+- **Phần người dùng:** xem, tìm, lọc sản phẩm theo nhóm, thương hiệu, công dụng, cây trồng; giỏ hàng (Session + Cookie); đặt hàng; thanh toán mô phỏng; theo dõi đơn và hành trình giao hàng.
+- **Kỹ thuật:**
+  - hai giao diện (Master page) riêng cho người dùng và quản trị;
+  - phân quyền 2 nhóm Admin / Khách hàng;
+  - mật khẩu lưu dạng băm;
+  - số liệu báo cáo tính bằng **stored procedure T-SQL**.
+
+Ảnh và thông tin của các sản phẩm mẫu lấy theo sản phẩm đang bán trên thị trường, chỉ dùng làm ví dụ minh họa (đề tài cho phép).
+
 ## Tiến độ 2 (09/11 – 15/11) – đã hoàn thành
 
 - Khung dự án MVC, solution `.sln` mở bằng Visual Studio.
@@ -25,7 +43,7 @@ Phần người dùng (không cần đăng nhập):
 - **Chi tiết sản phẩm**: ảnh, giá, tồn kho, mô tả, hướng dẫn sử dụng, bảng thành phần (vd. Đạm 20%), nhãn công dụng, bảng hướng dẫn bón theo cây trồng, sản phẩm cùng nhóm.
 - **Giỏ hàng** lưu bằng **Session**, có bản sao trong **Cookie** 7 ngày (tắt trình duyệt mở lại vẫn còn giỏ): thêm, sửa số lượng, xóa; không cho vượt số lượng tồn kho; số món hiện trên menu.
 
-## Tiến độ 4 (21/12 – 27/12) – đã hoàn thành
+## Tiến độ 4 (21/12 – 27/12, hoàn thiện thêm đến 28/12) – đã hoàn thành
 
 Phần người dùng (khách hàng đăng nhập):
 
@@ -129,7 +147,7 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
 └── VatTuNongNghiep/              Project ASP.NET Core MVC
     ├── Areas/Admin/              Phần quản trị (Controllers, Models, Views, _AdminLayout)
     ├── Controllers/              Phần người dùng (Home, Account, SanPham, GioHang, DatHang, DonHang)
-    ├── Helpers/                  Hằng số, sinh mã tự động, tạo tài khoản Admin, xử lý ảnh, giỏ hàng, xử lý đơn hàng, định dạng tiền/số/ngày
+    ├── Helpers/                  Hằng số, sinh mã tự động, tạo tài khoản Admin, xử lý ảnh, giỏ hàng, xử lý đơn hàng, gọi stored procedure báo cáo, định dạng tiền/số/ngày
     ├── Models/                   Class sinh từ database (scaffold) + ViewModels
     ├── ViewComponents/           Menu danh mục trên đầu trang người dùng
     ├── Views/                    Giao diện người dùng (_Layout)
