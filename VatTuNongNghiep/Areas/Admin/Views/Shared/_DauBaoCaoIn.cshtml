@@ -1,0 +1,16 @@
+@model ThongTinInVM
+@* Đầu báo cáo kiểu chứng từ – CHỈ HIỆN KHI IN (dùng chung các trang báo cáo, thay cho tiêu đề trang + bộ lọc) *@
+<header class="dau-bao-cao d-none d-print-block">
+    <div class="dong-don-vi">
+        <div>
+            <strong>CỬA HÀNG VẬT TƯ NÔNG NGHIỆP</strong>
+            <div>Chuyên phân bón cây trồng</div>
+        </div>
+        <div class="text-end">Ngày lập: @DateTime.Now.NgayGio()</div>
+    </div>
+    <h1>@Model.TieuDe</h1>
+    <p>
+        Kỳ báo cáo: @Model.KyBaoCao<br />
+        @Model.GhiChu
+    </p>
+</header>

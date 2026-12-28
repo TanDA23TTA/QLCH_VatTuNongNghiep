@@ -1,0 +1,120 @@
+@model NhapXuatTonVM
+@{
+    ViewData["Title"] = $"Báo cáo nhập – xuất – tồn {Model.TenKy}";   // cũng là tên file khi in ra PDF
+    var thongTinIn = new ThongTinInVM($"BÁO CÁO NHẬP – XUẤT – TỒN KHO {Model.TenKy.ToUpper()}",
+        ThongTinInVM.Ky(Model.TuNgay, Model.DenNgay),
+        "Số lượng theo đơn vị tính của sản phẩm. Xuất = đơn hàng không bị hủy, tính theo ngày đặt.");
+    int stt = 0;
+
+    // Ô số lượng nhập / xuất: không phát sinh thì ghi gạch ngang cho dễ nhìn
+    void SoPhatSinh(int so)
+    {
+        if (so == 0)
+        {
+            <span class="text-body-secondary">–</span>
+            return;
+        }
+        <text>@so</text>
+    }
+}
+
+<div class="trang-bao-cao">
+    <partial name="_DauBaoCaoIn" model="thongTinIn" />
+
+    <div class="tieu-de-trang d-print-none">
+        <div>
+            <h1>Báo cáo nhập – xuất – tồn</h1>
+            <p>Số lượng tồn đầu kỳ, nhập, xuất, tồn cuối kỳ của từng sản phẩm @Model.TenKy (@ThongTinInVM.Ky(Model.TuNgay, Model.DenNgay)).</p>
+        </div>
+        <!-- Chọn năm + kỳ (cả năm hoặc 1 quý) -->
+        <form asp-action="Index" method="get" class="d-flex flex-wrap gap-2">
+            <select name="nam" class="form-select w-auto" aria-label="Chọn năm">
+                @foreach (var n in Model.DsNam)
+                {
+                    <option value="@n" selected="@(n == Model.Nam)">Năm @n</option>
+                }
+            </select>
+            <select name="quy" class="form-select w-auto" aria-label="Chọn kỳ">
+                <option value="">Cả năm</option>
+                @for (int q = 1; q <= 4; q++)
+                {
+                    <option value="@q" selected="@(q == Model.Quy)">Quý @q</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">Xem</button>
+            <partial name="_NutInBaoCao" />
+        </form>
+    </div>
+
+    @if (Model.SoDongAm > 0)
+    {
+        <div class="alert alert-warning d-print-none" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            Có @Model.SoDongAm sản phẩm ra số tồn âm. Thường do số lượng tồn bị sửa trực tiếp ở trang <strong>Sửa sản phẩm</strong>
+            thay vì lập phiếu nhập – hãy dùng <strong>Phiếu nhập kho</strong> để tăng tồn.
+        </div>
+    }
+
+    <section class="card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="h6 mb-0">Nhập – xuất – tồn @Model.TenKy</h2>
+            <span class="small text-body-secondary">@Model.SoCoPhatSinh / @Model.Dongs.Count sản phẩm có phát sinh</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 bang-nxt">
+                <thead>
+                    <tr>
+                        <th class="cot-stt">STT</th>
+                        <th>Sản phẩm</th>
+                        <th>Đơn vị tính</th>
+                        <th class="text-end">Tồn đầu kỳ</th>
+                        <th class="text-end">Nhập</th>
+                        <th class="text-end">Tiền nhập</th>
+                        <th class="text-end">Xuất</th>
+                        <th class="text-end">Tồn cuối kỳ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Dongs)
+                    {
+                        <tr>
+                            <td class="cot-stt">@(++stt)</td>
+                            <td>
+                                <div>@d.TenSp</div>
+                                <div class="small text-body-secondary">@d.Masp · @d.TenNhom</div>
+                            </td>
+                            <td class="text-nowrap">@d.DonViTinh</td>
+                            <td class="text-end @(d.TonDau < 0 ? "text-danger fw-semibold" : "")">@d.TonDau</td>
+                            <td class="text-end">@{ SoPhatSinh(d.Nhap); }</td>
+                            <td class="text-end text-nowrap">
+                                @if (d.TienNhap > 0)
+                                {
+                                    <text>@d.TienNhap.Tien()</text>
+                                }
+                                else
+                                {
+                                    <span class="text-body-secondary">–</span>
+                                }
+                            </td>
+                            <td class="text-end">@{ SoPhatSinh(d.Xuat); }</td>
+                            <td class="text-end fw-semibold @(d.TonCuoi <= 0 ? "text-danger" : "")">@d.TonCuoi</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="5">Cộng tiền nhập trong kỳ</th>
+                        <th class="text-end text-nowrap">@Model.TongTienNhap.Tien()</th>
+                        <th colspan="2"></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+    <p class="small text-body-secondary mt-3 mb-0">
+        Tồn cuối kỳ = Tồn đầu kỳ + Nhập − Xuất. Tồn được tính ngược từ số tồn hiện tại theo các phiếu nhập và đơn hàng phát sinh sau kỳ.
+        Không cộng số lượng giữa các sản phẩm vì mỗi sản phẩm có đơn vị tính khác nhau.
+    </p>
+
+    <partial name="_KyTenIn" />
+</div>

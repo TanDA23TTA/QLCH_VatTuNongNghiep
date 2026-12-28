@@ -40,6 +40,7 @@ Phần quản trị:
 - **Khách hàng**: tìm theo mã / họ tên (không dấu) / SĐT / tên đăng nhập / email, lọc trạng thái tài khoản; chi tiết khách (liên hệ, tài khoản, số đơn, tổng tiền đã mua, các đơn đã đặt); **khóa / mở khóa tài khoản** (khách bị khóa không đăng nhập, không đặt hàng được – kể cả đang đăng nhập sẵn). Không xóa khách để giữ lịch sử đơn hàng.
 - **Phiếu nhập kho**: lập phiếu nhiều sản phẩm (tự tính tổng tiền), lưu xong **cộng tồn kho**; phiếu nhập không sửa/xóa (giữ lịch sử kho).
 - **Báo cáo doanh thu theo quý / năm**: chọn năm; doanh thu, số đơn, giá trị trung bình mỗi đơn so với năm trước; biểu đồ cột 12 tháng (so sánh 2 năm); bảng theo quý; sản phẩm bán chạy. Chỉ tính đơn **Đã giao + Đã thanh toán**, theo ngày thanh toán. Nút **In báo cáo** → bản in khổ A4 (đầu báo cáo có tên cửa hàng, kỳ báo cáo, ngày lập; đủ bảng 12 tháng; chỗ ký Người lập biểu / Chủ cửa hàng), lưu được thành PDF.
+- **Báo cáo nhập – xuất – tồn** theo quý / năm: mỗi sản phẩm có tồn đầu kỳ, số lượng nhập (+ tiền nhập), xuất, tồn cuối kỳ. Nhập = phiếu nhập kho; xuất = đơn hàng không bị hủy (tính theo ngày đặt, vì kho bị trừ lúc đặt). Tồn được **tính ngược từ tồn hiện tại**: tồn cuối kỳ = tồn hiện tại − nhập sau kỳ + xuất sau kỳ; tồn đầu kỳ = tồn cuối kỳ − nhập trong kỳ + xuất trong kỳ. Có nút **In báo cáo** (bản in A4 như báo cáo doanh thu).
 - **Tổng quan**: thêm số đơn chờ xác nhận và doanh thu tháng này.
 
 Luồng trạng thái đơn: **Chờ xác nhận → Đã xác nhận → Đang giao → Đã giao** (hoặc **Đã hủy**).
@@ -67,7 +68,7 @@ Luồng trạng thái đơn: **Chờ xác nhận → Đã xác nhận → Đang 
 1. `Database/QL_VatTuNongNghiep.sql` – tạo database `QL_VatTuNongNghiep` và 19 bảng.
 2. `Database/DuLieuMau.sql` – dữ liệu mẫu:
    - các danh mục + **32 sản phẩm** (mỗi nhóm phân 4 sản phẩm) kèm thành phần, công dụng, hướng dẫn bón; ảnh có sẵn trong `wwwroot/images/sanpham/` – SP001–SP008 là ảnh chụp, SP009–SP032 là **ảnh minh họa** (tên file `SPxxx_minhhoa.webp`, góc ảnh ghi "Ảnh minh họa"), muốn thay ảnh thật thì vào **Sửa sản phẩm** chọn ảnh mới;
-   - **5 đơn vị vận chuyển** (GHN, Viettel Post, VNPost, J&T, GHTK), **4 nhà cung cấp**, **23 phiếu nhập**;
+   - **5 đơn vị vận chuyển** (GHN, Viettel Post, VNPost, J&T, GHTK), **4 nhà cung cấp**, **23 phiếu nhập** (số lượng nhập khớp với đơn hàng mẫu và tồn kho → báo cáo nhập – xuất – tồn không bị tồn âm);
    - tài khoản **admin** + **5 khách hàng**, **85 đơn hàng** từ 01/2025 đến 12/2026 kèm phiếu giao và hành trình → trang **Báo cáo doanh thu** có số liệu đủ các quý của 2 năm. Vài đơn tháng 12/2026 đang ở trạng thái chờ xác nhận / đã xác nhận / đang giao để thử quy trình.
 
    Chạy lại nhiều lần vẫn an toàn, không ghi đè dữ liệu đã sửa. Đơn hàng, phiếu nhập mẫu là **lịch sử**, không làm thay đổi tồn kho. Mã mẫu của phần bán hàng / nhập hàng bắt đầu từ 101 (DH101, PN101…) để không trùng dữ liệu nhập trên web.
@@ -112,9 +113,10 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
 8. Đăng nhập `khachhang1` → thêm sản phẩm vào giỏ → **Đặt hàng** (chọn tiền mặt hoặc chuyển khoản) → trang chi tiết đơn; menu tài khoản → **Đơn hàng của tôi** (lọc trạng thái, xem hành trình giao hàng của đơn cũ); hủy đơn vừa đặt → tồn kho được hoàn lại.
 9. Đăng nhập `admin` → **Đơn hàng** → mở đơn *Chờ xác nhận* → **Xác nhận** → **Tạo phiếu giao** (chọn đơn vị vận chuyển, mã vận đơn) → **Cập nhật hành trình** (Đến trạm trung chuyển…, rồi *Giao thành công*) → đơn chuyển *Đã giao*.
 10. **Phiếu nhập kho** → lập phiếu 2 sản phẩm → tồn kho trong danh sách sản phẩm tăng đúng số lượng nhập.
-11. **Báo cáo doanh thu** → đổi năm 2025 / 2026; rê chuột lên cột biểu đồ để xem số liệu từng tháng; mở "Xem bảng số liệu theo tháng"; bấm **In báo cáo** → chọn "Lưu dưới dạng PDF" (nên bỏ chọn "Đầu trang và chân trang" trong Cài đặt khác).
-12. **Khách hàng** → gõ `nguyen` (không dấu) → mở khách `khachhang1` → **Khóa tài khoản** → đăng nhập `khachhang1` báo *Tài khoản đã bị khóa* → **Mở khóa** lại.
-13. Thu nhỏ cửa sổ trình duyệt (hoặc F12 → chế độ điện thoại): phía người dùng có nút **Bộ lọc** trượt ra; phía quản trị có nút menu (ba gạch) mở menu trái.
+11. **Báo cáo → Doanh thu** → đổi năm 2025 / 2026; rê chuột lên cột biểu đồ để xem số liệu từng tháng; mở "Xem bảng số liệu theo tháng"; bấm **In báo cáo** → chọn "Lưu dưới dạng PDF" (nên bỏ chọn "Đầu trang và chân trang" trong Cài đặt khác).
+12. **Báo cáo → Nhập – xuất – tồn** → chọn năm 2026, Quý 4 → tồn cuối kỳ khớp cột Tồn ở danh sách sản phẩm; đổi sang Quý 3 → tồn cuối Quý 3 bằng tồn đầu Quý 4; bấm **In báo cáo**.
+13. **Khách hàng** → gõ `nguyen` (không dấu) → mở khách `khachhang1` → **Khóa tài khoản** → đăng nhập `khachhang1` báo *Tài khoản đã bị khóa* → **Mở khóa** lại.
+14. Thu nhỏ cửa sổ trình duyệt (hoặc F12 → chế độ điện thoại): phía người dùng có nút **Bộ lọc** trượt ra; phía quản trị có nút menu (ba gạch) mở menu trái.
 
 ## Cấu trúc thư mục
 
@@ -130,7 +132,7 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
     ├── Views/                    Giao diện người dùng (_Layout)
     ├── wwwroot/
     │   ├── css/                  theme.css (dùng chung), site.css (người dùng), admin.css (quản trị)
-    │   ├── js/                   o-so-luong.js (ô số lượng −/+), hop-xac-nhan.js (hộp xác nhận)
+    │   ├── js/                   o-so-luong.js (ô số lượng −/+), hop-xac-nhan.js (hộp xác nhận), in-bao-cao.js (nút In báo cáo)
     │   ├── images/               logo.svg, ảnh sản phẩm (sanpham/)
     │   └── lib/                  Bootstrap, jQuery, Font Awesome, font Be Vietnam Pro
     └── Program.cs, appsettings.json

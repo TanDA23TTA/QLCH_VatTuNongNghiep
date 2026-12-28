@@ -1,0 +1,15 @@
+@* Phần ký tên cuối báo cáo – CHỈ HIỆN KHI IN (dùng chung các trang báo cáo) *@
+@{
+    var homNay = DateTime.Now;
+}
+<div class="ky-ten d-none d-print-grid">
+    <p class="ngay-ky">Ngày @homNay.Day.ToString("00") tháng @homNay.Month.ToString("00") năm @homNay.Year</p>
+    <div>
+        <strong>Người lập biểu</strong>
+        <em>(Ký, ghi rõ họ tên)</em>
+    </div>
+    <div>
+        <strong>Chủ cửa hàng</strong>
+        <em>(Ký, ghi rõ họ tên)</em>
+    </div>
+</div>

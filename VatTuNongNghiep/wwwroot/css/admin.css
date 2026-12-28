@@ -965,6 +965,32 @@ a.ten:hover {
     display: none;
   }
 
+  /* Bảng nhập – xuất – tồn nhiều cột: chữ nhỏ, ô hẹp để vừa khổ A4 dọc */
+  .bang-nxt {
+    font-size: 9pt;
+  }
+
+  .bang-nxt .small {
+    font-size: 0.85em;              /* .small của theme là cỡ cố định → nhỏ theo bảng */
+  }
+
+  .bang-nxt > :not(caption) > * > * {
+    padding: 0.3rem 0.45rem;
+  }
+
+  .bang-nxt > thead > tr > th {
+    white-space: normal;
+  }
+
+  /* Dòng "Cộng" chỉ in 1 lần ở cuối bảng (mặc định trình duyệt lặp <tfoot> ở mọi trang) */
+  .bang-nxt tfoot {
+    display: table-row-group;
+  }
+
+  .bang-nxt tfoot tr {
+    break-before: avoid;            /* không để dòng "Cộng" rơi lẻ một mình sang trang sau */
+  }
+
   /* Trình duyệt mặc định không in màu nền → bắt in màu cột biểu đồ, chú giải, thanh bán chạy */
   .bieu-do-cot,
   .chu-giai,
