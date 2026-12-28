@@ -68,7 +68,8 @@ Luồng trạng thái đơn: **Chờ xác nhận → Đã xác nhận → Đang 
 
 1. `Database/QL_VatTuNongNghiep.sql` – tạo database `QL_VatTuNongNghiep` và 19 bảng.
 2. `Database/DuLieuMau.sql` – dữ liệu mẫu:
-   - các danh mục + **32 sản phẩm** (mỗi nhóm phân 4 sản phẩm) kèm thành phần, công dụng, hướng dẫn bón; ảnh có sẵn trong `wwwroot/images/sanpham/` (muốn đổi ảnh thì vào **Sửa sản phẩm** chọn ảnh mới);
+   - danh mục: **8 nhóm sản phẩm**, **11 thương hiệu** (Đạm Phú Mỹ, Đạm Cà Mau, Bình Điền, Phân bón Miền Nam, Lâm Thao, Văn Điển, Baconco, Yara, Đồng Gia Trang, An Phát Nông, Hợp Trí), **8 thành phần**, **8 công dụng**, **7 nhóm cây trồng**;
+   - **32 sản phẩm** (mỗi nhóm phân 4 sản phẩm), phần lớn là sản phẩm đang bán trên thị trường, thông tin lấy theo nhãn bao bì. Kèm theo là 85 dòng thành phần, 71 dòng công dụng và 90 dòng hướng dẫn bón theo cây trồng. Mỗi sản phẩm có một ảnh riêng trong `wwwroot/images/sanpham/` (muốn đổi ảnh thì vào **Sửa sản phẩm** chọn ảnh mới). Có 2 sản phẩm hết hàng và vài sản phẩm sắp hết để thử cảnh báo tồn kho;
    - **5 đơn vị vận chuyển** (GHN, Viettel Post, VNPost, J&T, GHTK), **4 nhà cung cấp**, **23 phiếu nhập** (số lượng nhập khớp với đơn hàng mẫu và tồn kho → báo cáo nhập – xuất – tồn không bị tồn âm);
    - tài khoản **admin** + **5 khách hàng**, **85 đơn hàng** từ 01/2025 đến 12/2026 kèm phiếu giao và hành trình → trang **Báo cáo doanh thu** có số liệu đủ các quý của 2 năm. Vài đơn tháng 12/2026 đang ở trạng thái chờ xác nhận / đã xác nhận / đang giao để thử quy trình.
 
