@@ -152,7 +152,7 @@
                         <span class="small text-body-secondary">(@Model.Makh)</span>
                     </dd>
                     <dt>Điện thoại</dt>
-                    <dd><a href="tel:@Model.SoDienThoai">@Model.SoDienThoai</a></dd>
+                    <dd>@Model.SoDienThoai</dd>
                     <dt>Địa chỉ giao</dt>
                     <dd>@(string.IsNullOrEmpty(Model.DiaChi) ? "—" : Model.DiaChi)</dd>
                     @if (!string.IsNullOrEmpty(Model.GhiChu))

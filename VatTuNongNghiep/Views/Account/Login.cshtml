@@ -29,6 +29,11 @@
                         <label asp-for="MatKhau" class="form-label"></label>
                         <input asp-for="MatKhau" class="form-control" autocomplete="current-password" />
                         <span asp-validation-for="MatKhau" class="text-danger small"></span>
+                        <div class="form-text">
+                            Quên mật khẩu? Gọi cửa hàng
+                            <span class="fw-semibold text-nowrap">@ThongTinCuaHang.SoDienThoai</span>
+                            để được đặt lại.
+                        </div>
                     </div>
 
                     <div class="form-check mb-4">

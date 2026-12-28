@@ -103,3 +103,13 @@ public static class ThongTinChuyenKhoan
     public const string SoTaiKhoan = "7400 2050 12345";
     public const string ChuTaiKhoan = "CUA HANG VAT TU NONG NGHIEP";
 }
+
+// Thông tin liên hệ cửa hàng – hiện ở chân trang và trang Đăng nhập (khách quên mật khẩu thì gọi cửa hàng
+// để quản trị đặt lại). Địa chỉ dùng địa chỉ Trường Đại học Trà Vinh.
+public static class ThongTinCuaHang
+{
+    public const string DiaChi = "Số 126 Nguyễn Thiện Thành, phường Hòa Thuận, tỉnh Vĩnh Long";
+    public const string SoDienThoai = "0345 771 031";
+    public const string Email = "tan167205@gmail.com";
+    public const string GioMoCua = "7:00 – 17:00, Thứ Hai – Thứ Bảy";
+}

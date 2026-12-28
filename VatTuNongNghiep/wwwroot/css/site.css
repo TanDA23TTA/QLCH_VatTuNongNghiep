@@ -218,6 +218,17 @@
   text-decoration: underline;
 }
 
+/* Khối Liên hệ: icon cố định bên trái, chữ dài (địa chỉ) xuống dòng thẳng hàng với dòng đầu */
+.footer-nguoidung .lien-he-chan li {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.footer-nguoidung .lien-he-chan i {
+  margin-top: 0.25em;
+  color: var(--vang-400);
+}
+
 .footer-nguoidung .chan-duoi {
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   font-size: var(--co-chu-sm);
