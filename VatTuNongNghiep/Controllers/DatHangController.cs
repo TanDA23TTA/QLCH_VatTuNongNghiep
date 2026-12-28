@@ -30,10 +30,7 @@ public class DatHangController : KhachHangBaseController
 
         var gio = await _gioHang.DocChiTietAsync();
         if (!gio.Dongs.Any())
-        {
-            TempData["Loi"] = "Giỏ hàng đang trống, hãy chọn sản phẩm trước khi đặt hàng.";
-            return RedirectToAction("Index", "GioHang");
-        }
+            return VeGioTrong(gio);
 
         // Điền sẵn SĐT + địa chỉ đã lưu của khách
         var vm = new DatHangVM
@@ -58,10 +55,7 @@ public class DatHangController : KhachHangBaseController
         // Đọc lại giỏ từ Session + giá/tồn mới nhất từ DB (không tin số liệu gửi từ form)
         var gio = await _gioHang.DocChiTietAsync();
         if (!gio.Dongs.Any())
-        {
-            TempData["Loi"] = "Giỏ hàng đang trống, hãy chọn sản phẩm trước khi đặt hàng.";
-            return RedirectToAction("Index", "GioHang");
-        }
+            return VeGioTrong(gio);
 
         if (!PhuongThucThanhToan.DanhSach.Contains(vm.PhuongThucThanhToan))
             ModelState.AddModelError(nameof(vm.PhuongThucThanhToan), "Phương thức thanh toán không hợp lệ.");
@@ -146,6 +140,16 @@ public class DatHangController : KhachHangBaseController
         _gioHang.XoaHet();
         TempData["DonVuaDat"] = maDonHang;
         return RedirectToAction("ChiTiet", "DonHang", new { id = maDonHang });
+    }
+
+    // Giỏ không còn món nào → về trang Giỏ hàng. Nếu do sản phẩm vừa hết hàng thì nêu rõ lý do:
+    // DocChiTietAsync đã bỏ món đó khỏi giỏ nên trang Giỏ hàng không tự biết để báo.
+    private IActionResult VeGioTrong(GioHangVM gio)
+    {
+        TempData["Loi"] = gio.CanhBaos.Any()
+            ? string.Join(" ", gio.CanhBaos) + " Hãy chọn sản phẩm khác để đặt hàng."
+            : "Giỏ hàng đang trống, hãy chọn sản phẩm trước khi đặt hàng.";
+        return RedirectToAction("Index", "GioHang");
     }
 
     // Điền các phần chỉ để hiển thị (họ tên, giỏ hàng, tổng tiền khách đang thấy)
