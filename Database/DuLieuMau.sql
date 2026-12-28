@@ -46,7 +46,10 @@ FROM (VALUES
     ('TH005', N'Lâm Thao',                N'Việt Nam', N'Tỉnh Phú Thọ'),
     ('TH006', N'Văn Điển',                N'Việt Nam', N'TP. Hà Nội'),
     ('TH007', N'Baconco',                 N'Việt Nam', N'TP. Hồ Chí Minh'),
-    ('TH008', N'Yara',                    N'Na Uy',    N'Oslo, Na Uy')
+    ('TH008', N'Yara',                    N'Na Uy',    N'Oslo, Na Uy'),
+    ('TH009', N'Đồng Gia Trang',          N'Việt Nam', NULL),
+    ('TH010', N'An Phát Nông',            N'Việt Nam', NULL),
+    ('TH011', N'Hợp Trí',                 N'Việt Nam', NULL)
 ) AS v (MATHUONGHIEU, TENTHUONGHIEU, QUOCGIA, DIACHI)
 WHERE NOT EXISTS (SELECT 1 FROM THUONGHIEU t WHERE t.MATHUONGHIEU = v.MATHUONGHIEU);
 
@@ -138,8 +141,8 @@ FROM (VALUES
     ('SP012', 'NH002', 'TH006', N'Phân lân nung chảy Văn Điển', N'Bao 50kg', 45, 230000, 'SP012_83bd1c4c.jpg',
      N'Phân lân nung chảy chứa lân, canxi, magie và silic, ít tan trong nước nên không bị rửa trôi, rất hợp đất chua, đất phèn.',
      N'Dùng bón lót là chính. Lúa: 300–400 kg/ha trước khi sạ cấy. Cây công nghiệp lâu năm: 1–2 kg/gốc/năm, bón theo rãnh quanh tán đầu mùa mưa. Cây ăn trái: 1–1,5 kg/gốc sau thu hoạch. Có thể trộn với phân chuồng ủ hoai để bón lót.'),
-    ('SP013', 'NH002', 'TH004', N'Phân Super Lân Miền Nam', N'Bao 50kg', 0, 240000, 'SP013_904a7e6a.jpg',
-     N'Super lân dạng bột, lân hữu hiệu 16%, dễ tan, cây hấp thu nhanh; bổ sung canxi giúp ra rễ, cứng cây, ra hoa tập trung.',
+    ('SP013', 'NH002', 'TH004', N'Phân Supe Lân Long Thành-New dạng hạt', N'Bao 50kg', 0, 240000, 'SP013_904a7e6a.jpg',
+     N'Super lân dạng hạt, lân hữu hiệu 16%, ít bụi, dễ bón; bổ sung canxi giúp ra rễ, cứng cây, ra hoa tập trung.',
      N'Bón lót là chính. Lúa: 250–350 kg/ha. Rau màu: 30–40 kg/1.000 m², trộn đều vào đất khi lên luống. Cây ăn trái: 1 kg/gốc/năm. Không trộn chung với vôi; nên bón vôi trước 7–10 ngày rồi mới bón lân.'),
     ('SP014', 'NH002', 'TH004', N'Phân DAP 18-46 Miền Nam', N'Bao 50kg', 35, 1050000, 'SP014_0a399361.jpg',
      N'Phân DAP (diamoni phốt phát) chứa 18% đạm và 46% lân, tan tốt, giúp cây ra rễ mạnh, đẻ nhánh khỏe và phân hóa mầm hoa.',
@@ -165,8 +168,8 @@ FROM (VALUES
     ('SP021', 'NH005', 'TH003', N'Phân hữu cơ khoáng Bình Điền', N'Bao 25kg', 50, 210000, 'SP021_cc26988a.png',
      N'Phân hữu cơ khoáng kết hợp chất hữu cơ với đạm, lân, kali, vừa nuôi cây vừa cải tạo đất, giúp đất tơi xốp và giữ ẩm tốt.',
      N'Cây ăn trái: 2–3 kg/gốc/lần, 2 lần/năm (sau thu hoạch và trước ra hoa). Cây công nghiệp lâu năm: 1–2 kg/gốc/năm. Rau màu: 100–150 kg/1.000 m² bón lót. Rải quanh tán, xới nhẹ cho phân lẫn vào đất rồi tưới.'),
-    ('SP022', 'NH005', 'TH004', N'Phân trùn quế Miền Nam', N'Bao 25kg', 80, 120000, 'SP022_2f7bcc8c.webp',
-     N'Phân trùn quế nguyên chất, giàu chất hữu cơ và axit humic, không mùi hôi, dùng được cho rau sạch, hoa kiểng và cây con.',
+    ('SP022', 'NH005', 'TH009', N'Phân trùn quế SFARM dạng viên', N'Túi 1kg', 80, 30000, 'SP022_2f7bcc8c.webp',
+     N'Phân trùn quế 100% dạng viên, giàu chất hữu cơ và axit humic, không mùi hôi, không xót rễ, dùng được cho rau sạch, hoa kiểng và cây con.',
      N'Rau màu: trộn 1 phần phân với 3 phần đất khi trồng, hoặc bón thúc 50–100 kg/1.000 m². Cây ăn trái: 2–4 kg/gốc/lần. Cây trồng chậu: 100–200 g/chậu, 1 tháng/lần. Có thể dùng làm giá thể ươm cây con.'),
     ('SP023', 'NH005', 'TH007', N'Phân gà ủ hoai Baconco', N'Bao 25kg', 0, 160000, 'SP023_ccfda6f0.jpg',
      N'Phân gà ủ hoai đã qua xử lý nhiệt và men vi sinh, sạch mầm bệnh, giàu dinh dưỡng, giúp cây ra rễ và đất màu mỡ lâu dài.',
@@ -180,15 +183,15 @@ FROM (VALUES
     ('SP026', 'NH006', 'TH004', N'Phân hữu cơ vi sinh Miền Nam', N'Bao 25kg', 9, 135000, 'SP026_89902bca.jpg',
      N'Phân hữu cơ vi sinh chứa vi sinh vật phân giải lân và xenlulo, bổ sung dinh dưỡng nhẹ, phục hồi đất bạc màu sau nhiều vụ.',
      N'Lúa: 300–400 kg/ha bón lót. Cây ăn trái: 2–3 kg/gốc/lần, 2 lần/năm. Dừa: 3 kg/gốc/năm. Rau màu: 80–100 kg/1.000 m². Bón vào đất ẩm, lấp đất sau khi bón; không phơi phân dưới nắng gắt.'),
-    ('SP027', 'NH007', 'TH004', N'Phân bón lá ra hoa 10-60-10 Miền Nam', N'Gói 500g', 90, 55000, 'SP027_bc8ba63f.webp',
-     N'Phân bón lá giàu lân 10-60-10 kèm Bo, kích thích phân hóa mầm hoa, ra hoa đồng loạt, hạn chế ra đọt non khi xử lý ra hoa.',
+    ('SP027', 'NH007', 'TH010', N'Phân bón lá APN 10-60-10', N'Gói 1kg', 90, 110000, 'SP027_bc8ba63f.webp',
+     N'Phân bón lá giàu lân 10-60-10, tan hoàn toàn trong nước, kích thích phân hóa mầm hoa, ra hoa đồng loạt, hạn chế ra đọt non khi xử lý ra hoa.',
      N'Pha 30–40 g cho bình 16 lít, phun ướt đều hai mặt lá. Cây ăn trái: phun 2–3 lần, cách 7 ngày, giai đoạn chuẩn bị ra hoa. Hoa kiểng: phun trước khi ra nụ 15–20 ngày. Phun lúc sáng sớm hoặc chiều mát.'),
-    ('SP028', 'NH007', 'TH007', N'Phân bón lá nuôi trái 7-5-44', N'Gói 500g', 75, 60000, 'SP028_78bcaa58.jpg',
+    ('SP028', 'NH007', 'TH011', N'Phân bón lá nuôi trái 7-5-44', N'Gói 500g', 75, 60000, 'SP028_78bcaa58.jpg',
      N'Phân bón lá giàu kali 7-5-44 giúp trái lớn nhanh, chắc ruột, tăng độ ngọt và màu sắc, dùng giai đoạn nuôi trái đến trước thu hoạch.',
      N'Pha 30–40 g cho bình 16 lít. Cây ăn trái: phun 3–4 lần, 10 ngày/lần từ khi trái bằng ngón tay đến trước thu hoạch 15 ngày. Rau ăn quả (dưa, ớt, cà chua): phun 7 ngày/lần khi trái non. Không phun lúc nắng gắt.'),
-    ('SP029', 'NH007', 'TH008', N'Phân bón lá Yara 20-20-20+TE', N'Gói 1kg', 30, 145000, 'SP029_ddc616a8.jpg',
-     N'Phân bón lá cân đối 20-20-20 bổ sung kẽm và bo, tan nhanh, giúp cây phục hồi sau thu hoạch, sau ngập úng hoặc khi thời tiết bất lợi.',
-     N'Pha 30–50 g cho bình 16 lít, phun 7–10 ngày/lần. Lúa: phun giai đoạn đẻ nhánh và trước trổ. Rau màu: phun 2–3 lần trong vụ. Cây ăn trái: phun khi ra đọt non. Có thể pha chung với đa số thuốc bảo vệ thực vật (thử trước lượng nhỏ).'),
+    ('SP029', 'NH007', 'TH008', N'Phân bón lá YaraVita Bud Booster', N'Gói 20g', 30, 25000, 'SP029_ddc616a8.jpg',
+     N'Phân bón lá NPK 5-5-5 bổ sung magie, giàu kẽm (10%) và bo (5%), giúp phân hóa mầm hoa, tăng sức sống hạt phấn, đậu trái tốt.',
+     N'Pha 1 gói 20 g cho bình 16 lít (liều tham khảo, làm theo hướng dẫn trên bao bì), phun ướt đều hai mặt lá. Cây ăn trái: phun trước ra hoa và khi hoa nhú. Rau màu: phun trước ra hoa. Lúa: phun trước trổ. Phun lúc sáng sớm hoặc chiều mát.'),
     ('SP030', 'NH008', 'TH008', N'Phân Canxi Nitrat Yara Calcinit', N'Bao 25kg', 22, 560000, 'SP030_12862d4e.jpg',
      N'Canxi nitrat tan hoàn toàn, cung cấp canxi dễ hấp thu và đạm nitrat, giúp chống nứt trái, thối đít trái, tăng độ cứng vỏ trái.',
      N'Cây ăn trái: 0,3–0,5 kg/gốc/lần, hòa nước tưới, 2–3 lần giai đoạn nuôi trái. Rau ăn quả (cà chua, ớt, dưa): 3–5 kg/1.000 m², tưới 10 ngày/lần. Phun lá: 50 g/bình 16 lít. Không trộn với phân chứa lân hoặc sunphat đậm đặc.'),
@@ -233,9 +236,9 @@ FROM (VALUES
     ('SP024', 'TP008', 15.00), ('SP024', 'TP002', 1.00),
     ('SP025', 'TP008', 20.00),
     ('SP026', 'TP008', 20.00), ('SP026', 'TP001', 1.00), ('SP026', 'TP002', 1.00), ('SP026', 'TP003', 1.00),
-    ('SP027', 'TP001', 10.00), ('SP027', 'TP002', 60.00), ('SP027', 'TP003', 10.00), ('SP027', 'TP007', 300.00),
+    ('SP027', 'TP001', 10.00), ('SP027', 'TP002', 60.00), ('SP027', 'TP003', 10.00),
     ('SP028', 'TP001', 7.00), ('SP028', 'TP002', 5.00), ('SP028', 'TP003', 44.00),
-    ('SP029', 'TP001', 20.00), ('SP029', 'TP002', 20.00), ('SP029', 'TP003', 20.00), ('SP029', 'TP006', 500.00), ('SP029', 'TP007', 200.00),
+    ('SP029', 'TP001', 5.00), ('SP029', 'TP002', 5.00), ('SP029', 'TP003', 5.00), ('SP029', 'TP005', 1.00),
     ('SP030', 'TP001', 15.50), ('SP030', 'TP004', 26.50),
     ('SP031', 'TP005', 16.00),
     ('SP032', 'TP006', 900.00), ('SP032', 'TP007', 950.00)
@@ -274,7 +277,7 @@ FROM (VALUES
     ('SP026', 'CD007'), ('SP026', 'CD001'),
     ('SP027', 'CD003'), ('SP027', 'CD004'),
     ('SP028', 'CD005'), ('SP028', 'CD006'),
-    ('SP029', 'CD002'), ('SP029', 'CD008'),
+    ('SP029', 'CD003'), ('SP029', 'CD004'),
     ('SP030', 'CD004'), ('SP030', 'CD006'), ('SP030', 'CD008'),
     ('SP031', 'CD008'), ('SP031', 'CD002'),
     ('SP032', 'CD003'), ('SP032', 'CD004')
@@ -365,9 +368,9 @@ FROM (VALUES
     ('NC007', 'SP027', N'Trước khi ra nụ 15–20 ngày', 30.00, N'g/bình 16 lít'),
     ('NC002', 'SP028', N'Nuôi trái, 10 ngày/lần, ngừng trước thu hoạch 15 ngày', 35.00, N'g/bình 16 lít'),
     ('NC005', 'SP028', N'Rau ăn quả, 7 ngày/lần khi có trái non', 30.00, N'g/bình 16 lít'),
-    ('NC001', 'SP029', N'Đẻ nhánh và trước trổ', 40.00, N'g/bình 16 lít'),
-    ('NC005', 'SP029', N'2–3 lần trong vụ, 7–10 ngày/lần', 35.00, N'g/bình 16 lít'),
-    ('NC002', 'SP029', N'Khi ra đọt non', 45.00, N'g/bình 16 lít'),
+    ('NC001', 'SP029', N'Trước trổ 5–7 ngày', 20.00, N'g/bình 16 lít'),
+    ('NC005', 'SP029', N'Trước ra hoa 7–10 ngày', 20.00, N'g/bình 16 lít'),
+    ('NC002', 'SP029', N'Trước ra hoa và khi hoa nhú', 20.00, N'g/bình 16 lít'),
     ('NC002', 'SP030', N'Nuôi trái, 2–3 lần, hòa nước tưới', 0.40, N'kg/gốc'),
     ('NC005', 'SP030', N'Rau ăn quả, 10 ngày/lần', 4.00, N'kg/1.000 m²'),
     ('NC003', 'SP031', N'2 lần/năm cùng phân NPK', 0.25, N'kg/gốc'),
@@ -1235,6 +1238,6 @@ DELETE FROM SANPHAM       WHERE MASP BETWEEN 'SP001' AND 'SP032';
 DELETE FROM NHOMCAYTRONG WHERE MANHOMCAY    IN ('NC001','NC002','NC003','NC004','NC005','NC006','NC007');
 DELETE FROM CONGDUNG     WHERE MACONGDUNG   IN ('CD001','CD002','CD003','CD004','CD005','CD006','CD007','CD008');
 DELETE FROM THANHPHAN    WHERE MATHANHPHAN  IN ('TP001','TP002','TP003','TP004','TP005','TP006','TP007','TP008');
-DELETE FROM THUONGHIEU   WHERE MATHUONGHIEU IN ('TH001','TH002','TH003','TH004','TH005','TH006','TH007','TH008');
+DELETE FROM THUONGHIEU   WHERE MATHUONGHIEU IN ('TH001','TH002','TH003','TH004','TH005','TH006','TH007','TH008','TH009','TH010','TH011');
 DELETE FROM NHOMSANPHAM  WHERE MANHOM       IN ('NH001','NH002','NH003','NH004','NH005','NH006','NH007','NH008');
 */
