@@ -153,6 +153,23 @@
                     </dd>
                 </dl>
             </div>
+
+            <!-- Đặt lại mật khẩu khi khách quên: ô hiện rõ chữ để quản trị đọc lại cho khách qua điện thoại -->
+            <div class="card-footer">
+                <form asp-action="DatLaiMatKhau" asp-route-id="@Model.Makh" method="post" data-xac-nhan data-kieu="thuong"
+                      data-tieu-de="Đặt lại mật khẩu cho @Model.TenDangNhap?"
+                      data-noi-dung="Mật khẩu cũ của khách sẽ không dùng được nữa. Sau khi lưu, hãy báo mật khẩu mới cho khách qua số @Model.SoDienThoai."
+                      data-nut-dong-y="Đặt lại mật khẩu">
+                    <label for="matKhauMoi" class="form-label fw-semibold">Đặt lại mật khẩu</label>
+                    <div class="input-group">
+                        <input id="matKhauMoi" name="matKhauMoi" type="text" class="form-control" placeholder="Mật khẩu mới"
+                               required minlength="@DoDaiMatKhau.ToiThieu" maxlength="@DoDaiMatKhau.ToiDa"
+                               autocomplete="off" autocapitalize="off" spellcheck="false">
+                        <button type="submit" class="btn btn-outline-primary"><i class="fa-solid fa-key me-1"></i>Đặt lại</button>
+                    </div>
+                    <div class="form-text">Dùng khi khách quên mật khẩu. Ít nhất @DoDaiMatKhau.ToiThieu ký tự.</div>
+                </form>
+            </div>
         </section>
     </div>
 </div>

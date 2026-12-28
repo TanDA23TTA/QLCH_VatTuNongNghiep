@@ -28,6 +28,13 @@ public static class TrangThaiTaiKhoan
     public static readonly string[] DanhSach = { HoatDong, BiKhoa };
 }
 
+// Độ dài mật khẩu – dùng chung cho Đăng ký và Admin đặt lại mật khẩu khách hàng
+public static class DoDaiMatKhau
+{
+    public const int ToiThieu = 6;
+    public const int ToiDa = 100;
+}
+
 // Gợi ý đơn vị tính của sản phẩm phân bón (người dùng vẫn được gõ đơn vị khác)
 public static class DonViTinh
 {

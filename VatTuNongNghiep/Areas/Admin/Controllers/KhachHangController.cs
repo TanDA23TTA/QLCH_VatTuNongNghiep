@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VatTuNongNghiep.Areas.Admin.Models;
@@ -6,7 +7,8 @@ using VatTuNongNghiep.Models;
 
 namespace VatTuNongNghiep.Areas.Admin.Controllers;
 
-// QUẢN LÝ KHÁCH HÀNG (quản trị): danh sách + tìm kiếm, chi tiết (thông tin, các đơn đã đặt), khóa / mở khóa tài khoản.
+// QUẢN LÝ KHÁCH HÀNG (quản trị): danh sách + tìm kiếm, chi tiết (thông tin, các đơn đã đặt), khóa / mở khóa tài khoản,
+// đặt lại mật khẩu khi khách quên (khách gọi cửa hàng, quản trị đặt mật khẩu mới rồi báo lại cho khách).
 // Khách tự đăng ký tài khoản nên quản trị không thêm khách. Không xóa khách (đơn hàng cũ cần giữ lại
 // cho báo cáo doanh thu) – muốn ngừng phục vụ thì KHÓA tài khoản.
 // URL: /Admin/KhachHang
@@ -15,10 +17,12 @@ public class KhachHangController : AdminBaseController
     private const int SoDongMoiTrang = 10;
 
     private readonly QlVatTuNongNghiepContext _db;
+    private readonly IPasswordHasher<Taikhoan> _hasher;
 
-    public KhachHangController(QlVatTuNongNghiepContext db)
+    public KhachHangController(QlVatTuNongNghiepContext db, IPasswordHasher<Taikhoan> hasher)
     {
         _db = db;
+        _hasher = hasher;
     }
 
     // ===================== DANH SÁCH + TÌM KIẾM =====================
@@ -149,6 +153,36 @@ public class KhachHangController : AdminBaseController
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> MoKhoa(string? id) => DoiTrangThaiAsync(id, TrangThaiTaiKhoan.HoatDong);
+
+    // ===================== ĐẶT LẠI MẬT KHẨU =====================
+    // Khách quên mật khẩu: quản trị nhập mật khẩu mới, lưu dạng BĂM (như lúc đăng ký), rồi báo cho khách qua điện thoại.
+    // Không gửi email/SMS vì chương trình chạy trong mạng nội bộ. Không đổi trạng thái khóa của tài khoản.
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DatLaiMatKhau(string? id, string? matKhauMoi)
+    {
+        if (string.IsNullOrWhiteSpace(matKhauMoi)
+            || matKhauMoi.Length < DoDaiMatKhau.ToiThieu || matKhauMoi.Length > DoDaiMatKhau.ToiDa)
+        {
+            TempData["Loi"] = $"Mật khẩu mới phải dài từ {DoDaiMatKhau.ToiThieu} đến {DoDaiMatKhau.ToiDa} ký tự.";
+            return RedirectToAction(nameof(ChiTiet), new { id });
+        }
+
+        // Chỉ tài khoản vai trò Khách hàng (không đặt lại nhầm mật khẩu Admin)
+        var tk = await _db.Taikhoans
+            .FirstOrDefaultAsync(t => t.Vaitro == VaiTro.KhachHang && t.Khachhangs.Any(k => k.Makh == id));
+        if (tk == null)
+        {
+            TempData["Loi"] = $"Không tìm thấy khách hàng có mã “{id}”.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        tk.Matkhau = _hasher.HashPassword(tk, matKhauMoi);
+        await _db.SaveChangesAsync();
+
+        TempData["ThongBao"] = $"Đã đặt lại mật khẩu cho tài khoản {tk.Tendangnhap}. Hãy báo mật khẩu mới cho khách và nhắc khách giữ kín.";
+        return RedirectToAction(nameof(ChiTiet), new { id });
+    }
 
     private async Task<IActionResult> DoiTrangThaiAsync(string? id, string trangThaiMoi)
     {

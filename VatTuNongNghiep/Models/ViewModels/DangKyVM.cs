@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VatTuNongNghiep.Helpers;
 
 namespace VatTuNongNghiep.Models.ViewModels;
 
@@ -13,7 +14,7 @@ public class DangKyVM
 
     [Display(Name = "Mật khẩu")]
     [Required(ErrorMessage = "Vui lòng nhập mật khẩu.")]
-    [StringLength(100, MinimumLength = 6, ErrorMessage = "Mật khẩu phải có ít nhất 6 ký tự.")]
+    [StringLength(DoDaiMatKhau.ToiDa, MinimumLength = DoDaiMatKhau.ToiThieu, ErrorMessage = "Mật khẩu phải có ít nhất {2} ký tự.")]
     [DataType(DataType.Password)]
     public string MatKhau { get; set; } = "";
 
