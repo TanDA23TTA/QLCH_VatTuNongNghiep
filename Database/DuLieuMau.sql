@@ -159,7 +159,7 @@ FROM (VALUES
     ('SP019', 'NH004', 'TH008', N'Phân NPK YaraMila 16-16-16', N'Bao 50kg', 40, 1150000, 'SP019_a75111ea.jpg',
      N'NPK cân đối 16-16-16 dạng hạt đồng nhất, mỗi hạt đủ cả đạm, lân, kali, phân bố đều trên ruộng, thích hợp nhiều loại cây.',
      N'Cây ăn trái: 1–1,5 kg/gốc/lần, 3–4 lần/năm. Cà phê, hồ tiêu: 0,5–0,8 kg/gốc/lần đầu và giữa mùa mưa. Rau màu: 20–30 kg/1.000 m². Lúa: 150 kg/ha bón thúc. Rải phân khi đất đủ ẩm.'),
-    ('SP020', 'NH004', 'TH006', N'Phân NPK Văn Điển 5-10-3', N'Bao 50kg', 6, 260000, 'SP020_164e445f.jpg',
+    ('SP020', 'NH004', 'TH006', N'Phân NPK Văn Điển 5-10-3', N'Bao 25kg', 6, 260000, 'SP020_164e445f.jpg',
      N'NPK 5-10-3 có thêm canxi và lưu huỳnh, chuyên dùng bón lót cho lúa, ngô, khoai và rau màu, giúp cây ra rễ khỏe từ đầu vụ.',
      N'Dùng bón lót. Lúa: 400–500 kg/ha trước khi cấy hoặc sạ. Bắp, khoai, đậu: 400–600 kg/ha. Rau màu: 40–50 kg/1.000 m² khi làm đất. Trộn đều với đất hoặc bón theo hàng rồi lấp đất.'),
     ('SP021', 'NH005', 'TH003', N'Phân hữu cơ khoáng Bình Điền', N'Bao 25kg', 50, 210000, 'SP021_cc26988a.png',
