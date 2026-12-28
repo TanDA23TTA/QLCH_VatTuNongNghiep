@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using VatTuNongNghiep.Areas.Admin.Models;
 using VatTuNongNghiep.Helpers;
@@ -7,7 +8,8 @@ using VatTuNongNghiep.Models;
 namespace VatTuNongNghiep.Areas.Admin.Controllers;
 
 // BÁO CÁO DOANH THU theo tháng / quý / năm, so với năm trước + sản phẩm bán chạy.
-// Doanh thu chỉ tính đơn đã giao và đã thanh toán, theo ngày thanh toán (XuLyDonHang.CoDoanhThu).
+// Doanh thu chỉ tính đơn đã giao và đã thanh toán, theo ngày thanh toán.
+// Số liệu tính bằng stored procedure T-SQL: sp_DoanhThuTheoThang, sp_SanPhamBanChay (Helpers/ThuTucBaoCao).
 // URL: /Admin/BaoCao?nam=2026
 public class BaoCaoController : AdminBaseController
 {
@@ -22,28 +24,31 @@ public class BaoCaoController : AdminBaseController
 
     public async Task<IActionResult> Index(int? nam)
     {
-        var donCoDoanhThu = _db.Donhangs.AsNoTracking().CoDoanhThu();
-
         // Các năm chọn được: năm có doanh thu + năm hiện tại; năm không hợp lệ → năm hiện tại
-        var dsNam = await donCoDoanhThu.Select(d => d.Ngaythanhtoan!.Value.Year).Distinct().ToListAsync();
+        var dsNam = await _db.Donhangs.CoDoanhThu().Select(d => d.Ngaythanhtoan!.Value.Year).Distinct().ToListAsync();
         dsNam.Add(DateTime.Now.Year);
         dsNam = dsNam.Distinct().OrderByDescending(n => n).ToList();
         int namXem = nam != null && dsNam.Contains(nam.Value) ? nam.Value : DateTime.Now.Year;
 
-        // ----- Doanh thu + số đơn theo từng tháng của năm đang xem và năm trước (GROUP BY trong SQL) -----
-        var tuNgay = new DateTime(namXem - 1, 1, 1);
-        var denNgay = new DateTime(namXem + 1, 1, 1);
-        var theoThang = await donCoDoanhThu
-            .Where(d => d.Ngaythanhtoan >= tuNgay && d.Ngaythanhtoan < denNgay)
-            .GroupBy(d => new { d.Ngaythanhtoan!.Value.Year, d.Ngaythanhtoan.Value.Month })
-            .Select(g => new { g.Key.Year, g.Key.Month, SoDon = g.Count(), DoanhThu = g.Sum(d => d.Tongtien) })
-            .ToListAsync();
+        // ----- Số liệu lấy từ stored procedure (Database/BaoCao_StoredProcedure.sql) -----
+        List<DoanhThuThang> theoThang;      // doanh thu + số đơn từng tháng của năm đang xem và năm trước
+        List<SanPhamBanChayVM> banChay;
+        try
+        {
+            theoThang = await _db.DoanhThuTheoThangAsync(namXem);
+            banChay = await _db.SanPhamBanChayAsync(namXem, SoSanPhamBanChay);
+        }
+        catch (SqlException ex) when (ThuTucBaoCao.ChuaCaiDat(ex))
+        {
+            TempData["Loi"] = ThuTucBaoCao.ThongBaoChuaCaiDat;
+            return RedirectToAction("Index", "Home");
+        }
 
-        var vm = new BaoCaoVM { Nam = namXem, DsNam = dsNam };
+        var vm = new BaoCaoVM { Nam = namXem, DsNam = dsNam, BanChay = banChay };
         for (int thang = 1; thang <= 12; thang++)
         {
-            var nay = theoThang.FirstOrDefault(x => x.Year == namXem && x.Month == thang);
-            var truoc = theoThang.FirstOrDefault(x => x.Year == namXem - 1 && x.Month == thang);
+            var nay = theoThang.FirstOrDefault(x => x.Nam == namXem && x.Thang == thang);
+            var truoc = theoThang.FirstOrDefault(x => x.Nam == namXem - 1 && x.Thang == thang);
             vm.Thangs.Add(new SoLieuKyVM
             {
                 Nhan = $"Tháng {thang}",
@@ -70,27 +75,6 @@ public class BaoCaoController : AdminBaseController
             });
         }
         vm.TinhTruc();
-
-        // ----- Sản phẩm bán chạy trong năm: cộng các dòng chi tiết của đơn có doanh thu -----
-        var dauNam = new DateTime(namXem, 1, 1);
-        var maDonTrongNam = donCoDoanhThu
-            .Where(d => d.Ngaythanhtoan >= dauNam && d.Ngaythanhtoan < denNgay)
-            .Select(d => d.Madh);
-        vm.BanChay = await _db.ChiTietDonHangs
-            .Where(c => maDonTrongNam.Contains(c.Madh))
-            .GroupBy(c => new { c.Masp, c.MaspNavigation.Tensp, c.MaspNavigation.Donvitinh, c.MaspNavigation.Hinhanh })
-            .Select(g => new SanPhamBanChayVM
-            {
-                Masp = g.Key.Masp,
-                TenSp = g.Key.Tensp,
-                DonViTinh = g.Key.Donvitinh,
-                HinhAnh = g.Key.Hinhanh,
-                SoLuong = g.Sum(c => c.Soluong),
-                DoanhThu = g.Sum(c => c.Soluong * c.Dongia)
-            })
-            .OrderByDescending(x => x.DoanhThu)
-            .Take(SoSanPhamBanChay)
-            .ToListAsync();
 
         return View(vm);
     }

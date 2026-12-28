@@ -17,7 +17,8 @@ public class NhapXuatTonVM
     public int SoDongAm => Dongs.Count(d => d.TonDau < 0 || d.TonCuoi < 0);
 }
 
-// Một sản phẩm trong báo cáo: Tồn cuối = Tồn đầu + Nhập − Xuất (số lượng theo đơn vị tính của sản phẩm)
+// Một sản phẩm trong báo cáo – kết quả của sp_NhapXuatTon:
+// Tồn cuối = Tồn đầu + Nhập − Xuất (số lượng theo đơn vị tính của sản phẩm)
 public class DongNhapXuatTonVM
 {
     public string Masp { get; set; } = "";

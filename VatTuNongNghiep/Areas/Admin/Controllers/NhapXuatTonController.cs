@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using VatTuNongNghiep.Areas.Admin.Models;
 using VatTuNongNghiep.Helpers;
@@ -12,6 +13,7 @@ namespace VatTuNongNghiep.Areas.Admin.Controllers;
 //  - Tồn: không có bảng lưu tồn từng ngày nên TÍNH NGƯỢC từ tồn hiện tại (SANPHAM.SOLUONGTON):
 //        Tồn cuối kỳ = Tồn hiện tại − Nhập sau kỳ + Xuất sau kỳ
 //        Tồn đầu kỳ  = Tồn cuối kỳ − Nhập trong kỳ + Xuất trong kỳ
+// Phần tính toán nằm trong stored procedure T-SQL sp_NhapXuatTon (Database/BaoCao_StoredProcedure.sql).
 // URL: /Admin/NhapXuatTon?nam=2026&quy=4   (không có quy = cả năm)
 public class NhapXuatTonController : AdminBaseController
 {
@@ -40,55 +42,15 @@ public class NhapXuatTonController : AdminBaseController
         var tuNgay = new DateTime(namXem, quyXem == null ? 1 : (quyXem.Value - 1) * 3 + 1, 1);
         var denNgay = quyXem == null ? tuNgay.AddYears(1) : tuNgay.AddMonths(3);
 
-        // Nhập trong kỳ / sau kỳ của từng sản phẩm (1 câu GROUP BY, CASE WHEN trong SQL)
-        var nhap = await chiTietNhap
-            .Where(c => c.MaphieuNavigation.Ngaynhap >= tuNgay)
-            .GroupBy(c => c.Masp)
-            .Select(g => new
-            {
-                Masp = g.Key,
-                Trong = g.Sum(c => c.MaphieuNavigation.Ngaynhap < denNgay ? c.Soluongnhap : 0),
-                TienTrong = g.Sum(c => c.MaphieuNavigation.Ngaynhap < denNgay ? c.Soluongnhap * c.Dongianhap : 0),
-                Sau = g.Sum(c => c.MaphieuNavigation.Ngaynhap >= denNgay ? c.Soluongnhap : 0)
-            })
-            .ToDictionaryAsync(x => x.Masp);
-
-        // Xuất trong kỳ / sau kỳ
-        var xuat = await chiTietXuat
-            .Where(c => c.MadhNavigation.Ngaydat >= tuNgay)
-            .GroupBy(c => c.Masp)
-            .Select(g => new
-            {
-                Masp = g.Key,
-                Trong = g.Sum(c => c.MadhNavigation.Ngaydat < denNgay ? c.Soluong : 0),
-                Sau = g.Sum(c => c.MadhNavigation.Ngaydat >= denNgay ? c.Soluong : 0)
-            })
-            .ToDictionaryAsync(x => x.Masp);
-
-        var sanPhams = await _db.Sanphams.AsNoTracking()
-            .OrderBy(s => s.Manhom).ThenBy(s => s.Masp)
-            .Select(s => new { s.Masp, s.Tensp, s.ManhomNavigation.Tennhom, s.Donvitinh, s.Soluongton })
-            .ToListAsync();
-
         var vm = new NhapXuatTonVM { Nam = namXem, Quy = quyXem, DsNam = dsNam, TuNgay = tuNgay, DenNgay = denNgay };
-        foreach (var sp in sanPhams)
+        try
         {
-            var n = nhap.GetValueOrDefault(sp.Masp);
-            var x = xuat.GetValueOrDefault(sp.Masp);
-            int nhapTrong = n?.Trong ?? 0, xuatTrong = x?.Trong ?? 0;
-            int tonCuoi = sp.Soluongton - (n?.Sau ?? 0) + (x?.Sau ?? 0);
-            vm.Dongs.Add(new DongNhapXuatTonVM
-            {
-                Masp = sp.Masp,
-                TenSp = sp.Tensp,
-                TenNhom = sp.Tennhom,
-                DonViTinh = sp.Donvitinh,
-                TonCuoi = tonCuoi,
-                Nhap = nhapTrong,
-                TienNhap = n?.TienTrong ?? 0,
-                Xuat = xuatTrong,
-                TonDau = tonCuoi - nhapTrong + xuatTrong
-            });
+            vm.Dongs = await _db.NhapXuatTonAsync(tuNgay, denNgay);
+        }
+        catch (SqlException ex) when (ThuTucBaoCao.ChuaCaiDat(ex))
+        {
+            TempData["Loi"] = ThuTucBaoCao.ThongBaoChuaCaiDat;
+            return RedirectToAction("Index", "Home");
         }
         return View(vm);
     }

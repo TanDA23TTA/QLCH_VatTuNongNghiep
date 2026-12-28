@@ -74,7 +74,16 @@ public class SoLieuKyVM
     public decimal? TyLeThayDoi => BaoCaoVM.TyLeThayDoi(DoanhThu, DoanhThuNamTruoc);
 }
 
-// 1 dòng "Sản phẩm bán chạy" (xếp theo doanh thu vì mỗi sản phẩm một đơn vị tính khác nhau)
+// 1 dòng kết quả của sp_DoanhThuTheoThang
+public class DoanhThuThang
+{
+    public int Nam { get; set; }
+    public int Thang { get; set; }
+    public int SoDon { get; set; }
+    public decimal DoanhThu { get; set; }
+}
+
+// 1 dòng "Sản phẩm bán chạy" – kết quả của sp_SanPhamBanChay (xếp theo doanh thu vì mỗi sản phẩm một đơn vị tính khác nhau)
 public class SanPhamBanChayVM
 {
     public string Masp { get; set; } = "";

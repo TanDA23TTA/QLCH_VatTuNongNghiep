@@ -41,6 +41,7 @@ Phần quản trị:
 - **Phiếu nhập kho**: lập phiếu nhiều sản phẩm (tự tính tổng tiền), lưu xong **cộng tồn kho**; phiếu nhập không sửa/xóa (giữ lịch sử kho).
 - **Báo cáo doanh thu theo quý / năm**: chọn năm; doanh thu, số đơn, giá trị trung bình mỗi đơn so với năm trước; biểu đồ cột 12 tháng (so sánh 2 năm); bảng theo quý; sản phẩm bán chạy. Chỉ tính đơn **Đã giao + Đã thanh toán**, theo ngày thanh toán. Nút **In báo cáo** → bản in khổ A4 (đầu báo cáo có tên cửa hàng, kỳ báo cáo, ngày lập; đủ bảng 12 tháng; chỗ ký Người lập biểu / Chủ cửa hàng), lưu được thành PDF.
 - **Báo cáo nhập – xuất – tồn** theo quý / năm: mỗi sản phẩm có tồn đầu kỳ, số lượng nhập (+ tiền nhập), xuất, tồn cuối kỳ. Nhập = phiếu nhập kho; xuất = đơn hàng không bị hủy (tính theo ngày đặt, vì kho bị trừ lúc đặt). Tồn được **tính ngược từ tồn hiện tại**: tồn cuối kỳ = tồn hiện tại − nhập sau kỳ + xuất sau kỳ; tồn đầu kỳ = tồn cuối kỳ − nhập trong kỳ + xuất trong kỳ. Có nút **In báo cáo** (bản in A4 như báo cáo doanh thu).
+- Số liệu của 2 báo cáo tính bằng **stored procedure T-SQL** (`Database/BaoCao_StoredProcedure.sql`); app gọi thủ tục qua EF Core `SqlQuery` có tham số (`Helpers/ThuTucBaoCao.cs`).
 - **Tổng quan**: thêm số đơn chờ xác nhận và doanh thu tháng này.
 
 Luồng trạng thái đơn: **Chờ xác nhận → Đã xác nhận → Đang giao → Đã giao** (hoặc **Đã hủy**).
@@ -72,6 +73,7 @@ Luồng trạng thái đơn: **Chờ xác nhận → Đã xác nhận → Đang 
    - tài khoản **admin** + **5 khách hàng**, **85 đơn hàng** từ 01/2025 đến 12/2026 kèm phiếu giao và hành trình → trang **Báo cáo doanh thu** có số liệu đủ các quý của 2 năm. Vài đơn tháng 12/2026 đang ở trạng thái chờ xác nhận / đã xác nhận / đang giao để thử quy trình.
 
    Chạy lại nhiều lần vẫn an toàn, không ghi đè dữ liệu đã sửa. Đơn hàng, phiếu nhập mẫu là **lịch sử**, không làm thay đổi tồn kho. Mã mẫu của phần bán hàng / nhập hàng bắt đầu từ 101 (DH101, PN101…) để không trùng dữ liệu nhập trên web.
+3. `Database/BaoCao_StoredProcedure.sql` – tạo các **stored procedure T-SQL** mà trang báo cáo gọi (`sp_DoanhThuTheoThang`, `sp_SanPhamBanChay`, `sp_NhapXuatTon` + hàm `fn_DonCoDoanhThu`). Chạy lại nhiều lần vẫn an toàn (`CREATE OR ALTER`). Nếu quên chạy, trang báo cáo sẽ báo cần chạy file này. Cuối file có sẵn lệnh `EXEC` để thử trực tiếp trong SSMS.
 
 **2. Kiểm tra chuỗi kết nối** trong `VatTuNongNghiep/appsettings.json`:
 
@@ -122,7 +124,7 @@ Trang Đăng nhập có ô **"Tài khoản dùng thử"** với nút *Điền s�
 
 ```
 ├── VatTuNongNghiep.sln
-├── Database/                     Script tạo CSDL + dữ liệu mẫu
+├── Database/                     Script tạo CSDL, dữ liệu mẫu, stored procedure báo cáo
 └── VatTuNongNghiep/              Project ASP.NET Core MVC
     ├── Areas/Admin/              Phần quản trị (Controllers, Models, Views, _AdminLayout)
     ├── Controllers/              Phần người dùng (Home, Account, SanPham, GioHang, DatHang, DonHang)
